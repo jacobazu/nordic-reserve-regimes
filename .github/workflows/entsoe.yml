@@ -2,6 +2,8 @@ name: entsoe storage mw
 
 on:
   workflow_dispatch:
+  push:
+    paths: [src/entsoe.py, .github/workflows/entsoe.yml]
 
 jobs:
   pull:
