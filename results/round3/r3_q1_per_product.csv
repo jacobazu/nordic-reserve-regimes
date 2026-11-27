@@ -1,0 +1,7 @@
+product,loss,LEAR-S / LEAR,LEAR / yesterday,dm stat,p (LEAR-S better)
+FCR-D down,crps,1.0031,0.8451,0.2875,0.6131
+FCR-D up,crps,0.9823,0.749,-2.6305,0.0043
+FCR-N,crps,0.9822,0.7724,-3.6939,0.0001
+FCR-D down,mse,0.9882,0.6403,-1.2041,0.1143
+FCR-D up,mse,0.9924,0.563,-0.8454,0.1989
+FCR-N,mse,0.9849,0.5779,-1.6523,0.0492

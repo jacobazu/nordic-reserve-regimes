@@ -1,0 +1,5 @@
+question,a,b,loss,days,a / b,dm stat,p (a better)
+R3-Q1,LEAR-S,LEAR,crps,209,0.9897,-2.2008,0.0139
+reported,LEAR,yesterday,crps,209,0.7889,-6.317,0.0
+R3-Q1,LEAR-S,LEAR,mse,209,0.9885,-2.4431,0.0073
+reported,LEAR,yesterday,mse,209,0.5937,-3.7515,0.0001

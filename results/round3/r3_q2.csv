@@ -1,0 +1,7 @@
+market,product,fit days,ratio coef,nw se,nw p,r2,test days,rmse with,rmse without,dm stat,p (with better)
+Finland,FCR-N,1578,-1.1685,0.0665,0.0,0.7254,209.0,0.4197,0.4622,-4.2804,0.0
+Finland,FCR-D up,1575,-1.6356,0.1062,0.0,0.6627,209.0,0.7817,0.7653,0.409,0.6587
+Finland,FCR-D down,1561,-0.5724,0.1449,0.0001,0.5613,209.0,0.3387,0.4363,-2.6439,0.0041
+"Sweden (fit only, offers end 14 Apr 2026)",FCR-D down,1564,-1.6972,0.2694,0.0,0.7215,,,,,
+"Sweden (fit only, offers end 14 Apr 2026)",FCR-D up,1565,-1.5086,0.3465,0.0,0.7975,,,,,
+"Sweden (fit only, offers end 14 Apr 2026)",FCR-N,1565,-1.3056,0.2017,0.0,0.5848,,,,,
