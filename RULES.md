@@ -83,3 +83,13 @@ fitted; FCR-D up is also reported for May-Aug only.
 
 No tuning after this. No model, series, window or loss added or dropped. A bug fix gets a dated section here and
 both results are shown.
+
+## 27 Nov 2026, after the test ran: one series breaks the pooled scaling
+
+Found after the locked run (commit ca296ee), not a code bug. In the test window aFRR down DK1 fell to about
+0.02 EUR/MW per hour and 81% of its hours equal the day before. "Yesterday"'s loss there is close to 0, so every
+other model's small errors become ratios of 10-25 and that one series outweighs the other 29 in the pooled tests.
+
+Both are reported. The locked result is `results/test/questions.csv`; the same tests without aFRR down DK1 are
+`results/test/questions_drop.csv` (`python src/evaluate.py test drop`). Per-series tests, battery money and the
+battery effect test do not use the pooled scaling and are unchanged. Only the series is dropped; nothing else.

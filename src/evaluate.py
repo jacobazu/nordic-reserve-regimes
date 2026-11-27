@@ -2,7 +2,7 @@
 Daily loss per series = mean over the hours of squared error (MSE) or CRPS. Pooled: each series' daily loss divided
 by "yesterday"'s mean loss on that series, then averaged over series per day, so areas that move together count
 once per day. Writes results/<window>/questions.csv, mcs.csv, bands.csv
-    python src/evaluate.py [explore|test]
+    python src/evaluate.py [explore|test] [drop]   (drop: without aFRR down DK1, see RULES.md 27 Nov 2026 section)
 """
 import sys
 from pathlib import Path
@@ -50,10 +50,14 @@ def pooled(L, loss, series=None):
 
 def main():
     window = sys.argv[1] if len(sys.argv) > 1 else "explore"
+    drop = "drop" in sys.argv[2:]
     out = ROOT / "results" / window
     L = losses(window)
+    if drop:   # price near 0 and mostly the same as the day before: yesterday's loss ~0 breaks the scaling
+        L = L[~((L["product"] == "aFRR down") & (L.area == "DK1"))]
     allser = None
     mfrr = [s for s in SERIES if s[0] == "mFRR up"]
+    tag = "_drop" if drop else ""
     q = []
 
     def ask(name, a, b, loss, series=None):
@@ -116,10 +120,10 @@ def main():
     sc["group"] = sc["product"].map({p: g for g, ps in GROUPS.items() for p in ps})
     B = sc.groupby(["group", "model"])[["in 90% band", "in 50% band"]].median().reset_index()
 
-    Q.round(4).to_csv(out / "questions.csv", index=False)
-    P.to_csv(out / "per_series.csv", index=False)
-    M.round(4).to_csv(out / "mcs.csv", index=False)
-    B.round(3).to_csv(out / "bands.csv", index=False)
+    Q.round(4).to_csv(out / f"questions{tag}.csv", index=False)
+    P.to_csv(out / f"per_series{tag}.csv", index=False)
+    M.round(4).to_csv(out / f"mcs{tag}.csv", index=False)
+    B.round(3).to_csv(out / f"bands{tag}.csv", index=False)
     pd.set_option("display.width", 200)
     print(Q.round(3).to_string(index=False)); print(P.to_string(index=False))
     print(M[M["in set"]].round(3).to_string(index=False))
