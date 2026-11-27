@@ -1,0 +1,85 @@
+# Rules for the test
+
+Written 27 Nov 2026, before any forecast for a day after 30 Apr 2026 was made or looked at. This file is never
+edited. A change after this point is a new dated section at the bottom, and results are then shown both ways.
+
+## What was seen before
+
+Everything up to 30 Apr 2026 was used to build and try the models (results/explore). From that we already know:
+LEAR beats "yesterday" by 10-30% on most series; the regime models do not beat LEAR on average; the 3-state model
+beats the 2-state one on CRPS; on mFRR up (DK1, DK2) the regime models had the best CRPS; LEAR-X did not beat LEAR;
+the combination beat LEAR on MSE; LEAR earned the battery the same as yesterday; fitted to Oct 2025 and tried on
+Nov 2025-Apr 2026, the battery term helped aFRR down and had the expected negative sign on FCR-D. All in
+results/explore. Monthly mean prices up to Oct 2026 were looked at in an earlier cannibalisation sketch (another
+project); no forecast for a day after 30 Apr 2026 was looked at.
+
+## Test window
+
+Target days 1 May 2026 to 25 Nov 2026, Danish dates. Data: the files downloaded on 26 Nov 2026 (the same files
+used in exploration; every series has all 24 hours on 25 Nov). Run once with the code at the commit that adds
+this file. Models refit on 1 May, 1 Jul and 1 Oct with the 365 days before; a forecast
+for day D only uses prices up to D-1 and demand for D (known at 07:15 on D-1).
+
+## Series (30)
+
+aFRR up and aFRR down in DK1, DK2, FI, NO1-NO5, SE1-SE4; mFRR up DK1 and DK2; FCR-N, FCR-D up, FCR-D down (one
+Nordic price, SE3 series); FCR DK1.
+
+## Models (11, nothing added after this)
+
+yesterday, last week, 7-day mean, LEAR, LEAR-X, two-part, regime, regime tvtp, regime 3, LEAR + regime, and the
+combination (mean of LEAR, regime 3 and 7-day mean; quantiles averaged). Settings as in `src/models.py` at this
+commit.
+
+## Scores
+
+RMSE (the mean is what a battery plans on) and CRPS (from the 5%-95% quantiles, 2 x mean pinball loss). Two-part
+has no CRPS. Only hours where every model has a forecast count.
+
+Pooled tests: each series' daily loss is divided by "yesterday"'s mean loss on that series, then averaged over the
+30 series for each day, so correlated areas count once per day. Diebold-Mariano on those daily values, Newey-West
+with 7 lags, one-sided, 5%.
+
+## Questions
+
+| | Question | a vs b | Loss | Counts as yes if |
+|---|---|---|---|---|
+| Q1 | Does the benchmark beat naive? | LEAR vs yesterday | MSE and CRPS | pooled DM p < 0.05 |
+| Q2 (main) | Does a regime model beat the benchmark? | regime 3 vs LEAR, LEAR + regime vs LEAR | CRPS | Holm-adjusted p < 0.05 for either |
+| Q3 | Regime on mFRR (seen in exploration, a check) | regime 3 vs LEAR, 2 mFRR series | CRPS | p < 0.05 |
+| Q4 | Do outside inputs help? | LEAR-X vs LEAR | CRPS and MSE | p < 0.05 |
+| Q5 | Does combining help? | combination vs LEAR | CRPS and MSE | p < 0.05 |
+
+Also reported, not tested as questions: per-series DM with Holm over the 30 series, the model confidence set (10%,
+range statistic, 7-day blocks, 2000 draws) per group (aFRR, mFRR, FCR-N/D, FCR DK1), and how often the real
+price falls inside the 50% and 90% bands.
+
+## Battery money
+
+1 MW / 2 MWh, 90% round trip, state of charge 1 MWh at the start and end of each day. Endurance: FCR-N 1 h,
+FCR-D 20 min, aFRR 1 h, mFRR 1 h, FCR DK1 30 min. DK1: FCR, aFRR up/down, mFRR up. DK2: FCR-N/D, aFRR up/down, mFRR
+up. SE3, SE4: FCR-N/D, aFRR up/down. NO2: aFRR up/down. At 07:15 on D-1 the battery picks reserve MW per hour from
+each model's forecast, with D-1's day-ahead price as its day-ahead guess; then it trades day-ahead on D's real
+prices around those reserves. Paid real prices, always accepted (pay-as-cleared), no activation energy. So the
+euros are upper bounds; the ranking of models is the result.
+
+Q6: does LEAR earn more than yesterday? Daily euros per area divided by perfect foresight's mean, averaged over the
+5 areas per day, pooled DM, p < 0.05. Euros per MW-year and share of perfect foresight are reported for every
+model.
+
+## Batteries and prices
+
+Daily log price per product (areas averaged) on day-ahead level and spread (Nordic mean), weekday, calendar month,
+the market rule steps in `src/batteries.py` (sources in `sources/rule_changes.csv`), and log battery MW: Swedish batteries
+prequalified for FCR-D up, the TSOs' year-end points 2020-2025 in `sources/battery_mw.csv`, straight lines between
+them, flat after 31 Dec 2025 (no official point since). Fit up to 30 Apr 2026, forecast the
+test days with and without the battery term (real battery MW: a forecast given batteries).
+
+Q7: does the battery term forecast better? Per product, DM on daily squared errors, p < 0.05. Expected: a negative
+battery effect for FCR-D up and down. The static FCR-D up cap from Sep 2026 falls in the test window and cannot be
+fitted; FCR-D up is also reported for May-Aug only.
+
+## What is not done
+
+No tuning after this. No model, series, window or loss added or dropped. A bug fix gets a dated section here and
+both results are shown.
