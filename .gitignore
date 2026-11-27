@@ -3,5 +3,5 @@ __pycache__/
 .venv/
 *.aux
 *.log
-results/explore/forecasts_*
-results/explore/quantiles_*
+results/*/forecasts_*
+results/*/quantiles_*
