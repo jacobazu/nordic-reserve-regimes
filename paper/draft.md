@@ -57,7 +57,8 @@ last 28 days' errors for the naive ones).
 RMSE and CRPS (2 x mean pinball over 19 quantiles), on hours where every model has a forecast. Pooled
 Diebold-Mariano: each series' daily loss divided by "yesterday"'s mean loss, averaged over series per day, Newey-West
 with 7 lags. Holm within each question. Model confidence set (Hansen et al., 2011) per product group at 10%.
-Coverage of the 50% and 90% bands.
+Coverage of the 50% and 90% bands. All tests are reproduced in R (forecast::dm.test, MCS::MCSprocedure, sandwich::NeweyWest,
+lmtest::coeftest) from the same inputs: r/check.R, output in results/test/r/r_output.txt.
 
 Battery: 1 MW / 2 MWh, 90% round trip, endurance FCR-N 1 h, FCR-D 20 min, aFRR and mFRR 1 h, DK1 FCR 30 min. At
 07:15 on D-1 the battery chooses reserve MW per hour from the forecast, then trades day-ahead on D's real prices.

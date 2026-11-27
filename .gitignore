@@ -5,3 +5,4 @@ __pycache__/
 *.log
 results/*/forecasts_*
 results/*/quantiles_*
+results/*/r/*.csv

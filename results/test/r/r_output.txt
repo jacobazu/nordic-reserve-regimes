@@ -1,0 +1,113 @@
+R R version 4.6.1 (2026-06-24 ucrt) | forecast 9.0.2 | MCS 0.2.1 | sandwich 3.1.3 
+
+== pooled tests, locked ==
+ question             a         b days ratio dm_stat     dm_p   nw_t
+   Q1 mse          LEAR yesterday  209 1.055   0.524 6.99e-01  0.543
+  Q1 crps          LEAR yesterday  209 1.242   6.433 1.00e+00  6.673
+  Q2 crps      regime 3      LEAR  209 1.042   1.789 9.62e-01  1.856
+  Q2 crps LEAR + regime      LEAR  209 0.994  -0.238 4.06e-01 -0.247
+  Q4 crps        LEAR-X      LEAR  209 1.049   5.590 1.00e+00  5.798
+   Q4 mse        LEAR-X      LEAR  209 2.485   3.774 1.00e+00  3.915
+  Q5 crps   combination      LEAR  209 0.858  -8.489 1.97e-15 -8.805
+   Q5 mse   combination      LEAR  209 0.871  -2.746 3.28e-03 -2.848
+ nw_p_one_sided
+       7.06e-01
+       1.00e+00
+       9.68e-01
+       4.03e-01
+       1.00e+00
+       1.00e+00
+       6.54e-19
+       2.20e-03
+
+== pooled tests, drop ==
+ question             a         b days ratio dm_stat     dm_p    nw_t
+   Q1 mse          LEAR yesterday  209 0.649  -6.636 1.37e-10  -6.883
+  Q1 crps          LEAR yesterday  209 0.800 -10.654 9.85e-22 -11.051
+  Q2 crps      regime 3      LEAR  209 1.057   5.931 1.00e+00   6.152
+  Q2 crps LEAR + regime      LEAR  209 1.007   2.331 9.90e-01   2.418
+  Q4 crps        LEAR-X      LEAR  209 1.010   3.371 1.00e+00   3.497
+   Q4 mse        LEAR-X      LEAR  209 1.007   0.901 8.16e-01   0.935
+  Q5 crps   combination      LEAR  209 0.968  -4.929 8.43e-07  -5.112
+   Q5 mse   combination      LEAR  209 0.969  -2.332 1.03e-02  -2.418
+ nw_p_one_sided
+       2.93e-12
+       1.08e-28
+       1.00e+00
+       9.92e-01
+       1.00e+00
+       8.25e-01
+       1.59e-07
+       7.79e-03
+
+== Q3 mFRR (locked, mFRR only) ==
+ question        a    b days ratio dm_stat dm_p  nw_t nw_p_one_sided
+  Q3 crps regime 3 LEAR  209 1.328   5.213    1 5.407              1
+
+== Q6 battery money (loss = 1 - share of perfect foresight, positive for dm.test) ==
+ question    a         b days ratio dm_stat  dm_p   nw_t nw_p_one_sided
+       Q6 LEAR yesterday  209 0.883  -0.458 0.324 -3.777       7.95e-05
+
+== model confidence set (MCS::MCSprocedure, Tmax, B = 2000, k = 7, alpha 0.10), without aFRR down DK1 ==
+aFRR    crps kept: combination
+aFRR    mse  kept: combination
+mFRR    crps kept: LEAR
+mFRR    mse  kept: combination, LEAR + regime, LEAR-X, LEAR
+FCR-ND  crps kept: 7-day mean, LEAR, LEAR + regime, LEAR-X, regime, regime 3, regime tvtp, combination
+FCR-ND  mse  kept: last week, yesterday, LEAR + regime, regime, regime 3, two-part, 7-day mean, LEAR, LEAR-X, regime tvtp, combination
+FCRDK1  crps kept: 7-day mean, LEAR, LEAR + regime, combination, yesterday, LEAR-X
+FCRDK1  mse  kept: 7-day mean, LEAR, LEAR + regime, combination, yesterday, LEAR-X
+
+== Q7 battery effect: lm fit to 2026-04-30, Newey-West (lag 7) errors ==
+    product battery_coef nw_se     nw_p    r2 rmse_with rmse_without dm_stat
+      FCR-N       -0.369 0.083 9.96e-06 0.550     0.564        0.594  -4.690
+   FCR-D_up       -0.549 0.117 3.09e-06 0.795     1.103        1.144  -4.274
+ FCR-D_down       -0.522 0.170 2.22e-03 0.702     0.603        0.620  -2.058
+    aFRR_up       -0.198 0.031 4.34e-10 0.702     0.413        0.395   3.024
+  aFRR_down       -0.306 0.028 4.45e-26 0.786     0.563        0.549   1.286
+    mFRR_up       -0.130 0.067 5.25e-02 0.534     0.785        0.776   3.785
+        FCR        0.187 0.045 3.32e-05 0.686     0.286        0.284   0.749
+     dm_p
+ 2.47e-06
+ 1.46e-05
+ 2.04e-02
+ 9.99e-01
+ 9.00e-01
+ 1.00e+00
+ 7.73e-01
+
+== full summary(), FCR-D up, with Newey-West errors ==
+
+t test of coefficients:
+
+                            Estimate Std. Error t value  Pr(>|t|)    
+(Intercept)                 5.299953   0.445518 11.8962 < 2.2e-16 ***
+`log da level`              0.152954   0.041298  3.7037 0.0002199 ***
+`log da spread`            -0.169002   0.052530 -3.2172 0.0013210 ** 
+`weekday 1`                 0.031359   0.031426  0.9979 0.3185016    
+`weekday 2`                 0.011184   0.033342  0.3354 0.7373503    
+`weekday 3`                 0.012725   0.035292  0.3606 0.7184813    
+`weekday 4`                 0.018425   0.033496  0.5501 0.5823453    
+`weekday 5`                -0.030197   0.036281 -0.8323 0.4053697    
+`weekday 6`                -0.064833   0.032514 -1.9940 0.0463243 *  
+`month 2`                  -0.174140   0.152738 -1.1401 0.2544108    
+`month 3`                  -0.277900   0.148666 -1.8693 0.0617698 .  
+`month 4`                   0.256209   0.152151  1.6839 0.0924001 .  
+`month 5`                   0.804906   0.126430  6.3664 2.540e-10 ***
+`month 6`                   0.617951   0.120414  5.1319 3.229e-07 ***
+`month 7`                   0.370951   0.100381  3.6954 0.0002271 ***
+`month 8`                   0.393198   0.125005  3.1455 0.0016896 ** 
+`month 9`                   0.530802   0.116824  4.5436 5.958e-06 ***
+`month 10`                  0.370542   0.101036  3.6674 0.0002533 ***
+`month 11`                  0.301358   0.096910  3.1097 0.0019069 ** 
+`month 12`                  0.313101   0.110984  2.8211 0.0048464 ** 
+`15-min imbalance`          0.254878   0.156421  1.6294 0.1034237    
+`mfrr eam, afrr all hours`  0.143748   0.143790  0.9997 0.3176084    
+`15-min day-ahead`          0.359244   0.124306  2.8900 0.0039058 ** 
+`new fcr requirements`     -0.368813   0.113029 -3.2630 0.0011263 ** 
+`svk fcr marginal price`   -0.253670   0.229175 -1.1069 0.2685152    
+`log battery mw`           -0.548678   0.117187 -4.6821 3.087e-06 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+R-squared: 0.795  n: 1581 
