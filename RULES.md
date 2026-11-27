@@ -93,3 +93,47 @@ other model's small errors become ratios of 10-25 and that one series outweighs 
 Both are reported. The locked result is `results/test/questions.csv`; the same tests without aFRR down DK1 are
 `results/test/questions_drop.csv` (`python src/evaluate.py test drop`). Per-series tests, battery money and the
 battery effect test do not use the pooled scaling and are unchanged. Only the series is dropped; nothing else.
+
+## Round 2, written 27 Nov 2026 before any round 2 model was run on the test window
+
+Every model from the DK1 model comparison (dk1-model-comparison), run on the same 30 series, the same test window
+(1 May to 25 Nov 2026) and scored the same way as round 1. Unlike round 1, the test window is not blind: round 1's
+results on it are known. A live test (below) is the blind check.
+
+Models, all of them, none picked:
+- BMT-X: boosting with multiple testing (Kapetanios, Sarafidis and Ventouri), one model per hour, p = 0.05, in R
+  (dk1-price-forecasting R/bmt.R).
+- XGBoost-X: one model for all hours, R xgboost with the DK1 settings (learning rate 0.05, depth 6, min child
+  weight 10, subsample 0.8, colsample 0.8, 500 rounds).
+- R network: two layers (192, 96), dropout 0.2, Huber loss, AdamW, early stopping, 3 seeds, base R (R/dnn.R).
+- PyTorch network, PyTorch warm start, PyTorch distribution (Johnson SU): the three bakeoff networks with the
+  settings frozen in bakeoff/chosen_mlp.json, chosen_skip.json, chosen_jsu.json. Not retuned on reserve prices.
+- Chronos-2: pretrained, no training, 12 weeks of hourly prices; for D: demand, weekday, hour; past only: the
+  day-ahead price and the other areas' prices.
+- TabPFN v2: pretrained table model, one table per day (hour, prices 1, 2, 3 and 7 days before, demand, day-ahead
+  and other areas the day before, weekday). Training rows: the last 365 days, or fewer if a smoke test on
+  exploration days shows it is too slow; the number is fixed below before the test run.
+- Checks, not candidates: Chronos-2 on prices only (what the inputs add), and Timestral (Mistral, released 11 Nov
+  2026, after the test window, so it may have seen it in training; shown, kept out of every combination and test).
+
+Inputs: the same as LEAR-X (prices 1, 2 and 7 days before, weekday, demand for D, the day-ahead prices and spread
+the day before, the other areas' prices the day before). Targets in asinh. Models refit on 1 May, 1 Jul and 1 Oct
+with the 365 days before; the warm-start networks are also updated with each new day. Forecasts start 3 Apr 2026
+so that point models have 28 days of their own errors before 1 May; days before 1 May are not scored.
+
+Distributions: Chronos-2, TabPFN, Timestral and the Johnson SU network give quantiles. For the others the 5%-95%
+quantiles come from the model's own asinh errors over the last 28 days (all hours), and the point forecast is the
+mean over that spread, so every model gives a mean and a CRPS the same way.
+
+Questions (pooled scaling as round 1; main result without aFRR down DK1, see the section above; locked scaling
+also shown):
+- R2-Q1: does any round 2 candidate beat LEAR? Each of the 8 candidates vs LEAR, pooled DM on CRPS and on MSE,
+  Holm over the 8.
+- R2-Q2: does an equal average of all candidates and round 1 models (except the naive ones, two-part and
+  Timestral) beat round 1's combination? Pooled DM, CRPS and MSE.
+- Model confidence set per group over all models (round 1 and 2), CRPS and MSE, 10%.
+- Battery money for every model, as round 1.
+Everything also rerun in R (r/check.R) and reported per series.
+
+Live test: every candidate saved each morning before the auctions from the first day the workflow runs, judged on
+1 Jun 2027 with the same questions. Until then round 2 is a backtest on a seen window, and is reported as such.

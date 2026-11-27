@@ -6,3 +6,6 @@ __pycache__/
 results/*/forecasts_*
 results/*/quantiles_*
 results/*/r/*.csv
+results/round2/raw/
+results/round2/design/
+results/round2_smoke/
