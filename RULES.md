@@ -137,3 +137,10 @@ Everything also rerun in R (r/check.R) and reported per series.
 
 Live test: every candidate saved each morning before the auctions from the first day the workflow runs, judged on
 1 Jun 2027 with the same questions. Until then round 2 is a backtest on a seen window, and is reported as such.
+
+### 27 Nov 2026, TabPFN fixed after the smoke test, before it ran on the test window
+On this laptop TabPFN took 712 s for one series and one day with 365 training days (about 58 days of computing for
+all series), and about 25 s with 28 days (about 40 hours). So TabPFN uses the last 28 days as training rows and
+forecasts every 7th day from 3 Apr 2026 (3 Apr, 10 Apr, ...), the same days for every series. It is scored only
+against the other models on those same days, and it is left out of the equal average of all models (R2-Q2), which
+needs every day. Nothing else changes.
