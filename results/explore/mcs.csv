@@ -1,0 +1,85 @@
+group,loss,model,mean vs yesterday,in set,mcs p
+aFRR,crps,7-day mean,0.9625,False,0.0025
+aFRR,crps,LEAR,0.8322,True,0.476
+aFRR,crps,LEAR + regime,0.8385,True,0.476
+aFRR,crps,LEAR-X,0.8391,True,0.476
+aFRR,crps,combination,0.8327,True,0.476
+aFRR,crps,last week,1.3241,False,0.0005
+aFRR,crps,regime,0.9314,False,0.002
+aFRR,crps,regime 3,0.9265,False,0.0025
+aFRR,crps,regime tvtp,0.9251,False,0.0025
+aFRR,crps,yesterday,1.0079,False,0.0005
+aFRR,mse,7-day mean,0.7749,True,0.255
+aFRR,mse,LEAR,0.6513,True,0.255
+aFRR,mse,LEAR + regime,0.6601,True,0.255
+aFRR,mse,LEAR-X,0.6554,True,0.255
+aFRR,mse,combination,0.6675,True,0.255
+aFRR,mse,last week,1.3679,False,0.0605
+aFRR,mse,regime,0.7849,True,0.255
+aFRR,mse,regime 3,0.7831,True,0.255
+aFRR,mse,regime tvtp,0.7779,True,0.255
+aFRR,mse,two-part,0.9502,False,0.0605
+aFRR,mse,yesterday,1.0149,True,0.255
+mFRR,crps,7-day mean,0.9008,True,0.327
+mFRR,crps,LEAR,0.95,True,0.327
+mFRR,crps,LEAR + regime,0.9525,True,0.327
+mFRR,crps,LEAR-X,0.9426,True,0.327
+mFRR,crps,combination,0.7704,True,0.327
+mFRR,crps,last week,1.5579,False,0.005
+mFRR,crps,regime,0.8543,True,0.327
+mFRR,crps,regime 3,0.826,True,0.327
+mFRR,crps,regime tvtp,0.9122,True,0.327
+mFRR,crps,yesterday,1.0,True,0.327
+mFRR,mse,7-day mean,0.6822,True,0.125
+mFRR,mse,LEAR,1.7488,True,0.125
+mFRR,mse,LEAR + regime,1.8412,True,0.125
+mFRR,mse,LEAR-X,1.6251,True,0.125
+mFRR,mse,combination,0.6862,True,0.125
+mFRR,mse,last week,1.2052,True,0.125
+mFRR,mse,regime,0.9169,True,0.125
+mFRR,mse,regime 3,0.864,True,0.125
+mFRR,mse,regime tvtp,1.6018,True,0.125
+mFRR,mse,two-part,1.3739,True,0.125
+mFRR,mse,yesterday,1.0,True,0.125
+FCR-N/D,crps,7-day mean,1.0575,True,0.1295
+FCR-N/D,crps,LEAR,0.9834,True,0.1295
+FCR-N/D,crps,LEAR + regime,0.9959,True,0.1295
+FCR-N/D,crps,LEAR-X,0.9657,True,0.1295
+FCR-N/D,crps,combination,0.8838,True,0.1295
+FCR-N/D,crps,last week,1.6411,False,0.0075
+FCR-N/D,crps,regime,1.0487,True,0.1295
+FCR-N/D,crps,regime 3,0.987,True,0.1295
+FCR-N/D,crps,regime tvtp,1.0522,True,0.1295
+FCR-N/D,crps,yesterday,0.9997,True,0.1295
+FCR-N/D,mse,7-day mean,0.84,True,0.3755
+FCR-N/D,mse,LEAR,0.7606,True,0.3755
+FCR-N/D,mse,LEAR + regime,0.8335,True,0.3755
+FCR-N/D,mse,LEAR-X,0.7316,True,0.3755
+FCR-N/D,mse,combination,0.7093,True,0.3755
+FCR-N/D,mse,last week,1.5806,False,0.0655
+FCR-N/D,mse,regime,0.9005,True,0.3755
+FCR-N/D,mse,regime 3,0.8489,True,0.3755
+FCR-N/D,mse,regime tvtp,0.9203,True,0.3755
+FCR-N/D,mse,two-part,1.3725,False,0.022
+FCR-N/D,mse,yesterday,0.9992,True,0.3755
+FCR DK1,crps,7-day mean,1.0769,False,0.0
+FCR DK1,crps,LEAR,0.9426,True,0.5135
+FCR DK1,crps,LEAR + regime,0.9715,False,0.032
+FCR DK1,crps,LEAR-X,0.9476,True,0.5135
+FCR DK1,crps,combination,0.9579,True,0.5135
+FCR DK1,crps,last week,1.4851,False,0.0
+FCR DK1,crps,regime,1.1719,False,0.0
+FCR DK1,crps,regime 3,1.1633,False,0.0
+FCR DK1,crps,regime tvtp,1.1659,False,0.0
+FCR DK1,crps,yesterday,1.0,False,0.032
+FCR DK1,mse,7-day mean,1.0854,False,0.001
+FCR DK1,mse,LEAR,0.8413,True,0.3805
+FCR DK1,mse,LEAR + regime,0.8697,True,0.3805
+FCR DK1,mse,LEAR-X,0.8627,True,0.3805
+FCR DK1,mse,combination,0.9017,True,0.3805
+FCR DK1,mse,last week,1.9444,False,0.0
+FCR DK1,mse,regime,1.2993,False,0.0005
+FCR DK1,mse,regime 3,1.3083,False,0.0
+FCR DK1,mse,regime tvtp,1.2792,False,0.0
+FCR DK1,mse,two-part,3.1568,False,0.0
+FCR DK1,mse,yesterday,1.0,False,0.0205

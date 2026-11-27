@@ -1,0 +1,8 @@
+product,months x areas,areas,r2,log day-ahead level,log day-ahead spread
+FCR,52,1,0.944,-0.367,0.854
+FCR-D down,52,1,0.912,-1.249,0.504
+FCR-D up,52,1,0.933,0.167,-0.373
+FCR-N,52,1,0.756,-0.156,0.041
+aFRR down,470,12,0.841,-0.408,-0.271
+aFRR up,470,12,0.773,0.123,0.074
+mFRR up,70,2,0.744,0.329,0.833

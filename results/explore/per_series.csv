@@ -1,0 +1,11 @@
+a,b,loss,series,a lower,a better at 5% (holm),b better at 5% (holm)
+LEAR,yesterday,mse,30,28,8,0
+LEAR,yesterday,crps,30,27,24,1
+regime 3,LEAR,mse,30,4,0,13
+regime 3,LEAR,crps,30,4,0,16
+LEAR + regime,LEAR,mse,30,7,0,6
+LEAR + regime,LEAR,crps,30,7,1,7
+LEAR-X,LEAR,mse,30,12,0,0
+LEAR-X,LEAR,crps,30,11,1,0
+combination,LEAR,mse,30,10,0,0
+combination,LEAR,crps,30,17,5,0
