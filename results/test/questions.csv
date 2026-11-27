@@ -1,0 +1,13 @@
+question,a,b,loss,days,a / b,dm stat,p (a better),p holm (within question and loss)
+Q1 benchmark beats naive,LEAR,yesterday,mse,209,1.0553,0.5431,0.7065,0.7065
+Q1 benchmark beats naive,LEAR,yesterday,crps,209,1.2415,6.6728,1.0,1.0
+Q2 regime beats benchmark,regime 3,LEAR,crps,209,1.0418,1.8556,0.9682,0.9682
+Q2 regime beats benchmark,LEAR + regime,LEAR,crps,209,0.9944,-0.2468,0.4025,0.8051
+"Q2 (point, reported)",regime 3,LEAR,mse,209,1.7395,2.6569,0.9961,0.9961
+"Q2 (point, reported)",LEAR + regime,LEAR,mse,209,0.972,-3.8999,0.0,0.0001
+Q3 regime on mFRR (seen in exploration),regime 3,LEAR,crps,209,1.3281,5.4066,1.0,1.0
+Q4 outside inputs help,LEAR-X,LEAR,crps,209,1.0495,5.7983,1.0,1.0
+Q4 outside inputs help,LEAR-X,LEAR,mse,209,2.4851,3.9147,1.0,1.0
+Q5 combination beats benchmark,combination,LEAR,crps,209,0.8577,-8.8051,0.0,0.0
+Q5 combination beats benchmark,combination,LEAR,mse,209,0.8705,-2.848,0.0022,0.0022
+Q6 benchmark earns more,LEAR,yesterday,battery eur,209,1.0261,-3.7766,0.0001,0.0001

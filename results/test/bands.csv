@@ -1,0 +1,45 @@
+group,model,in 90% band,in 50% band
+FCR DK1,7-day mean,0.868,0.468
+FCR DK1,LEAR,0.859,0.463
+FCR DK1,LEAR + regime,0.823,0.469
+FCR DK1,LEAR-X,0.864,0.471
+FCR DK1,combination,0.901,0.518
+FCR DK1,last week,0.868,0.476
+FCR DK1,regime,0.871,0.566
+FCR DK1,regime 3,0.87,0.51
+FCR DK1,regime tvtp,0.863,0.542
+FCR DK1,two-part,,
+FCR DK1,yesterday,0.878,0.473
+FCR-N/D,7-day mean,0.879,0.507
+FCR-N/D,LEAR,0.897,0.508
+FCR-N/D,LEAR + regime,0.841,0.427
+FCR-N/D,LEAR-X,0.886,0.495
+FCR-N/D,combination,0.929,0.555
+FCR-N/D,last week,0.878,0.501
+FCR-N/D,regime,0.925,0.538
+FCR-N/D,regime 3,0.913,0.507
+FCR-N/D,regime tvtp,0.937,0.559
+FCR-N/D,two-part,,
+FCR-N/D,yesterday,0.887,0.514
+aFRR,7-day mean,0.883,0.482
+aFRR,LEAR,0.826,0.418
+aFRR,LEAR + regime,0.813,0.432
+aFRR,LEAR-X,0.813,0.398
+aFRR,combination,0.888,0.487
+aFRR,last week,0.882,0.484
+aFRR,regime,0.856,0.51
+aFRR,regime 3,0.867,0.461
+aFRR,regime tvtp,0.856,0.509
+aFRR,two-part,,
+aFRR,yesterday,0.887,0.491
+mFRR,7-day mean,0.888,0.479
+mFRR,LEAR,0.92,0.646
+mFRR,LEAR + regime,0.911,0.576
+mFRR,LEAR-X,0.914,0.605
+mFRR,combination,0.956,0.689
+mFRR,last week,0.866,0.454
+mFRR,regime,0.939,0.753
+mFRR,regime 3,0.952,0.72
+mFRR,regime tvtp,0.938,0.749
+mFRR,two-part,,
+mFRR,yesterday,0.868,0.407
