@@ -89,6 +89,19 @@ class Lear:
         return np.sinh(z) * np.exp(self.resid_var / 2)   # mean, not median, of the back-transform
 
 
+class LearX(Lear):
+    """lear plus the day before's day-ahead prices and spread, and the other areas' prices for the same product"""
+
+    def __init__(self, extra, window=365):
+        super().__init__(window)
+        self.E = extra
+
+    def features(self, A, Dm, days):
+        base = super().features(A, Dm, days)
+        e = self.E.reindex([d - pd.Timedelta(days=1) for d in days]).to_numpy()
+        return np.column_stack([base, e])
+
+
 # two-part: chance of a spike x price if spike / if not
 
 class TwoPart:
