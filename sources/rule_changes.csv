@@ -1,0 +1,11 @@
+date,event,products,source
+2022-09-07,DK1 its own LFC area in the FCR cooperation,FCR DK1,https://www.entsoe.eu/network_codes/eb/fcr/
+2023-05-22,15-min imbalance settlement (DK and FI),all,https://www.fingrid.fi/en/news/news/2021/go-live-date-for-15-minute-imbalance-settlement-period-has-been-confirmed-22.05.2023/
+2023-09-01,new Nordic FCR technical requirements (SE FI DK2),FCR-N FCR-D,https://www.svk.se/en/about-us/news/news/implementation-of-new-technical-requirements-for-fcr (dated from search snippet)
+2024-02-01,Svenska kraftnat FCR from pay-as-bid to marginal price,FCR-N FCR-D,https://www.svk.se/en/about-us/news/news/introduction-of-marginal-pricing-on--fcr-markets
+2024-10-18,Energinet DK2 joins PICASSO,aFRR,https://www.entsoe.eu/network_codes/eb/picasso/
+2024-11-19,common Nordic mFRR capacity market,mFRR,https://www.fingrid.fi/en/news/news/2024/national-mfrr-capacity-market-has-been-expanded-from-national-capacity-market-to-nordic-capacity-market/
+2025-03-03,aFRR bought in all hours (500 MW) and mFRR energy activation market from 4 Mar,all,https://statnett.no/en/for-stakeholders-in-the-power-industry/news-for-the-power-industry/confirmation-of-mfrr-eam-go-live-march-4th-2025
+2025-03-28,Fingrid joins PICASSO,aFRR,https://www.entsoe.eu/network_codes/eb/picasso/
+2025-10-01,15-min day-ahead MTU in SDAC,all,https://nemo-committee.eu/assets/files/15-minute-mtu-in-sdac-was-implemented.pdf
+2026-09-01,cap on static FCR-D up (in the test window: not fitted),FCR-D up,https://www.fingrid.fi/en/news/news/2025/implementation-plan-for-the-volume-limitation-on-static-fcr-d-upward-regulation/
