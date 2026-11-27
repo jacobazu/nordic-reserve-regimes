@@ -144,3 +144,23 @@ all series), and about 25 s with 28 days (about 40 hours). So TabPFN uses the la
 forecasts every 7th day from 3 Apr 2026 (3 Apr, 10 Apr, ...), the same days for every series. It is scored only
 against the other models on those same days, and it is left out of the equal average of all models (R2-Q2), which
 needs every day. Nothing else changes.
+
+## Round 3, written 27 Nov 2026 before it ran: offered volumes
+
+Public offered volumes exist only for FCR (no aFRR capacity offers are published anywhere in the Nordics):
+Svenska kraftnat's hourly offered FCR volumes (SE + DK2 providers, 2020 to 14 Apr 2026, then discontinued) and
+Fingrid's hourly bids received, volumes bought and prices in the Finnish FCR hourly market (FCR-N 285/316/317,
+FCR-D up 286/315/318, FCR-D down 282/281/283; to Nov 2026). Already looked at before writing this: quarterly
+means of the Finnish prices, bids, volumes and their ratio, the hourly correlation of the log offer ratio with the
+log price (-0.4 to -0.6), and the Swedish offer ratio by quarter (1.5-3, falling slightly while prices fell).
+
+R3-Q1, forecasting (Finnish FCR-N, FCR-D up, FCR-D down; test 1 May to 25 Nov 2026; same setup as round 1):
+LEAR (own prices, weekday; no demand: Finland's bought volume for D is not known ahead) against LEAR-S, which adds
+the day before's bids, volume bought and log offer ratio per hour (known at 07:15 on D-1). Also yesterday and the
+7-day mean. Pooled DM over the 3 series, CRPS and MSE, LEAR-S better at p < 0.05.
+
+R3-Q2, prices and competition: daily log price per product on the same-day log offer ratio, day-ahead level and
+spread, weekday, month and the rule steps (as Q7). Finland: fit to 30 Apr 2026, forecast the test days with the
+real ratio and without it, DM on squared errors, p < 0.05; Newey-West (7 lags) error for the ratio coefficient.
+Sweden: the offered series ends 14 Apr 2026, so only the fit up to then is reported (coefficient and Newey-West
+error), no test. This explains prices; it is not a forecast made before the auction.

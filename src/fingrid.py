@@ -1,6 +1,7 @@
-"""Finland's installed battery MW (Fingrid open data, dataset 424) into data/raw/fingrid_424.csv.gz.
+"""Fingrid open data into data/raw/fingrid_<id>.csv.gz: installed battery MW (424) by default, or the ids given.
 Needs FINGRID_API_KEY in the environment (or the Windows user environment). The key is never printed or saved.
-    python src/fingrid.py
+    python src/fingrid.py            # 424
+    python src/fingrid.py 317 316 285 # any datasets
 """
 import os
 import time
@@ -25,10 +26,23 @@ def key():
 
 
 def get(dataset, start="2020-01-01T00:00:00Z"):
+    """year by year: one query stops at 40,000 rows"""
+    out, t = [], pd.Timestamp(start)
+    now = pd.Timestamp.now(tz="UTC")
+    while t < now:
+        e = min(t + pd.DateOffset(years=1), now)
+        out.append(get_span(dataset, t.strftime("%Y-%m-%dT%H:%M:%SZ"), e.strftime("%Y-%m-%dT%H:%M:%SZ")))
+        t = e
+        time.sleep(3)
+    d = pd.concat(out, ignore_index=True)
+    return d.drop_duplicates(subset=[c for c in ("startTime", "endTime") if c in d]) if len(d) else d
+
+
+def get_span(dataset, start, end):
     rows, page = [], 1
     while True:
         r = requests.get(URL.format(dataset), headers={"x-api-key": key()}, timeout=120,
-                         params={"startTime": start, "endTime": pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%dT%H:%M:%SZ"),
+                         params={"startTime": start, "endTime": end,
                                  "format": "json", "pageSize": 20000, "page": page, "sortOrder": "asc"})
         if r.status_code == 429:
             time.sleep(10)
@@ -46,6 +60,17 @@ def get(dataset, start="2020-01-01T00:00:00Z"):
 
 def main():
     RAW.mkdir(parents=True, exist_ok=True)
+    import sys
+    ids = [int(x) for x in sys.argv[1:]]
+    for i in ids:
+        if (RAW / f"fingrid_{i}.csv.gz").exists():
+            continue
+        d = get(i)
+        d.to_csv(RAW / f"fingrid_{i}.csv.gz", index=False)
+        print(i, len(d), "rows", d.startTime.min() if len(d) else "", d.startTime.max() if len(d) else "", flush=True)
+        time.sleep(5)
+    if ids:
+        return
     d = get(424)
     d.to_csv(RAW / "fingrid_424.csv.gz", index=False)
     d["startTime"] = pd.to_datetime(d.startTime)
