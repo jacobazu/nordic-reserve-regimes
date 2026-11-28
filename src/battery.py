@@ -200,8 +200,14 @@ def main():
     out = []
     for area, g in dd.groupby("area"):
         w = g.pivot_table(index="date", columns="model", values="eur")
-        common = w.dropna()   # days every model has
+        common = w.drop(columns=["TabPFN"], errors="ignore").dropna()   # days every model has
         for m in w.columns:
+            if m == "TabPFN":   # every 7th day only: its own days
+                c = w[[m, "perfect foresight"]].dropna()
+                out.append({"area": area, "model": m, "days": len(c), "days own": len(c), "eur": c[m].sum(),
+                            "eur per MW-year": c[m].sum() / max(len(c), 1) * 365,
+                            "share of perfect foresight": c[m].sum() / c["perfect foresight"].sum()})
+                continue
             eur = common[m].sum()
             out.append({"area": area, "model": m, "days": len(common), "days own": int(w[m].notna().sum()),
                         "eur": eur, "eur per MW-year": eur / max(len(common), 1) * 365,

@@ -164,3 +164,9 @@ spread, weekday, month and the rule steps (as Q7). Finland: fit to 30 Apr 2026, 
 real ratio and without it, DM on squared errors, p < 0.05; Newey-West (7 lags) error for the ratio coefficient.
 Sweden: the offered series ends 14 Apr 2026, so only the fit up to then is reported (coefficient and Newey-West
 error), no test. This explains prices; it is not a forecast made before the auction.
+
+### 27 Nov 2026, after round 2 ran: the Johnson SU network's tails
+Found after the run, not a code bug. On a few days the Johnson SU network's 5% or 95% quantile is 1e4 to 1e23
+EUR or more (0.005% of its quantiles, mostly aFRR up), from very heavy fitted tails turned back from asinh. Those
+values swamp the equal average of all models (R2-Q2). The locked R2-Q2 stays as run. Also shown, as a check and not
+a question: the same average without the Johnson SU network. Nothing else changes.
