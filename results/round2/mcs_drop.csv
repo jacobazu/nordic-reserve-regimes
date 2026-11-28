@@ -1,0 +1,149 @@
+group,loss,model,mean vs yesterday,in set,mcs p
+aFRR,crps,7-day mean,0.8457,True,0.297
+aFRR,crps,BMT-X,0.7998,True,0.297
+aFRR,crps,Chronos-2,0.7207,True,0.297
+aFRR,crps,LEAR,0.8071,True,0.297
+aFRR,crps,LEAR + regime,0.8085,True,0.297
+aFRR,crps,LEAR-X,0.8172,True,0.297
+aFRR,crps,PyTorch distribution,303428216005737.2,True,0.297
+aFRR,crps,PyTorch network,7.6561,True,0.297
+aFRR,crps,PyTorch warm start,2.0146,True,0.297
+aFRR,crps,R network,1.5676,True,0.297
+aFRR,crps,XGBoost-X,0.8271,True,0.297
+aFRR,crps,all models,23340632000442.652,True,0.297
+aFRR,crps,combination,0.7729,True,0.297
+aFRR,crps,last week,1.1787,True,0.297
+aFRR,crps,regime,0.8384,True,0.297
+aFRR,crps,regime 3,0.8309,True,0.297
+aFRR,crps,regime tvtp,0.835,True,0.297
+aFRR,crps,yesterday,1.0,True,0.297
+aFRR,mse,7-day mean,0.7128,True,0.1425
+aFRR,mse,BMT-X,0.6773,True,0.1425
+aFRR,mse,Chronos-2,0.603,True,0.1425
+aFRR,mse,LEAR,0.6536,True,0.1425
+aFRR,mse,LEAR + regime,0.6548,True,0.1425
+aFRR,mse,LEAR-X,0.6628,True,0.1425
+aFRR,mse,PyTorch distribution,9.516409050153602e+33,False,0.0925
+aFRR,mse,PyTorch network,8130.7592,True,0.1425
+aFRR,mse,PyTorch warm start,488.6642,True,0.1425
+aFRR,mse,R network,45.3053,True,0.1425
+aFRR,mse,XGBoost-X,0.7052,True,0.1425
+aFRR,mse,all models,5.631011272280237e+31,False,0.0925
+aFRR,mse,combination,0.6245,True,0.1425
+aFRR,mse,last week,1.2278,True,0.1425
+aFRR,mse,regime,0.715,True,0.1425
+aFRR,mse,regime 3,0.7102,True,0.1425
+aFRR,mse,regime tvtp,0.7101,True,0.1425
+aFRR,mse,two-part,0.8874,True,0.1425
+aFRR,mse,yesterday,1.0,True,0.1425
+mFRR,crps,7-day mean,0.9308,False,0.006
+mFRR,crps,BMT-X,0.7272,True,0.1205
+mFRR,crps,Chronos-2,0.6137,True,0.1205
+mFRR,crps,LEAR,0.7232,True,0.1205
+mFRR,crps,LEAR + regime,0.7396,True,0.1205
+mFRR,crps,LEAR-X,0.7473,True,0.1205
+mFRR,crps,PyTorch distribution,0.8003,True,0.1205
+mFRR,crps,PyTorch network,0.947,False,0.006
+mFRR,crps,PyTorch warm start,0.9284,False,0.09
+mFRR,crps,R network,0.8524,False,0.0045
+mFRR,crps,XGBoost-X,0.7922,True,0.1205
+mFRR,crps,all models,0.7105,True,0.1205
+mFRR,crps,combination,0.7874,False,0.09
+mFRR,crps,last week,1.3172,False,0.001
+mFRR,crps,regime,1.0134,False,0.001
+mFRR,crps,regime 3,0.9604,False,0.001
+mFRR,crps,regime tvtp,1.0395,False,0.001
+mFRR,crps,yesterday,1.0,False,0.0045
+mFRR,mse,7-day mean,0.7736,True,0.434
+mFRR,mse,BMT-X,0.5881,True,0.434
+mFRR,mse,Chronos-2,6.5334,True,0.434
+mFRR,mse,LEAR,0.5155,True,0.434
+mFRR,mse,LEAR + regime,0.5299,True,0.434
+mFRR,mse,LEAR-X,0.5383,True,0.434
+mFRR,mse,PyTorch distribution,1.3529,True,0.434
+mFRR,mse,PyTorch network,2.6227,True,0.434
+mFRR,mse,PyTorch warm start,5.3643,True,0.434
+mFRR,mse,R network,1.0488,True,0.434
+mFRR,mse,XGBoost-X,0.611,True,0.434
+mFRR,mse,all models,0.6404,True,0.434
+mFRR,mse,combination,0.6029,True,0.434
+mFRR,mse,last week,1.3733,True,0.434
+mFRR,mse,regime,1.0297,True,0.434
+mFRR,mse,regime 3,0.9774,True,0.434
+mFRR,mse,regime tvtp,1.3478,True,0.434
+mFRR,mse,two-part,0.7599,True,0.434
+mFRR,mse,yesterday,1.0,True,0.434
+FCR-N/D,crps,7-day mean,0.8149,True,0.183
+FCR-N/D,crps,BMT-X,0.7256,True,0.183
+FCR-N/D,crps,Chronos-2,0.7574,True,0.183
+FCR-N/D,crps,LEAR,0.7372,True,0.183
+FCR-N/D,crps,LEAR + regime,0.772,True,0.183
+FCR-N/D,crps,LEAR-X,0.7393,True,0.183
+FCR-N/D,crps,PyTorch distribution,0.8486,True,0.183
+FCR-N/D,crps,PyTorch network,2.0898,True,0.183
+FCR-N/D,crps,PyTorch warm start,1.2169,True,0.183
+FCR-N/D,crps,R network,1.2758,True,0.183
+FCR-N/D,crps,XGBoost-X,0.753,True,0.183
+FCR-N/D,crps,all models,0.8392,True,0.183
+FCR-N/D,crps,combination,0.7142,True,0.183
+FCR-N/D,crps,last week,1.0645,True,0.183
+FCR-N/D,crps,regime,0.7754,True,0.183
+FCR-N/D,crps,regime 3,0.7615,True,0.183
+FCR-N/D,crps,regime tvtp,0.7617,True,0.183
+FCR-N/D,crps,yesterday,1.0,True,0.183
+FCR-N/D,mse,7-day mean,0.5837,True,0.1075
+FCR-N/D,mse,BMT-X,0.5961,True,0.1075
+FCR-N/D,mse,Chronos-2,0.7106,True,0.1075
+FCR-N/D,mse,LEAR,0.5561,True,0.1075
+FCR-N/D,mse,LEAR + regime,0.6373,True,0.1075
+FCR-N/D,mse,LEAR-X,0.552,True,0.1075
+FCR-N/D,mse,PyTorch distribution,0.8071,True,0.1075
+FCR-N/D,mse,PyTorch network,173.4292,True,0.1075
+FCR-N/D,mse,PyTorch warm start,16.7389,True,0.1075
+FCR-N/D,mse,R network,21.5791,True,0.1075
+FCR-N/D,mse,XGBoost-X,0.6011,True,0.1075
+FCR-N/D,mse,all models,3.52,True,0.1075
+FCR-N/D,mse,combination,0.5375,True,0.1075
+FCR-N/D,mse,last week,1.0105,True,0.1075
+FCR-N/D,mse,regime,0.5989,True,0.1075
+FCR-N/D,mse,regime 3,0.6023,True,0.1075
+FCR-N/D,mse,regime tvtp,0.5741,True,0.1075
+FCR-N/D,mse,two-part,0.6005,True,0.1075
+FCR-N/D,mse,yesterday,1.0,True,0.1075
+FCR DK1,crps,7-day mean,1.0676,True,0.1465
+FCR DK1,crps,BMT-X,0.9383,True,0.1465
+FCR DK1,crps,Chronos-2,0.8936,True,0.1465
+FCR DK1,crps,LEAR,0.9925,True,0.1465
+FCR DK1,crps,LEAR + regime,0.9889,True,0.1465
+FCR DK1,crps,LEAR-X,0.9474,True,0.1465
+FCR DK1,crps,PyTorch distribution,1.0364,True,0.1465
+FCR DK1,crps,PyTorch network,1.435,False,0.0035
+FCR DK1,crps,PyTorch warm start,1.2392,False,0.004
+FCR DK1,crps,R network,1.9616,False,0.0
+FCR DK1,crps,XGBoost-X,0.9921,True,0.1465
+FCR DK1,crps,all models,0.9633,True,0.1465
+FCR DK1,crps,combination,0.9846,True,0.1465
+FCR DK1,crps,last week,1.4654,False,0.0
+FCR DK1,crps,regime,1.2312,False,0.0035
+FCR DK1,crps,regime 3,1.2258,False,0.0035
+FCR DK1,crps,regime tvtp,1.3426,False,0.0
+FCR DK1,crps,yesterday,1.0,True,0.1465
+FCR DK1,mse,7-day mean,1.2028,True,0.472
+FCR DK1,mse,BMT-X,0.912,True,0.472
+FCR DK1,mse,Chronos-2,0.8042,True,0.472
+FCR DK1,mse,LEAR,1.0875,True,0.472
+FCR DK1,mse,LEAR + regime,1.0913,True,0.472
+FCR DK1,mse,LEAR-X,0.9637,True,0.472
+FCR DK1,mse,PyTorch distribution,1.3269,True,0.472
+FCR DK1,mse,PyTorch network,2.9144,False,0.044
+FCR DK1,mse,PyTorch warm start,2.0802,False,0.049
+FCR DK1,mse,R network,6.6243,False,0.044
+FCR DK1,mse,XGBoost-X,0.984,True,0.472
+FCR DK1,mse,all models,1.0191,True,0.472
+FCR DK1,mse,combination,1.0515,True,0.472
+FCR DK1,mse,last week,2.2301,False,0.044
+FCR DK1,mse,regime,1.6709,False,0.049
+FCR DK1,mse,regime 3,1.6699,False,0.049
+FCR DK1,mse,regime tvtp,2.0493,False,0.044
+FCR DK1,mse,two-part,2.9187,False,0.044
+FCR DK1,mse,yesterday,1.0,True,0.472

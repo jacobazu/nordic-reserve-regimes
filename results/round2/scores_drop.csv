@@ -1,0 +1,639 @@
+product,area,model,mse,crps,rmse
+FCR,DK1,7-day mean,51.2317,3.4496,7.1576
+FCR,DK1,BMT-X,38.8457,3.0318,6.2326
+FCR,DK1,Chronos-2,34.2554,2.8874,5.8528
+FCR,DK1,Chronos-2 prices only,35.739,2.9465,5.9782
+FCR,DK1,LEAR,46.3231,3.2069,6.8061
+FCR,DK1,LEAR + regime,46.4827,3.1953,6.8178
+FCR,DK1,LEAR-X,41.0497,3.0613,6.407
+FCR,DK1,PyTorch distribution,56.5198,3.3489,7.518
+FCR,DK1,PyTorch network,124.1379,4.6367,11.1417
+FCR,DK1,PyTorch warm start,88.6038,4.0042,9.413
+FCR,DK1,R network,282.1603,6.3386,16.7976
+FCR,DK1,Timestral,33.5631,2.8324,5.7934
+FCR,DK1,XGBoost-X,41.9127,3.2057,6.474
+FCR,DK1,all models,43.408,3.1125,6.5885
+FCR,DK1,"all models, no jsu",43.8708,3.1367,6.6235
+FCR,DK1,combination,44.7876,3.1814,6.6924
+FCR,DK1,last week,94.9893,4.7352,9.7462
+FCR,DK1,regime,71.1698,3.9784,8.4362
+FCR,DK1,regime 3,71.1297,3.9608,8.4338
+FCR,DK1,regime tvtp,87.2884,4.3384,9.3428
+FCR,DK1,two-part,124.3217,,11.15
+FCR,DK1,yesterday,42.5947,3.2313,6.5265
+FCR-D down,SE3,7-day mean,6.2526,1.0331,2.5005
+FCR-D down,SE3,BMT-X,5.6755,0.9254,2.3823
+FCR-D down,SE3,Chronos-2,6.6049,0.8785,2.57
+FCR-D down,SE3,Chronos-2 prices only,6.2861,0.9907,2.5072
+FCR-D down,SE3,LEAR,5.2511,0.908,2.2915
+FCR-D down,SE3,LEAR + regime,6.0997,0.9833,2.4698
+FCR-D down,SE3,LEAR-X,5.1866,0.9035,2.2774
+FCR-D down,SE3,PyTorch distribution,6.1195,0.994,2.4738
+FCR-D down,SE3,PyTorch network,10.5864,1.2093,3.2537
+FCR-D down,SE3,PyTorch warm start,8.1588,1.1255,2.8564
+FCR-D down,SE3,R network,6.8279,1.069,2.613
+FCR-D down,SE3,Timestral,5.9211,0.8406,2.4333
+FCR-D down,SE3,XGBoost-X,6.2886,0.9857,2.5077
+FCR-D down,SE3,all models,4.9508,0.8771,2.225
+FCR-D down,SE3,"all models, no jsu",4.9347,0.8742,2.2214
+FCR-D down,SE3,combination,5.3988,0.908,2.3235
+FCR-D down,SE3,last week,10.81,1.4013,3.2879
+FCR-D down,SE3,regime,6.3797,1.0271,2.5258
+FCR-D down,SE3,regime 3,6.4398,1.0204,2.5377
+FCR-D down,SE3,regime tvtp,5.7037,0.9597,2.3883
+FCR-D down,SE3,two-part,5.8195,,2.4124
+FCR-D down,SE3,yesterday,10.1311,1.3152,3.1829
+FCR-D up,SE3,7-day mean,875.4834,2.9122,29.5886
+FCR-D up,SE3,BMT-X,751.9679,2.1107,27.422
+FCR-D up,SE3,Chronos-2,1198.6373,2.6345,34.6213
+FCR-D up,SE3,Chronos-2 prices only,2604.6605,2.9436,51.0359
+FCR-D up,SE3,LEAR,758.067,2.2762,27.533
+FCR-D up,SE3,LEAR + regime,759.143,2.2716,27.5526
+FCR-D up,SE3,LEAR-X,757.8319,2.3026,27.5287
+FCR-D up,SE3,PyTorch distribution,749.4379,2.2776,27.3759
+FCR-D up,SE3,PyTorch network,760.4397,2.7244,27.5761
+FCR-D up,SE3,PyTorch warm start,762.4211,2.5388,27.612
+FCR-D up,SE3,R network,755.8352,2.6059,27.4925
+FCR-D up,SE3,Timestral,3084.194,2.6033,55.5355
+FCR-D up,SE3,XGBoost-X,748.0494,2.1721,27.3505
+FCR-D up,SE3,all models,758.5026,2.1678,27.5409
+FCR-D up,SE3,"all models, no jsu",759.7958,2.1729,27.5644
+FCR-D up,SE3,combination,777.1821,2.3493,27.878
+FCR-D up,SE3,last week,1531.3438,3.6365,39.1324
+FCR-D up,SE3,regime,771.478,2.2579,27.7755
+FCR-D up,SE3,regime 3,771.7813,2.2671,27.781
+FCR-D up,SE3,regime tvtp,768.9232,2.2904,27.7295
+FCR-D up,SE3,two-part,770.3007,,27.7543
+FCR-D up,SE3,yesterday,1544.2157,3.4267,39.2965
+FCR-N,SE3,7-day mean,71.0325,3.5253,8.4281
+FCR-N,SE3,BMT-X,92.8375,3.7337,9.6352
+FCR-N,SE3,Chronos-2,88.124,3.6395,9.3874
+FCR-N,SE3,Chronos-2 prices only,82.9217,3.5754,9.1061
+FCR-N,SE3,LEAR,82.543,3.7325,9.0853
+FCR-N,SE3,LEAR + regime,102.4827,3.9448,10.1234
+FCR-N,SE3,LEAR-X,81.8206,3.7415,9.0455
+FCR-N,SE3,PyTorch distribution,166.8213,4.9026,12.9159
+FCR-N,SE3,PyTorch network,64977.3802,19.8418,254.9066
+FCR-N,SE3,PyTorch warm start,6127.2938,8.9482,78.277
+FCR-N,SE3,R network,7963.0956,9.8191,89.2362
+FCR-N,SE3,Timestral,76.1428,3.3136,8.726
+FCR-N,SE3,XGBoost-X,87.4659,3.8148,9.3523
+FCR-N,SE3,all models,1200.002,5.306,34.641
+FCR-N,SE3,"all models, no jsu",1352.473,5.3861,36.776
+FCR-N,SE3,combination,72.1752,3.3389,8.4956
+FCR-N,SE3,last week,121.8492,4.6467,11.0385
+FCR-N,SE3,regime,83.597,3.8614,9.1431
+FCR-N,SE3,regime 3,84.1196,3.6896,9.1717
+FCR-N,SE3,regime tvtp,82.8278,3.8637,9.101
+FCR-N,SE3,two-part,91.217,,9.5508
+FCR-N,SE3,yesterday,125.2575,4.3561,11.1919
+aFRR down,DK2,7-day mean,14.7336,1.1031,3.8384
+aFRR down,DK2,BMT-X,11.7496,1.0327,3.4278
+aFRR down,DK2,Chronos-2,10.6025,0.8726,3.2561
+aFRR down,DK2,Chronos-2 prices only,12.2456,0.9285,3.4994
+aFRR down,DK2,LEAR,13.5862,1.117,3.6859
+aFRR down,DK2,LEAR + regime,13.5085,1.112,3.6754
+aFRR down,DK2,LEAR-X,13.5213,1.0947,3.6771
+aFRR down,DK2,PyTorch distribution,57.2576,1.1249,7.5669
+aFRR down,DK2,PyTorch network,30.9497,1.2241,5.5632
+aFRR down,DK2,PyTorch warm start,38.4077,1.1375,6.1974
+aFRR down,DK2,R network,17.1298,1.1317,4.1388
+aFRR down,DK2,Timestral,10.9482,0.8491,3.3088
+aFRR down,DK2,XGBoost-X,16.6758,1.2072,4.0836
+aFRR down,DK2,all models,12.1092,0.9797,3.4798
+aFRR down,DK2,"all models, no jsu",11.6972,0.9832,3.4201
+aFRR down,DK2,combination,13.2177,1.0254,3.6356
+aFRR down,DK2,last week,25.0206,1.5129,5.0021
+aFRR down,DK2,regime,16.7704,1.1352,4.0952
+aFRR down,DK2,regime 3,16.3486,1.1146,4.0433
+aFRR down,DK2,regime tvtp,16.7835,1.1383,4.0968
+aFRR down,DK2,two-part,17.487,,4.1817
+aFRR down,DK2,yesterday,17.0313,1.2772,4.1269
+aFRR down,FI,7-day mean,2.585,0.6929,1.6078
+aFRR down,FI,BMT-X,2.777,0.6853,1.6664
+aFRR down,FI,Chronos-2,2.2017,0.5861,1.4838
+aFRR down,FI,Chronos-2 prices only,2.1776,0.5861,1.4757
+aFRR down,FI,LEAR,2.3663,0.6615,1.5383
+aFRR down,FI,LEAR + regime,2.4899,0.6842,1.5779
+aFRR down,FI,LEAR-X,2.5371,0.6729,1.5928
+aFRR down,FI,PyTorch distribution,5.0585,0.8841,2.2491
+aFRR down,FI,PyTorch network,4.5552,0.8608,2.1343
+aFRR down,FI,PyTorch warm start,7.8869,1.0194,2.8084
+aFRR down,FI,R network,10.6634,1.0412,3.2655
+aFRR down,FI,Timestral,2.1661,0.5697,1.4718
+aFRR down,FI,XGBoost-X,2.9797,0.7607,1.7262
+aFRR down,FI,all models,2.7587,0.6757,1.6609
+aFRR down,FI,"all models, no jsu",2.6737,0.6679,1.6351
+aFRR down,FI,combination,2.2609,0.6309,1.5036
+aFRR down,FI,last week,4.8627,0.9534,2.2051
+aFRR down,FI,regime,2.6581,0.7293,1.6304
+aFRR down,FI,regime 3,2.725,0.722,1.6507
+aFRR down,FI,regime tvtp,2.6588,0.7316,1.6306
+aFRR down,FI,two-part,5.7976,,2.4078
+aFRR down,FI,yesterday,3.7185,0.7847,1.9283
+aFRR down,NO1,7-day mean,62.7286,3.3073,7.9201
+aFRR down,NO1,BMT-X,43.902,2.7911,6.6259
+aFRR down,NO1,Chronos-2,37.5453,2.4601,6.1274
+aFRR down,NO1,Chronos-2 prices only,40.9114,2.5575,6.3962
+aFRR down,NO1,LEAR,45.1967,2.807,6.7228
+aFRR down,NO1,LEAR + regime,44.9859,2.7945,6.7072
+aFRR down,NO1,LEAR-X,45.291,2.8251,6.7299
+aFRR down,NO1,PyTorch distribution,79.5744,3.3721,8.9204
+aFRR down,NO1,PyTorch network,124.9214,4.1708,11.1768
+aFRR down,NO1,PyTorch warm start,131.208,3.9225,11.4546
+aFRR down,NO1,R network,94.7318,3.697,9.733
+aFRR down,NO1,Timestral,35.7711,2.3943,5.9809
+aFRR down,NO1,XGBoost-X,50.1274,3.0182,7.0801
+aFRR down,NO1,all models,47.4419,2.7959,6.8878
+aFRR down,NO1,"all models, no jsu",46.7327,2.7798,6.8361
+aFRR down,NO1,combination,49.8446,2.8824,7.0601
+aFRR down,NO1,last week,92.8586,4.2053,9.6363
+aFRR down,NO1,regime,55.0719,3.0449,7.421
+aFRR down,NO1,regime 3,56.2477,3.0631,7.4998
+aFRR down,NO1,regime tvtp,54.7174,3.0333,7.3971
+aFRR down,NO1,two-part,67.2144,,8.1984
+aFRR down,NO1,yesterday,71.3942,3.5379,8.4495
+aFRR down,NO2,7-day mean,70.6914,3.4332,8.4078
+aFRR down,NO2,BMT-X,51.7466,2.8959,7.1935
+aFRR down,NO2,Chronos-2,41.5108,2.4974,6.4429
+aFRR down,NO2,Chronos-2 prices only,44.3857,2.5949,6.6623
+aFRR down,NO2,LEAR,48.745,2.8622,6.9818
+aFRR down,NO2,LEAR + regime,48.63,2.8375,6.9735
+aFRR down,NO2,LEAR-X,49.9219,2.8851,7.0655
+aFRR down,NO2,PyTorch distribution,94.8705,3.4139,9.7401
+aFRR down,NO2,PyTorch network,134.2443,4.2312,11.5864
+aFRR down,NO2,PyTorch warm start,166.5844,4.0445,12.9068
+aFRR down,NO2,R network,136.3174,3.8938,11.6755
+aFRR down,NO2,Timestral,40.842,2.4431,6.3908
+aFRR down,NO2,XGBoost-X,51.4895,2.9805,7.1756
+aFRR down,NO2,all models,51.0166,2.8104,7.1426
+aFRR down,NO2,"all models, no jsu",50.5113,2.8029,7.1071
+aFRR down,NO2,combination,55.4796,2.9709,7.4485
+aFRR down,NO2,last week,105.5885,4.3673,10.2756
+aFRR down,NO2,regime,61.9507,3.1809,7.8709
+aFRR down,NO2,regime 3,62.5102,3.1821,7.9063
+aFRR down,NO2,regime tvtp,61.57,3.1668,7.8467
+aFRR down,NO2,two-part,68.9007,,8.3006
+aFRR down,NO2,yesterday,78.1101,3.5611,8.838
+aFRR down,NO3,7-day mean,46.5342,3.6361,6.8216
+aFRR down,NO3,BMT-X,44.2302,3.4389,6.6506
+aFRR down,NO3,Chronos-2,38.8598,3.2791,6.2338
+aFRR down,NO3,Chronos-2 prices only,39.4332,3.3138,6.2796
+aFRR down,NO3,LEAR,42.3636,3.4498,6.5087
+aFRR down,NO3,LEAR + regime,42.86,3.4578,6.5468
+aFRR down,NO3,LEAR-X,42.2581,3.4487,6.5006
+aFRR down,NO3,PyTorch distribution,168.2777,4.6338,12.9722
+aFRR down,NO3,PyTorch network,239.0754,5.5111,15.4621
+aFRR down,NO3,PyTorch warm start,391.8811,5.5629,19.796
+aFRR down,NO3,R network,186.8666,5.1268,13.6699
+aFRR down,NO3,Timestral,38.554,3.2534,6.2092
+aFRR down,NO3,XGBoost-X,43.5135,3.4703,6.5965
+aFRR down,NO3,all models,53.5602,3.5174,7.3185
+aFRR down,NO3,"all models, no jsu",49.899,3.469,7.0639
+aFRR down,NO3,combination,40.2904,3.3353,6.3475
+aFRR down,NO3,last week,84.1824,5.2078,9.1751
+aFRR down,NO3,regime,43.7131,3.4536,6.6116
+aFRR down,NO3,regime 3,43.137,3.4333,6.5679
+aFRR down,NO3,regime tvtp,43.4602,3.4485,6.5924
+aFRR down,NO3,two-part,52.1384,,7.2207
+aFRR down,NO3,yesterday,71.921,4.6319,8.4806
+aFRR down,NO4,7-day mean,48.5396,3.7777,6.967
+aFRR down,NO4,BMT-X,53.2935,3.803,7.3002
+aFRR down,NO4,Chronos-2,40.0793,3.356,6.3308
+aFRR down,NO4,Chronos-2 prices only,40.6344,3.3899,6.3745
+aFRR down,NO4,LEAR,59.6825,3.9791,7.7254
+aFRR down,NO4,LEAR + regime,57.9201,4.0264,7.6105
+aFRR down,NO4,LEAR-X,60.6213,4.0138,7.786
+aFRR down,NO4,PyTorch distribution,123.7763,4.7376,11.1255
+aFRR down,NO4,PyTorch network,247.912,5.9584,15.7452
+aFRR down,NO4,PyTorch warm start,218.7206,5.5548,14.7892
+aFRR down,NO4,R network,143.6101,5.1416,11.9837
+aFRR down,NO4,Timestral,40.2405,3.3472,6.3435
+aFRR down,NO4,XGBoost-X,63.2258,3.9923,7.9515
+aFRR down,NO4,all models,55.7635,3.7379,7.4675
+aFRR down,NO4,"all models, no jsu",53.785,3.71,7.3338
+aFRR down,NO4,combination,44.5511,3.528,6.6747
+aFRR down,NO4,last week,88.6127,5.2718,9.4134
+aFRR down,NO4,regime,51.3055,3.8233,7.1628
+aFRR down,NO4,regime 3,46.9502,3.6304,6.852
+aFRR down,NO4,regime tvtp,51.5785,3.8407,7.1818
+aFRR down,NO4,two-part,73.4752,,8.5718
+aFRR down,NO4,yesterday,74.8359,4.7127,8.6508
+aFRR down,NO5,7-day mean,42.7787,2.8388,6.5405
+aFRR down,NO5,BMT-X,32.7112,2.4128,5.7194
+aFRR down,NO5,Chronos-2,26.2857,2.0978,5.127
+aFRR down,NO5,Chronos-2 prices only,27.5318,2.1574,5.2471
+aFRR down,NO5,LEAR,32.3645,2.4506,5.689
+aFRR down,NO5,LEAR + regime,32.9928,2.4571,5.7439
+aFRR down,NO5,LEAR-X,31.8765,2.4646,5.6459
+aFRR down,NO5,PyTorch distribution,47.9384,2.705,6.9238
+aFRR down,NO5,PyTorch network,56.784,3.1166,7.5355
+aFRR down,NO5,PyTorch warm start,93.0434,3.185,9.6459
+aFRR down,NO5,R network,54.743,2.9638,7.3988
+aFRR down,NO5,Timestral,24.4538,2.0123,4.9451
+aFRR down,NO5,XGBoost-X,36.0962,2.5851,6.008
+aFRR down,NO5,all models,31.5371,2.3561,5.6158
+aFRR down,NO5,"all models, no jsu",31.6314,2.3597,5.6242
+aFRR down,NO5,combination,34.6196,2.4785,5.8838
+aFRR down,NO5,last week,65.2845,3.6208,8.0799
+aFRR down,NO5,regime,38.5913,2.622,6.2122
+aFRR down,NO5,regime 3,38.8184,2.6198,6.2304
+aFRR down,NO5,regime tvtp,38.4839,2.6205,6.2035
+aFRR down,NO5,two-part,53.402,,7.3077
+aFRR down,NO5,yesterday,49.9457,2.9976,7.0672
+aFRR down,SE1,7-day mean,56.3063,4.1418,7.5038
+aFRR down,SE1,BMT-X,57.3823,4.0418,7.5751
+aFRR down,SE1,Chronos-2,48.9592,3.7494,6.9971
+aFRR down,SE1,Chronos-2 prices only,48.529,3.7442,6.9663
+aFRR down,SE1,LEAR,51.6777,3.9596,7.1887
+aFRR down,SE1,LEAR + regime,51.7164,3.9696,7.1914
+aFRR down,SE1,LEAR-X,52.9638,4.0317,7.2776
+aFRR down,SE1,PyTorch distribution,127.6561,5.2354,11.2985
+aFRR down,SE1,PyTorch network,217.2386,6.1114,14.739
+aFRR down,SE1,PyTorch warm start,366.6209,6.6664,19.1473
+aFRR down,SE1,R network,258.8852,6.5163,16.0899
+aFRR down,SE1,Timestral,48.7495,3.732,6.9821
+aFRR down,SE1,XGBoost-X,58.9102,4.141,7.6753
+aFRR down,SE1,all models,60.4564,4.0355,7.7754
+aFRR down,SE1,"all models, no jsu",58.3631,3.9925,7.6396
+aFRR down,SE1,combination,48.8372,3.7895,6.9884
+aFRR down,SE1,last week,100.4561,5.825,10.0228
+aFRR down,SE1,regime,55.462,4.0323,7.4473
+aFRR down,SE1,regime 3,54.196,4.0027,7.3618
+aFRR down,SE1,regime tvtp,55.6899,4.0335,7.4626
+aFRR down,SE1,two-part,83.3603,,9.1302
+aFRR down,SE1,yesterday,84.4817,5.0982,9.1914
+aFRR down,SE2,7-day mean,66.4526,4.2941,8.1518
+aFRR down,SE2,BMT-X,61.7828,4.0404,7.8602
+aFRR down,SE2,Chronos-2,54.8566,3.7475,7.4065
+aFRR down,SE2,Chronos-2 prices only,54.7757,3.7606,7.4011
+aFRR down,SE2,LEAR,56.1052,3.9081,7.4903
+aFRR down,SE2,LEAR + regime,56.5353,3.9395,7.519
+aFRR down,SE2,LEAR-X,55.7719,3.9097,7.4681
+aFRR down,SE2,PyTorch distribution,118.8518,5.1803,10.9019
+aFRR down,SE2,PyTorch network,236.3176,6.4675,15.3726
+aFRR down,SE2,PyTorch warm start,227.8249,6.352,15.0939
+aFRR down,SE2,R network,303.5357,7.0341,17.4223
+aFRR down,SE2,Timestral,56.7821,3.7769,7.5354
+aFRR down,SE2,XGBoost-X,60.5122,4.0605,7.779
+aFRR down,SE2,all models,64.8926,4.0554,8.0556
+aFRR down,SE2,"all models, no jsu",63.3905,4.0139,7.9618
+aFRR down,SE2,combination,55.7758,3.841,7.4683
+aFRR down,SE2,last week,112.9538,5.8337,10.628
+aFRR down,SE2,regime,61.969,4.0818,7.872
+aFRR down,SE2,regime 3,60.248,4.0289,7.762
+aFRR down,SE2,regime tvtp,61.9939,4.0794,7.8736
+aFRR down,SE2,two-part,84.4318,,9.1887
+aFRR down,SE2,yesterday,101.8672,5.2457,10.0929
+aFRR down,SE3,7-day mean,69.6656,4.3631,8.3466
+aFRR down,SE3,BMT-X,65.2578,4.1369,8.0782
+aFRR down,SE3,Chronos-2,56.9843,3.7885,7.5488
+aFRR down,SE3,Chronos-2 prices only,58.4401,3.8392,7.6446
+aFRR down,SE3,LEAR,61.0898,3.9999,7.816
+aFRR down,SE3,LEAR + regime,62.0715,4.0666,7.8785
+aFRR down,SE3,LEAR-X,60.3701,3.9846,7.7698
+aFRR down,SE3,PyTorch distribution,149.4292,5.6177,12.2241
+aFRR down,SE3,PyTorch network,325.3938,6.6435,18.0387
+aFRR down,SE3,PyTorch warm start,307.254,6.922,17.5287
+aFRR down,SE3,R network,324.9206,6.7843,18.0256
+aFRR down,SE3,Timestral,58.287,3.8085,7.6346
+aFRR down,SE3,XGBoost-X,65.4514,4.1892,8.0902
+aFRR down,SE3,all models,74.4285,4.2143,8.6272
+aFRR down,SE3,"all models, no jsu",72.0585,4.1549,8.4887
+aFRR down,SE3,combination,59.5265,3.9216,7.7153
+aFRR down,SE3,last week,118.1053,5.9258,10.8676
+aFRR down,SE3,regime,65.6109,4.1773,8.1001
+aFRR down,SE3,regime 3,64.1496,4.1167,8.0093
+aFRR down,SE3,regime tvtp,65.8209,4.1836,8.113
+aFRR down,SE3,two-part,89.2353,,9.4464
+aFRR down,SE3,yesterday,108.1113,5.3793,10.3977
+aFRR down,SE4,7-day mean,82.5558,4.8513,9.086
+aFRR down,SE4,BMT-X,95.3586,4.9812,9.7652
+aFRR down,SE4,Chronos-2,72.0138,4.3203,8.4861
+aFRR down,SE4,Chronos-2 prices only,74.1363,4.3847,8.6102
+aFRR down,SE4,LEAR,83.4013,4.88,9.1324
+aFRR down,SE4,LEAR + regime,83.5593,4.8838,9.1411
+aFRR down,SE4,LEAR-X,81.1931,4.8587,9.0107
+aFRR down,SE4,PyTorch distribution,318.1305,6.8078,17.8362
+aFRR down,SE4,PyTorch network,209.3672,6.2801,14.4695
+aFRR down,SE4,PyTorch warm start,499.6574,7.5762,22.353
+aFRR down,SE4,R network,220.0913,6.382,14.8355
+aFRR down,SE4,Timestral,72.0607,4.3072,8.4889
+aFRR down,SE4,XGBoost-X,106.4746,5.3647,10.3187
+aFRR down,SE4,all models,96.4284,4.8464,9.8198
+aFRR down,SE4,"all models, no jsu",89.7023,4.7584,9.4711
+aFRR down,SE4,combination,76.0966,4.5941,8.7233
+aFRR down,SE4,last week,142.4167,7.5262,11.9338
+aFRR down,SE4,regime,94.1802,5.209,9.7047
+aFRR down,SE4,regime 3,91.8979,5.0451,9.5863
+aFRR down,SE4,regime tvtp,91.3621,5.0859,9.5584
+aFRR down,SE4,two-part,154.1984,,12.4177
+aFRR down,SE4,yesterday,129.3601,6.7284,11.3737
+aFRR up,DK1,7-day mean,521.4871,5.6958,22.8361
+aFRR up,DK1,BMT-X,554.6024,5.3756,23.55
+aFRR up,DK1,Chronos-2,802.3226,4.8318,28.3253
+aFRR up,DK1,Chronos-2 prices only,12690.2704,5.3466,112.6511
+aFRR up,DK1,LEAR,570.1717,5.6935,23.8783
+aFRR up,DK1,LEAR + regime,567.8442,5.6512,23.8295
+aFRR up,DK1,LEAR-X,532.8235,5.6426,23.083
+aFRR up,DK1,PyTorch distribution,642.468,5.4978,25.347
+aFRR up,DK1,PyTorch network,657.8601,6.0034,25.6488
+aFRR up,DK1,PyTorch warm start,804.9051,5.8788,28.3709
+aFRR up,DK1,R network,662.6312,5.8481,25.7416
+aFRR up,DK1,Timestral,478.6342,4.5633,21.8777
+aFRR up,DK1,XGBoost-X,529.8078,5.2539,23.0176
+aFRR up,DK1,all models,524.3064,5.2527,22.8977
+aFRR up,DK1,"all models, no jsu",523.4272,5.2615,22.8785
+aFRR up,DK1,combination,504.9098,5.3734,22.4702
+aFRR up,DK1,last week,981.3107,8.1964,31.3259
+aFRR up,DK1,regime,634.6268,5.9529,25.1918
+aFRR up,DK1,regime 3,655.8933,5.8829,25.6104
+aFRR up,DK1,regime tvtp,620.5036,5.8531,24.9099
+aFRR up,DK1,two-part,568.7532,,23.8485
+aFRR up,DK1,yesterday,788.1207,6.6026,28.0735
+aFRR up,DK2,7-day mean,287.4798,6.0025,16.9552
+aFRR up,DK2,BMT-X,337.8706,6.2199,18.3813
+aFRR up,DK2,Chronos-2,307.542,5.4401,17.5369
+aFRR up,DK2,Chronos-2 prices only,303.9082,5.4453,17.433
+aFRR up,DK2,LEAR,405.6113,6.8425,20.1398
+aFRR up,DK2,LEAR + regime,398.1921,6.9806,19.9548
+aFRR up,DK2,LEAR-X,476.783,7.4003,21.8354
+aFRR up,DK2,PyTorch distribution,132726.816,25.1003,364.3169
+aFRR up,DK2,PyTorch network,88806254.9724,1096.5032,9423.7071
+aFRR up,DK2,PyTorch warm start,5311490.6495,155.8234,2304.6671
+aFRR up,DK2,R network,475319.6232,88.2881,689.4343
+aFRR up,DK2,Timestral,283.8307,5.1614,16.8473
+aFRR up,DK2,XGBoost-X,304.3839,6.2171,17.4466
+aFRR up,DK2,all models,746482.7153,107.5032,863.9923
+aFRR up,DK2,"all models, no jsu",856363.4594,114.4768,925.3991
+aFRR up,DK2,combination,276.6843,5.6885,16.6338
+aFRR up,DK2,last week,490.699,8.4751,22.1517
+aFRR up,DK2,regime,307.5788,6.2542,17.5379
+aFRR up,DK2,regime 3,316.4842,6.363,17.79
+aFRR up,DK2,regime tvtp,313.6417,6.2673,17.7099
+aFRR up,DK2,two-part,432.5855,,20.7987
+aFRR up,DK2,yesterday,474.9896,7.2283,21.7943
+aFRR up,FI,7-day mean,23.5578,2.072,4.8536
+aFRR up,FI,BMT-X,25.0321,1.9251,5.0032
+aFRR up,FI,Chronos-2,20.5117,1.7005,4.529
+aFRR up,FI,Chronos-2 prices only,20.7938,1.7098,4.56
+aFRR up,FI,LEAR,21.3154,1.9922,4.6169
+aFRR up,FI,LEAR + regime,21.1678,1.9609,4.6009
+aFRR up,FI,LEAR-X,21.5886,2.0482,4.6464
+aFRR up,FI,PyTorch distribution,7.729069626427116e+36,1.6977435588537558e+16,2.7801204337990676e+18
+aFRR up,FI,PyTorch network,40.5382,2.3348,6.367
+aFRR up,FI,PyTorch warm start,105.9579,2.5279,10.2936
+aFRR up,FI,R network,58.596,2.672,7.6548
+aFRR up,FI,Timestral,20.808,1.7073,4.5616
+aFRR up,FI,XGBoost-X,22.8585,1.9407,4.7811
+aFRR up,FI,all models,4.573413980134388e+34,1305956583733660.8,2.1385541798454365e+17
+aFRR up,FI,"all models, no jsu",22.9004,1.9113,4.7854
+aFRR up,FI,combination,21.1497,1.891,4.5989
+aFRR up,FI,last week,41.3223,2.9459,6.4282
+aFRR up,FI,regime,23.9348,2.0781,4.8923
+aFRR up,FI,regime 3,23.9081,2.0477,4.8896
+aFRR up,FI,regime tvtp,24.0213,2.0769,4.9012
+aFRR up,FI,two-part,23.3038,,4.8274
+aFRR up,FI,yesterday,35.3123,2.4327,5.9424
+aFRR up,NO1,7-day mean,44.4089,3.4245,6.664
+aFRR up,NO1,BMT-X,44.1597,3.3165,6.6453
+aFRR up,NO1,Chronos-2,35.7049,2.9778,5.9754
+aFRR up,NO1,Chronos-2 prices only,36.6728,3.0332,6.0558
+aFRR up,NO1,LEAR,38.8038,3.182,6.2293
+aFRR up,NO1,LEAR + regime,39.5998,3.2296,6.2928
+aFRR up,NO1,LEAR-X,39.062,3.2338,6.25
+aFRR up,NO1,PyTorch distribution,96.6639,4.0921,9.8318
+aFRR up,NO1,PyTorch network,165.034,5.0511,12.8466
+aFRR up,NO1,PyTorch warm start,147.4731,4.7719,12.1438
+aFRR up,NO1,R network,98.1227,4.2282,9.9057
+aFRR up,NO1,Timestral,33.9095,2.9042,5.8232
+aFRR up,NO1,XGBoost-X,44.8603,3.3652,6.6978
+aFRR up,NO1,all models,43.4019,3.2358,6.588
+aFRR up,NO1,"all models, no jsu",41.7189,3.2008,6.459
+aFRR up,NO1,combination,38.6412,3.146,6.2162
+aFRR up,NO1,last week,80.0453,4.8513,8.9468
+aFRR up,NO1,regime,41.8694,3.2999,6.4707
+aFRR up,NO1,regime 3,41.9024,3.2977,6.4732
+aFRR up,NO1,regime tvtp,41.1921,3.2739,6.4181
+aFRR up,NO1,two-part,44.5364,,6.6736
+aFRR up,NO1,yesterday,61.2092,4.1296,7.8236
+aFRR up,NO2,7-day mean,40.6284,3.3344,6.374
+aFRR up,NO2,BMT-X,37.6559,3.1693,6.1364
+aFRR up,NO2,Chronos-2,33.0747,2.9763,5.7511
+aFRR up,NO2,Chronos-2 prices only,32.7896,2.9628,5.7262
+aFRR up,NO2,LEAR,34.068,3.0444,5.8368
+aFRR up,NO2,LEAR + regime,34.7165,3.0936,5.8921
+aFRR up,NO2,LEAR-X,35.0419,3.1201,5.9196
+aFRR up,NO2,PyTorch distribution,81.9558,3.994,9.0529
+aFRR up,NO2,PyTorch network,137.7599,4.685,11.7371
+aFRR up,NO2,PyTorch warm start,130.4862,4.6585,11.4231
+aFRR up,NO2,R network,89.4884,4.3502,9.4598
+aFRR up,NO2,Timestral,30.8,2.8512,5.5498
+aFRR up,NO2,XGBoost-X,37.7793,3.1782,6.1465
+aFRR up,NO2,all models,37.5716,3.1174,6.1296
+aFRR up,NO2,"all models, no jsu",36.4495,3.0879,6.0373
+aFRR up,NO2,combination,34.9915,3.0565,5.9154
+aFRR up,NO2,last week,71.8882,4.6255,8.4787
+aFRR up,NO2,regime,40.3208,3.2867,6.3499
+aFRR up,NO2,regime 3,40.1165,3.2736,6.3338
+aFRR up,NO2,regime tvtp,39.9645,3.2795,6.3217
+aFRR up,NO2,two-part,45.3721,,6.7359
+aFRR up,NO2,yesterday,53.2286,3.942,7.2958
+aFRR up,NO3,7-day mean,72.8409,4.2714,8.5347
+aFRR up,NO3,BMT-X,67.0459,3.9867,8.1882
+aFRR up,NO3,Chronos-2,68.9356,3.8734,8.3027
+aFRR up,NO3,Chronos-2 prices only,67.3752,3.864,8.2082
+aFRR up,NO3,LEAR,62.3879,3.9099,7.8986
+aFRR up,NO3,LEAR + regime,62.7894,3.9021,7.924
+aFRR up,NO3,LEAR-X,63.4576,3.9701,7.966
+aFRR up,NO3,PyTorch distribution,214.6942,5.3565,14.6524
+aFRR up,NO3,PyTorch network,273.8951,6.1734,16.5498
+aFRR up,NO3,PyTorch warm start,352.4303,6.2924,18.7731
+aFRR up,NO3,R network,223.3719,5.4793,14.9456
+aFRR up,NO3,Timestral,64.9529,3.7601,8.0593
+aFRR up,NO3,XGBoost-X,70.9019,4.0765,8.4203
+aFRR up,NO3,all models,76.4569,4.0383,8.744
+aFRR up,NO3,"all models, no jsu",72.1096,3.9765,8.4917
+aFRR up,NO3,combination,63.0859,3.8816,7.9427
+aFRR up,NO3,last week,130.2918,6.2122,11.4145
+aFRR up,NO3,regime,68.8965,4.1458,8.3004
+aFRR up,NO3,regime 3,70.1575,4.2091,8.376
+aFRR up,NO3,regime tvtp,66.95,4.0886,8.1823
+aFRR up,NO3,two-part,82.3795,,9.0763
+aFRR up,NO3,yesterday,104.3799,5.0481,10.2166
+aFRR up,NO4,7-day mean,34.0032,2.7729,5.8312
+aFRR up,NO4,BMT-X,31.6896,2.5825,5.6294
+aFRR up,NO4,Chronos-2,28.7852,2.4334,5.3652
+aFRR up,NO4,Chronos-2 prices only,28.9885,2.4345,5.3841
+aFRR up,NO4,LEAR,29.2014,2.7242,5.4038
+aFRR up,NO4,LEAR + regime,29.0036,2.6846,5.3855
+aFRR up,NO4,LEAR-X,29.587,2.7753,5.4394
+aFRR up,NO4,PyTorch distribution,57.1471,3.0368,7.5596
+aFRR up,NO4,PyTorch network,70.7844,3.6707,8.4133
+aFRR up,NO4,PyTorch warm start,146.6219,3.642,12.1088
+aFRR up,NO4,R network,90.1118,3.5737,9.4927
+aFRR up,NO4,Timestral,28.9395,2.4182,5.3795
+aFRR up,NO4,XGBoost-X,31.5096,2.6236,5.6133
+aFRR up,NO4,all models,31.97,2.6022,5.6542
+aFRR up,NO4,"all models, no jsu",31.5645,2.5951,5.6182
+aFRR up,NO4,combination,29.5236,2.562,5.4336
+aFRR up,NO4,last week,60.0774,4.0576,7.751
+aFRR up,NO4,regime,33.8308,2.7603,5.8164
+aFRR up,NO4,regime 3,33.6787,2.7524,5.8033
+aFRR up,NO4,regime tvtp,33.3989,2.7432,5.7792
+aFRR up,NO4,two-part,33.4993,,5.7879
+aFRR up,NO4,yesterday,48.2738,3.3557,6.9479
+aFRR up,NO5,7-day mean,32.7256,2.6635,5.7206
+aFRR up,NO5,BMT-X,26.779,2.3602,5.1748
+aFRR up,NO5,Chronos-2,24.3814,2.151,4.9378
+aFRR up,NO5,Chronos-2 prices only,25.6834,2.2227,5.0679
+aFRR up,NO5,LEAR,25.6248,2.3434,5.0621
+aFRR up,NO5,LEAR + regime,25.8454,2.344,5.0838
+aFRR up,NO5,LEAR-X,25.7395,2.3621,5.0734
+aFRR up,NO5,PyTorch distribution,62.6435,2.9528,7.9148
+aFRR up,NO5,PyTorch network,43.2565,2.9261,6.577
+aFRR up,NO5,PyTorch warm start,67.7703,3.2139,8.2323
+aFRR up,NO5,R network,38.4034,2.7666,6.197
+aFRR up,NO5,Timestral,22.2566,2.054,4.7177
+aFRR up,NO5,XGBoost-X,28.5657,2.4448,5.3447
+aFRR up,NO5,all models,26.4229,2.3349,5.1403
+aFRR up,NO5,"all models, no jsu",25.9037,2.3168,5.0896
+aFRR up,NO5,combination,27.569,2.3776,5.2506
+aFRR up,NO5,last week,57.9331,3.7051,7.6114
+aFRR up,NO5,regime,32.2593,2.6057,5.6797
+aFRR up,NO5,regime 3,32.0104,2.5757,5.6578
+aFRR up,NO5,regime tvtp,31.9718,2.5926,5.6544
+aFRR up,NO5,two-part,41.2225,,6.4205
+aFRR up,NO5,yesterday,39.7456,2.9243,6.3044
+aFRR up,SE1,7-day mean,25.9278,2.2857,5.0919
+aFRR up,SE1,BMT-X,27.3985,2.1688,5.2344
+aFRR up,SE1,Chronos-2,22.5028,1.9194,4.7437
+aFRR up,SE1,Chronos-2 prices only,22.71,1.924,4.7655
+aFRR up,SE1,LEAR,23.9511,2.245,4.894
+aFRR up,SE1,LEAR + regime,23.7802,2.217,4.8765
+aFRR up,SE1,LEAR-X,24.2255,2.3033,4.9219
+aFRR up,SE1,PyTorch distribution,219.1723,2.7282,14.8045
+aFRR up,SE1,PyTorch network,53.1073,2.8211,7.2875
+aFRR up,SE1,PyTorch warm start,90.0069,2.774,9.4872
+aFRR up,SE1,R network,66.539,2.8886,8.1571
+aFRR up,SE1,Timestral,22.542,1.9176,4.7478
+aFRR up,SE1,XGBoost-X,25.811,2.2204,5.0805
+aFRR up,SE1,all models,27.0399,2.1485,5.2
+aFRR up,SE1,"all models, no jsu",25.0729,2.1311,5.0073
+aFRR up,SE1,combination,23.339,2.1106,4.831
+aFRR up,SE1,last week,46.8716,3.3376,6.8463
+aFRR up,SE1,regime,26.4027,2.2918,5.1384
+aFRR up,SE1,regime 3,26.2151,2.2675,5.1201
+aFRR up,SE1,regime tvtp,26.1412,2.283,5.1129
+aFRR up,SE1,two-part,27.6334,,5.2567
+aFRR up,SE1,yesterday,37.5592,2.6752,6.1286
+aFRR up,SE2,7-day mean,47.0317,3.2396,6.858
+aFRR up,SE2,BMT-X,46.203,3.1123,6.7973
+aFRR up,SE2,Chronos-2,41.2073,2.8878,6.4193
+aFRR up,SE2,Chronos-2 prices only,40.777,2.8775,6.3857
+aFRR up,SE2,LEAR,41.9587,3.0895,6.4776
+aFRR up,SE2,LEAR + regime,41.9525,3.0706,6.4771
+aFRR up,SE2,LEAR-X,41.9706,3.1121,6.4785
+aFRR up,SE2,PyTorch distribution,119.0884,3.783,10.9128
+aFRR up,SE2,PyTorch network,101.0285,4.0195,10.0513
+aFRR up,SE2,PyTorch warm start,145.1231,4.1046,12.0467
+aFRR up,SE2,R network,99.1688,3.9248,9.9584
+aFRR up,SE2,Timestral,39.8755,2.8447,6.3147
+aFRR up,SE2,XGBoost-X,50.743,3.2531,7.1234
+aFRR up,SE2,all models,45.4637,3.0142,6.7427
+aFRR up,SE2,"all models, no jsu",43.7827,2.9911,6.6169
+aFRR up,SE2,combination,42.4455,3.023,6.515
+aFRR up,SE2,last week,82.237,4.6624,9.0685
+aFRR up,SE2,regime,51.9141,3.4071,7.2051
+aFRR up,SE2,regime 3,49.9014,3.3835,7.0641
+aFRR up,SE2,regime tvtp,50.0696,3.3488,7.076
+aFRR up,SE2,two-part,50.5043,,7.1066
+aFRR up,SE2,yesterday,68.7291,4.016,8.2903
+aFRR up,SE3,7-day mean,68.5349,3.9129,8.2786
+aFRR up,SE3,BMT-X,69.175,3.8825,8.3172
+aFRR up,SE3,Chronos-2,59.8804,3.4663,7.7382
+aFRR up,SE3,Chronos-2 prices only,61.7628,3.4991,7.8589
+aFRR up,SE3,LEAR,70.7228,3.8987,8.4097
+aFRR up,SE3,LEAR + regime,69.7622,3.899,8.3524
+aFRR up,SE3,LEAR-X,68.8936,3.8938,8.3002
+aFRR up,SE3,PyTorch distribution,121.326,4.5831,11.0148
+aFRR up,SE3,PyTorch network,134.7217,4.7402,11.607
+aFRR up,SE3,PyTorch warm start,161.0878,5.0316,12.692
+aFRR up,SE3,R network,124.4356,4.6007,11.1551
+aFRR up,SE3,Timestral,58.7687,3.3933,7.6661
+aFRR up,SE3,XGBoost-X,72.0719,3.9291,8.4895
+aFRR up,SE3,all models,63.9595,3.6396,7.9975
+aFRR up,SE3,"all models, no jsu",62.5542,3.6098,7.9091
+aFRR up,SE3,combination,62.1642,3.6428,7.8844
+aFRR up,SE3,last week,115.2882,5.4019,10.7372
+aFRR up,SE3,regime,68.6243,3.8896,8.284
+aFRR up,SE3,regime 3,66.5785,3.8334,8.1596
+aFRR up,SE3,regime tvtp,68.5829,3.885,8.2815
+aFRR up,SE3,two-part,68.9291,,8.3024
+aFRR up,SE3,yesterday,102.8752,4.7081,10.1427
+aFRR up,SE4,7-day mean,301.2383,6.4217,17.3562
+aFRR up,SE4,BMT-X,324.7149,6.6019,18.0198
+aFRR up,SE4,Chronos-2,341.6607,6.1119,18.4841
+aFRR up,SE4,Chronos-2 prices only,316.2468,6.0022,17.7833
+aFRR up,SE4,LEAR,344.4883,6.7583,18.5604
+aFRR up,SE4,LEAR + regime,343.9149,6.6735,18.5449
+aFRR up,SE4,LEAR-X,355.3218,6.9119,18.85
+aFRR up,SE4,PyTorch distribution,550.1432,7.7522,23.4551
+aFRR up,SE4,PyTorch network,1172.944,9.6248,34.2483
+aFRR up,SE4,PyTorch warm start,993.7656,9.0526,31.524
+aFRR up,SE4,R network,1403.7083,9.7335,37.4661
+aFRR up,SE4,Timestral,300.5181,5.7631,17.3355
+aFRR up,SE4,XGBoost-X,299.4783,6.502,17.3054
+aFRR up,SE4,all models,332.0015,6.325,18.2209
+aFRR up,SE4,"all models, no jsu",328.6574,6.3004,18.1289
+aFRR up,SE4,combination,294.2845,6.0143,17.1547
+aFRR up,SE4,last week,512.9068,8.9551,22.6474
+aFRR up,SE4,regime,319.9834,6.6331,17.8881
+aFRR up,SE4,regime 3,323.4202,6.504,17.9839
+aFRR up,SE4,regime tvtp,321.2311,6.6448,17.9229
+aFRR up,SE4,two-part,425.5247,,20.6282
+aFRR up,SE4,yesterday,495.1186,7.9001,22.2513
+mFRR up,DK1,7-day mean,936.9469,7.6008,30.6096
+mFRR up,DK1,BMT-X,577.4827,5.0074,24.0309
+mFRR up,DK1,Chronos-2,612.2565,4.3359,24.7438
+mFRR up,DK1,Chronos-2 prices only,861.1385,6.448,29.3452
+mFRR up,DK1,LEAR,430.7714,4.6215,20.755
+mFRR up,DK1,LEAR + regime,437.6456,4.7922,20.92
+mFRR up,DK1,LEAR-X,457.88,4.6879,21.3981
+mFRR up,DK1,PyTorch distribution,2131.5599,5.4988,46.1688
+mFRR up,DK1,PyTorch network,5649.4764,7.2082,75.163
+mFRR up,DK1,PyTorch warm start,12393.7007,7.2878,111.327
+mFRR up,DK1,R network,1653.712,5.9863,40.6659
+mFRR up,DK1,Timestral,1831.8451,4.3834,42.8001
+mFRR up,DK1,XGBoost-X,476.8945,5.1489,21.8379
+mFRR up,DK1,all models,739.7628,4.882,27.1986
+mFRR up,DK1,"all models, no jsu",704.0665,4.9017,26.5343
+mFRR up,DK1,combination,625.5164,5.8724,25.0103
+mFRR up,DK1,last week,1686.7483,11.4685,41.07
+mFRR up,DK1,regime,1400.6838,8.1303,37.4257
+mFRR up,DK1,regime 3,1324.0468,7.9486,36.3875
+mFRR up,DK1,regime tvtp,2347.5749,9.1797,48.4518
+mFRR up,DK1,two-part,1028.591,,32.0717
+mFRR up,DK1,yesterday,1289.0043,8.7622,35.9027
+mFRR up,DK2,7-day mean,503.2886,6.9255,22.4341
+mFRR up,DK2,BMT-X,446.7905,6.1502,21.1374
+mFRR up,DK2,Chronos-2,7726.0545,5.1029,87.898
+mFRR up,DK2,Chronos-2 prices only,2264.6268,5.3493,47.5881
+mFRR up,DK2,LEAR,427.5462,6.401,20.6772
+mFRR up,DK2,LEAR + regime,441.9046,6.4942,21.0215
+mFRR up,DK2,LEAR-X,442.5803,6.6844,21.0376
+mFRR up,DK2,PyTorch distribution,645.558,6.7781,25.4078
+mFRR up,DK2,PyTorch network,529.2481,7.4634,23.0054
+mFRR up,DK2,PyTorch warm start,683.3232,7.1409,26.1405
+mFRR up,DK2,R network,499.9119,7.1159,22.3587
+mFRR up,DK2,Timestral,368.9197,4.4699,19.2073
+mFRR up,DK2,XGBoost-X,522.7571,6.9441,22.8639
+mFRR up,DK2,all models,433.7859,6.017,20.8275
+mFRR up,DK2,"all models, no jsu",440.5846,6.0251,20.9901
+mFRR up,DK2,combination,442.0942,6.3014,21.026
+mFRR up,DK2,last week,882.3395,9.2333,29.7042
+mFRR up,DK2,regime,596.8835,7.655,24.4312
+mFRR up,DK2,regime 3,569.1453,7.0617,23.8568
+mFRR up,DK2,regime tvtp,536.4943,7.1838,23.1623
+mFRR up,DK2,two-part,442.9522,,21.0464
+mFRR up,DK2,yesterday,613.5754,6.9661,24.7705

@@ -1,0 +1,11 @@
+a,b,days,share a,share LEAR,p (a earns more)
+BMT-X,LEAR,209,0.844,0.839,0.0662
+XGBoost-X,LEAR,209,0.847,0.839,0.1652
+R network,LEAR,209,0.831,0.839,0.7235
+PyTorch network,LEAR,209,0.82,0.839,0.9988
+PyTorch warm start,LEAR,209,0.831,0.839,0.811
+PyTorch distribution,LEAR,209,0.841,0.839,0.3996
+Chronos-2,LEAR,209,0.852,0.839,0.0038
+Timestral,LEAR,209,0.853,0.839,0.0013
+all models,LEAR,209,0.845,0.839,0.0406
+combination,LEAR,209,0.84,0.839,0.3529
