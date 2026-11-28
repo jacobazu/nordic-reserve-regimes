@@ -170,3 +170,27 @@ Found after the run, not a code bug. On a few days the Johnson SU network's 5% o
 EUR or more (0.005% of its quantiles, mostly aFRR up), from very heavy fitted tails turned back from asinh. Those
 values swamp the equal average of all models (R2-Q2). The locked R2-Q2 stays as run. Also shown, as a check and not
 a question: the same average without the Johnson SU network. Nothing else changes.
+
+## Live test, written 28 Nov 2026 before the first live forecast
+
+The blind check of round 2. Every model from rounds 1 and 2, made each morning for the next day and saved in
+`forecasts/live/` before the auctions. A saved forecast is never changed; a missed day stays missing.
+
+- Target days: from 30 Nov 2026 (made on 29 Nov) to 31 May 2027. Judged on 1 Jun 2027.
+- When: GitHub Actions from about 03:00 Danish time on D-1. Only forecasts committed before 07:15 Danish time on
+  D-1 count. The run only uses data with dates up to D-1, even if a later run could see more.
+- Models: the 11 of round 1, the 8 round 2 candidates, and the checks Chronos-2 on prices only and Timestral
+  (released before the live test, so here it is clean; still a check). Code: this repo as it is at the first live
+  forecast (a later change gets a dated section), and dk1-price-forecasting at a08cf339 (BMT, the R network, the
+  PyTorch networks).
+- Refit on the first live day and on 1 Jan, 1 Apr, 1 Jul and 1 Oct, each with the 365 days before. The warm-start
+  networks are also updated every day, the plain one only on fit days. TabPFN every 7th day on the round 2 grid
+  (4 Dec 2026, 11 Dec, ...), 28 training days. Fitted models are kept between runs in the GitHub cache; if one is
+  lost it is refit on the same fit day from the same data (the warm-start networks replay their daily updates).
+- Demand for D: what is published at run time. If D's demand is not out yet, D-1's is used. In the backtests D's
+  published demand was used; for aFRR and DK1 FCR it is the same as D-1's on 79-100% of days, for mFRR and FCR-N/D
+  it moves (on 20-45% of days unchanged), so the live test also shows whether that mattered.
+- Point models' quantiles: their own live asinh errors over the last 28 days (as round 2), from the 8th live day.
+  Only hours where every model has a forecast count, so CRPS starts once every model has 7 days of errors.
+- Questions: Q1-Q5 of round 1 and R2-Q1, R2-Q2 of round 2, scored as there (pooled, without aFRR down DK1, locked
+  scaling also shown), plus battery money. TabPFN on its own days.
