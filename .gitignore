@@ -9,3 +9,5 @@ results/*/r/*.csv
 results/round2/raw/
 results/round2/design/
 results/round2_smoke/
+state/
+live/

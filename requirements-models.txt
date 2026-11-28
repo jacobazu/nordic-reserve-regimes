@@ -1,0 +1,5 @@
+chronos-forecasting==2.3.2
+tabpfn==10.3.0
+transformers==5.24.1
+huggingface_hub==2.5.0
+timestral @ git+https://github.com/mistralai/timestral.git@a534bdbd244d64f3d9d743f46c7bf6fc330ed4ff

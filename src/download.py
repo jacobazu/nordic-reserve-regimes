@@ -1,6 +1,7 @@
 """Raw data from Energinet's Energi Data Service into data/raw/ (not committed).
     python src/download.py          # skips files already there
 """
+import os
 import re
 import sys
 import time
@@ -11,7 +12,7 @@ import requests
 
 API = "https://api.energidataservice.dk/dataset/"
 RAW = Path(__file__).resolve().parents[1] / "data" / "raw"
-START = "2022-01-01"
+START = os.environ.get("START", "2022-01-01")   # the live run only needs the last ~15 months
 
 # dataset, time column, start
 SETS = {
@@ -24,7 +25,7 @@ SETS = {
     "MfrrReservesDK1": ("HourUTC", START),
     "MfrrReservesDK2": ("HourUTC", START),
     "Elspotprices": ("HourUTC", START),           # day-ahead, hourly, until sep 2025
-    "DayAheadPrices": ("TimeUTC", "2025-09-01"),  # 15 min
+    "DayAheadPrices": ("TimeUTC", max(START, "2025-09-01")),  # 15 min
 }
 
 
