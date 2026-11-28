@@ -21,7 +21,7 @@ from inputs import day_ahead, extra  # noqa: E402
 from models import QS, Lear, LearX, series  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "results" / ("round2_smoke" if os.environ.get("R2_SMOKE") else "round2")
+OUT = ROOT / "results" / ("round2_smoke" if os.environ.get("R2_SMOKE") else os.environ.get("R2_DIR", "round2"))
 RAW = OUT / "raw"
 START, SCORE, END = pd.Timestamp("2026-04-03"), pd.Timestamp("2026-05-01"), pd.Timestamp("2026-11-25")
 FITS = [START, pd.Timestamp("2026-05-01"), pd.Timestamp("2026-07-01"), pd.Timestamp("2026-10-01")]
@@ -159,6 +159,8 @@ def chronos():
     panel = pd.read_csv(ROOT / "data" / "panel.csv.gz", parse_dates=["time", "date"])
     Hs = hourly_frames(panel, day_ahead())
     for label, plain in [("Chronos-2", False), ("Chronos-2 prices only", True)]:
+        if all((RAW / label / f"{name(*k)}.csv.gz").exists() for k in Hs):   # done before
+            continue
         rows = {k: [] for k in Hs}
         fut_cols = [] if plain else ["demand", "dow", "hour"]
         past_cols = [] if plain else ["da", "others"]

@@ -2,6 +2,7 @@
     python src/round2_eval.py merge      results/round2/forecasts_*.csv.gz, quantiles_*.npz (git-ignored)
     python src/round2_eval.py score      results/round2/scores.csv, questions.csv, per_series.csv, mcs.csv, tabpfn.csv
 """
+import os
 import sys
 from pathlib import Path
 
@@ -15,7 +16,8 @@ from models import QS  # noqa: E402
 from stats import dm, holm, mcs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "results" / "round2"
+OUT = ROOT / "results" / os.environ.get("R2_DIR", "round2")
+R1_DIR = ROOT / "results" / os.environ.get("R1_DIR", "test")
 SCORE, END = pd.Timestamp("2026-05-01"), pd.Timestamp("2026-11-25")
 R1 = ["yesterday", "last week", "7-day mean", "LEAR", "LEAR-X", "two-part", "regime", "regime tvtp", "regime 3",
       "LEAR + regime", "combination"]
@@ -52,8 +54,8 @@ def merge():
         s = name(product, area)
         des = pd.read_csv(OUT / "design" / f"{s}.csv.gz", parse_dates=["date"]).set_index("date")
         y_all = des[[f"y_h{h}" for h in range(24)]]
-        r1 = pd.read_csv(ROOT / "results" / "test" / f"forecasts_{s}.csv.gz", parse_dates=["date"])
-        q1 = dict(np.load(ROOT / "results" / "test" / f"quantiles_{s}.npz"))
+        r1 = pd.read_csv(R1_DIR / f"forecasts_{s}.csv.gz", parse_dates=["date"])
+        q1 = dict(np.load(R1_DIR / f"quantiles_{s}.npz"))
         days = pd.DatetimeIndex(sorted(r1.date.unique()))
         out = r1[["date", "hour", "real"] + R1].copy()
         Q = {m: q1[m] for m in R1 if m in q1}
@@ -136,7 +138,8 @@ def main():
     Qd, Ql = questions(Ld, "_drop"), questions(L, "")
     # per series vs LEAR, holm over the 30 (29) series
     per = []
-    for a in [c for c in CANDIDATES if c not in NOT_DAILY] + ["all models"]:
+    have = set(L.model)
+    for a in [c for c in CANDIDATES if c not in NOT_DAILY and c in have] + ["all models"]:
         for loss in ("crps", "mse"):
             ps, wins = [], 0
             for _, g in Ld.groupby(["product", "area"]):
@@ -158,6 +161,8 @@ def main():
                        "mcs p": pv[i]} for i, m in enumerate(w.columns)]
     pd.DataFrame(mrows).round(4).to_csv(OUT / "mcs_drop.csv", index=False)
     # tabpfn on its own days (every 7th) against LEAR on the same days
+    if "TabPFN" not in have:
+        print(Qd.round(3).to_string(index=False)); print(pd.DataFrame(per).to_string(index=False)); return
     Lt = losses(["yesterday", "LEAR", "TabPFN", "all models", "combination"])
     Lt = Lt[~((Lt["product"] == DROP[0]) & (Lt.area == DROP[1]))]
     t = []

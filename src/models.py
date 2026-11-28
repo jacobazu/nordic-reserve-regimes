@@ -1,6 +1,7 @@
 """Forecasts of day D's 24 hourly capacity prices, made at 07:15 on D-1 (D-1's prices are known: auctioned on D-2).
 Each model takes the history up to D-1 (days x 24 arrays) and returns 24 expected prices.
 """
+import os
 import warnings
 
 import numpy as np
@@ -19,6 +20,8 @@ def series(panel, product, area):
     idx = pd.date_range(P.index.min(), P.index.max())
     P, Dm = P.reindex(idx), Dm.reindex(idx)
     P = P.mask(Dm <= 0)
+    if os.environ.get("NO_LOOKAHEAD"):   # only what is known at 07:15 on D-1: the day before's demand
+        Dm = Dm.shift(1)
     return P, Dm
 
 

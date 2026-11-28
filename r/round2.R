@@ -11,7 +11,7 @@ args <- commandArgs(trailingOnly = TRUE)
 
 START <- as.Date("2026-04-03"); END <- as.Date("2026-11-25"); WINDOW <- 365
 FITS <- as.Date(c("2026-04-03", "2026-05-01", "2026-07-01", "2026-10-01"))
-OUT <- "results/round2"
+OUT <- file.path("results", Sys.getenv("R2_DIR", "round2"))
 if (nzchar(Sys.getenv("R2_SMOKE"))) {   # one exploration day to see that it runs
   START <- END <- as.Date(Sys.getenv("R2_SMOKE")); FITS <- START; OUT <- "results/round2_smoke"
 }
@@ -40,7 +40,7 @@ long <- function(X, Y = NULL) {
   out[order(out$row, out$hour), ]
 }
 
-files <- list.files("results/round2/design", full.names = TRUE)   # the same inputs for both
+files <- list.files(file.path(OUT, "design"), full.names = TRUE)   # the same inputs for both
 for (f in files) {
   s <- sub("\\.csv\\.gz$", "", basename(f))
   if (length(args) && !(s %in% args)) next

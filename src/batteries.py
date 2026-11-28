@@ -4,6 +4,7 @@ then forecast the test days with real battery MW (a forecast given batteries, no
 batteries prequalified for FCR-D up, sources/battery_mw.csv (tso year-end points, straight lines, flat after).
     python src/batteries.py [explore|test]
 """
+import os
 import sys
 from pathlib import Path
 
@@ -16,7 +17,8 @@ from stats import dm  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 FIT_END = pd.Timestamp("2026-04-30")
-WINDOWS = {"explore": ("2025-11-01", "2026-04-30"), "test": ("2026-05-01", "2026-11-25")}
+WINDOWS = {"explore": ("2025-11-01", "2026-04-30"), "test": ("2026-05-01", "2026-11-25"),
+           "test_nla": ("2026-05-01", "2026-11-25")}
 # in explore the last six months are held out of the fit, to try the method without touching the test window
 
 NORDIC_AFRR = ["DK2", "FI", "NO1", "NO2", "NO3", "NO4", "NO5", "SE1", "SE2", "SE3", "SE4"]   # dk1 joined late
@@ -50,8 +52,9 @@ def daily(panel, product, areas):
 def design(days, product, da, mw):
     X = pd.DataFrame(index=days)
     X["const"] = 1.0
-    X["log da level"] = np.log(da["nordic"].mean(axis=1).reindex(days).clip(lower=1))
-    X["log da spread"] = np.log((da["nordic"].max(axis=1) - da["nordic"].min(axis=1)).reindex(days).clip(lower=1))
+    n = da["nordic"].shift(1, freq="D") if os.environ.get("NO_LOOKAHEAD") else da["nordic"]   # d-1: known before the auction
+    X["log da level"] = np.log(n.mean(axis=1).reindex(days).clip(lower=1))
+    X["log da spread"] = np.log((n.max(axis=1) - n.min(axis=1)).reindex(days).clip(lower=1))
     for k in range(1, 7):
         X[f"weekday {k}"] = (days.dayofweek == k).astype(float)
     for k in range(2, 13):
