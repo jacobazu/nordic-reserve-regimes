@@ -161,6 +161,10 @@ def main():
                        "mcs p": pv[i]} for i, m in enumerate(w.columns)]
     pd.DataFrame(mrows).round(4).to_csv(OUT / "mcs_drop.csv", index=False)
     # tabpfn on its own days (every 7th) against LEAR on the same days
+    # plain scores per series
+    sc = Ld.groupby(["product", "area", "model"])[["mse", "crps"]].mean().reset_index()
+    sc["rmse"] = np.sqrt(sc.mse)
+    sc.round(4).to_csv(OUT / "scores_drop.csv", index=False)
     if "TabPFN" not in have:
         print(Qd.round(3).to_string(index=False)); print(pd.DataFrame(per).to_string(index=False)); return
     Lt = losses(["yesterday", "LEAR", "TabPFN", "all models", "combination"])
@@ -172,10 +176,6 @@ def main():
         t.append({"a": "TabPFN", "b": "LEAR", "loss": loss, "days": n, "a / b": w["TabPFN"].mean() / w["LEAR"].mean(),
                   "dm stat": s, "p (a better)": p})
     pd.DataFrame(t).round(4).to_csv(OUT / "tabpfn_drop.csv", index=False)
-    # plain scores per series
-    sc = Ld.groupby(["product", "area", "model"])[["mse", "crps"]].mean().reset_index()
-    sc["rmse"] = np.sqrt(sc.mse)
-    sc.round(4).to_csv(OUT / "scores_drop.csv", index=False)
     pd.set_option("display.width", 200)
     print(Qd.round(3).to_string(index=False))
     print(pd.DataFrame(per).to_string(index=False))
