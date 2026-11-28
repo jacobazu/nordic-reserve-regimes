@@ -1,6 +1,8 @@
 # Forecasting Nordic reserve capacity prices: regimes, benchmarks and batteries
 
-Draft, 27 Nov 2026. Working title. Results from the locked test run (results/test, rules commit ca296ee).
+Draft, 28 Nov 2026. Working title. Round 1: the locked test run (results/test, rules commit ca296ee). Round 2
+(results/round2) and round 3 (results/round3) were written down in RULES.md before they ran, but round 2 runs on a
+window whose round 1 results were known; a live test (judged 1 Jun 2027) is the blind check.
 
 ## 1. Introduction
 
@@ -18,7 +20,9 @@ et al., 2021) on 30 Nordic series, with the test window fixed in advance.
 Contributions: (1) a benchmark for day-ahead point and probabilistic forecasts of aFRR, mFRR, FCR-N, FCR-D and DK1
 FCR capacity prices; (2) a fair, pre-registered test of four regime-switching models; (3) the value of each
 forecast to a battery that stacks reserves and day-ahead trading; (4) a first estimate of how much battery entry
-explains the fall in Nordic FCR-D prices, judged by whether it improves out-of-sample forecasts.
+explains the fall in Nordic FCR-D prices, judged by whether it improves out-of-sample forecasts; (5) every model
+from a DK1 day-ahead model comparison run on the same series, including two pretrained time series models; (6) what
+public offered volumes add, for the FCR markets where they exist.
 
 ## 2. Markets and data
 
@@ -99,6 +103,44 @@ up cap: 1.150 vs 1.212, p < 0.001) and FCR-D down (0.603 vs 0.620, p = 0.016). F
 lower prices. For aFRR, mFRR and DK1 FCR the battery term does not help (p > 0.78), as expected: Swedish FCR
 batteries are not the marginal supply there.
 
+## 5b. Round 2: every model from the DK1 comparison (same window, not blind)
+
+Eight more candidates, all run, none picked: BMT-X (boosting with multiple testing, Kapetanios et al.), XGBoost-X,
+an R network, three PyTorch networks (plain, warm start, Johnson SU distribution) with their DK1 settings frozen,
+Chronos-2 (pretrained, no training) and TabPFN v2 (every 7th day, 28 training days: too slow otherwise). Same inputs
+as LEAR-X. Point models get their spread from their own last 28 days' errors. Checks, kept out of the tests:
+Chronos-2 on prices only, and Timestral (released after the test window, so it may have seen it).
+
+Pooled against LEAR, without aFRR down DK1 (results/round2/questions_drop.csv, reproduced in R):
+- Chronos-2 is the only clear win: CRPS 0.90 x LEAR's (p < 0.001 after Holm), lower on 28 of 29 series and
+  significantly so on 23. Its mean is worse (MSE 1.59 x), from a few large misses in mFRR.
+- BMT-X ties LEAR (CRPS 0.99, p 0.10 after Holm; MSE 1.03). XGBoost-X and TabPFN are 3-12% worse.
+- The networks lose clearly (CRPS 1.9-8 x LEAR's, worse on 19-24 series). Not retuned for reserve prices, they give
+  a few very large forecasts that dominate their errors. The Johnson SU network's tails reach 1e14 EUR on 0.005% of
+  its quantiles.
+- R2-Q2: the equal average of all models does not beat the combination, with or without the Johnson SU network
+  (CRPS 1.69 x without it). Averaging everything is worse than averaging three sound models.
+- Checks: Chronos-2 on prices only already gets CRPS 0.93, so most of the gain is the pretrained model, not the
+  inputs. Timestral gets 0.88, but may have seen the window.
+- Battery money: Chronos-2 earns 85.2% of perfect foresight against LEAR's 83.9% (pooled p = 0.004). No other
+  candidate earns significantly more.
+
+What BMT selects: 2-4 of about 150 inputs per hour. Yesterday's own price dominates, and only 13% of those picks
+are the same hour. Demand matters for FCR-D and mFRR, the D-1 day-ahead price for FCR-D down and DK1 FCR, and other
+areas' prices only for aFRR.
+
+## 5c. Round 3: offered volumes (FCR only)
+
+No aFRR capacity offers are published in the Nordics. For FCR there are Fingrid's hourly bids, volumes bought and
+prices in the Finnish FCR hourly market, and Svenska kraftnat's offered FCR volumes (to 14 Apr 2026, then stopped).
+- Forecasting (Finland): LEAR plus the day before's bids, volume bought and log offer ratio beats LEAR a little:
+  CRPS 0.990 (p 0.014), MSE 0.988 (p 0.007), from FCR-N and FCR-D up.
+- Prices and competition: on the same day, one log point more offers per MW bought goes with 0.6-1.6 log points
+  lower prices in Finland and 1.3-1.7 in Sweden (all p < 0.001, Newey-West). Out of sample in Finland it helps
+  FCR-N and FCR-D down.
+- But the Swedish offer ratio stayed at about 1.5-2 while prices fell tenfold in 2024. The ratio explains daily
+  moves, not the fall, which fits batteries bidding lower prices more than offering more MW.
+
 ## 6. Discussion
 
 The benchmark is the story, not the regimes. A per-hour lasso on asinh prices already captures what regime models
@@ -106,6 +148,11 @@ are meant to capture, and adding a regime layer on its errors changes almost not
 level of these prices worse, and their extra flexibility does not buy a better distribution once LEAR's spread is
 estimated. A plain average of LEAR, the 3-state regime model and the 7-day mean is the best and best calibrated
 forecast, in line with the combination literature (Bordignon et al., 2013; Nowotarski and Weron, 2018).
+
+Of the many models in a DK1 day-ahead comparison, only a pretrained time series model (Chronos-2) beats LEAR here,
+on distributions and on battery money, with no fitting on these prices at all. The hand-built machine learning
+models tie or lose, and networks tuned on day-ahead prices break on reserve prices. Since this is a seen window,
+the live test decides whether this holds.
 
 Better forecasts are worth money, but not much: 1-6% of what a battery earns. Most of the value comes from being in
 the reserve markets at all. Where a battery sells several reserves (DK1, DK2), the forecast decides the split and
@@ -115,7 +162,7 @@ The FCR-D price fall lines up with battery entry, and the battery term carries r
 FCR products only. This is not causal: battery MW grew at the same time as rule changes we control for and others
 we may miss, and the MW series has six year-end points.
 
-Limits: pay-as-cleared and always accepted, no activation energy, one battery size, one test window of 209 days in
+Limits: round 2 is a backtest on a seen window until the live test is judged; pay-as-cleared and always accepted, no activation energy, one battery size, one test window of 209 days in
 summer and autumn, a flat battery series in 2026 (no official point after Q4 2025), and the battery series is
 Swedish FCR-D up prequalification for all FCR products.
 
