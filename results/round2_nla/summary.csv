@@ -1,0 +1,9 @@
+comparison,loss,ratio to LEAR,p (better),series lower of 29
+Chronos-2 prices only vs LEAR,crps,0.921,0.0000,27
+Chronos-2 prices only vs LEAR,mse,1.945,0.9886,
+Chronos-2 with inputs vs LEAR (without aFRR up DK2: a few quantiles at 1e8),crps,0.912,0.0000,26
+Chronos-2 with inputs vs LEAR (without aFRR up DK2),mse,1.059,0.7890,
+combination vs LEAR,crps,0.962,0.0000,22
+combination vs LEAR,mse,0.962,0.0004,
+BMT-X vs LEAR,crps,0.994,0.107,
+XGBoost-X vs LEAR,crps,1.027,1.000,

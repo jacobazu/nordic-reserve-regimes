@@ -1,0 +1,11 @@
+a,b,loss,series,a lower,a better (holm 5%),LEAR better (holm 5%)
+BMT-X,LEAR,crps,29,16,1,2
+BMT-X,LEAR,mse,29,7,0,7
+XGBoost-X,LEAR,crps,29,10,0,6
+XGBoost-X,LEAR,mse,29,4,0,6
+R network,LEAR,crps,29,0,0,27
+R network,LEAR,mse,29,0,0,10
+Chronos-2,LEAR,crps,29,26,21,0
+Chronos-2,LEAR,mse,29,20,3,0
+all models,LEAR,crps,29,27,16,0
+all models,LEAR,mse,29,21,2,0

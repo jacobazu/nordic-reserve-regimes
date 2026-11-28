@@ -1,0 +1,15 @@
+question,a,b,loss,days,a / b,dm stat,p (a better),p holm
+R2-Q1,BMT-X,LEAR,crps,209,0.9945,-1.2446,0.1066,0.4265
+R2-Q1,XGBoost-X,LEAR,crps,209,1.0275,4.3912,1.0,1.0
+R2-Q1,R network,LEAR,crps,209,1.7854,3.2891,0.9995,1.0
+R2-Q1,Chronos-2,LEAR,crps,209,5.1319,0.9975,0.8407,1.0
+R2-Q2,all models,combination,crps,209,1.4608,1.0406,0.851,
+check,Chronos-2 prices only,LEAR,crps,209,0.9212,-7.8484,0.0,
+check,"all models, no jsu",combination,crps,209,1.4608,1.0406,0.851,
+R2-Q1,BMT-X,LEAR,mse,209,1.0467,4.9375,1.0,1.0
+R2-Q1,XGBoost-X,LEAR,mse,209,1.0758,5.3252,1.0,1.0
+R2-Q1,R network,LEAR,mse,209,46.279,1.7059,0.956,1.0
+R2-Q1,Chronos-2,LEAR,mse,209,4076587.5188,1.02,0.8461,1.0
+R2-Q2,all models,combination,mse,209,42405.6347,1.02,0.8461,
+check,Chronos-2 prices only,LEAR,mse,209,1.9448,2.2777,0.9886,
+check,"all models, no jsu",combination,mse,209,42405.6347,1.02,0.8461,
