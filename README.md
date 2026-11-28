@@ -8,3 +8,5 @@ Work in progress.
 
 Data from [Energi Data Service](https://www.energidataservice.dk) (Energinet), used under "Conditions for use of
 Danish public-sector data".
+Finnish FCR prices, bids and volumes from [Fingrid's open data](https://data.fingrid.fi) (CC BY 4.0). Offered FCR
+volumes from [Svenska kraftnät's Mimer](https://mimer.svk.se). The data itself is not in the repo.
