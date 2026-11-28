@@ -162,7 +162,8 @@ The FCR-D price fall lines up with battery entry, and the battery term carries r
 FCR products only. This is not causal: battery MW grew at the same time as rule changes we control for and others
 we may miss, and the MW series has six year-end points.
 
-Limits: round 2 is a backtest on a seen window until the live test is judged; pay-as-cleared and always accepted, no activation energy, one battery size, one test window of 209 days in
+Limits: round 2 is a backtest on a seen window until the live test is judged; the backtests use D's published
+demand as known at 07:15, which for mFRR and FCR-N/D may only be out with the results (the live test uses D-1's); pay-as-cleared and always accepted, no activation energy, one battery size, one test window of 209 days in
 summer and autumn, a flat battery series in 2026 (no official point after Q4 2025), and the battery series is
 Swedish FCR-D up prequalification for all FCR products.
 
