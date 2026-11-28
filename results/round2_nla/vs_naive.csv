@@ -1,0 +1,19 @@
+model,loss,vs yesterday,p,series better
+7-day mean,crps,0.856,0.0,28/29
+LEAR,crps,0.812,0.0,29/29
+BMT-X,crps,0.807,0.0,29/29
+Chronos-2 prices only,crps,0.748,0.0,29/29
+regime,crps,0.857,0.0,27/29
+regime tvtp,crps,0.857,0.0,27/29
+regime 3,crps,0.846,0.0,27/29
+LEAR + regime,crps,0.821,0.0,29/29
+combination,crps,0.781,0.0,29/29
+7-day mean,mse,0.721,0.0,28/29
+LEAR,mse,0.662,0.0,28/29
+BMT-X,mse,0.693,0.0,29/29
+Chronos-2 prices only,mse,1.288,0.854,26/29
+regime,mse,0.758,0.0,27/29
+regime tvtp,mse,0.766,0.0,27/29
+regime 3,mse,0.751,0.0,27/29
+LEAR + regime,mse,0.676,0.0,28/29
+combination,mse,0.637,0.0,28/29
