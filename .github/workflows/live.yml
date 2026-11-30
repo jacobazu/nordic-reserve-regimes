@@ -1,13 +1,14 @@
 # live test (RULES.md): every model's forecast for tomorrow, saved before the 07:30 auctions.
 # data first, then the models in parallel, then one commit with forecasts/live/<day>.csv.gz.
-# only a commit before 07:15 danish time counts; a later run makes nothing.
+# only a commit before 07:15 danish time counts; a later run makes nothing and fails if the day is missing.
+# started by cron-job.org (workflow_dispatch) at 03:05, 04:05 and 05:05 danish time; github's own cron is hours late.
 
 name: Live forecast
 
 on:
   schedule:
-    - cron: "0 2 * * *"     # 03:00 danish winter time, 04:00 summer
-    - cron: "40 3 * * *"    # backup if the first did not run
+    - cron: "0 2 * * *"     # 03:00 danish winter time, 04:00 summer, only a backup
+    - cron: "40 3 * * *"
   workflow_dispatch:
     inputs:
       dry:
@@ -34,14 +35,15 @@ jobs:
       - id: day
         run: |
           day=$(TZ=Europe/Copenhagen date -d tomorrow +%F); now=$(TZ=Europe/Copenhagen date +%H%M)
-          go=true
+          go=true; missed=false
           if [ -f "forecasts/live/$day.csv.gz" ]; then go=false; echo "$day already saved"; fi
           if [ "${{ inputs.dry }}" = "true" ]; then go=true
           else
-            if [ "$now" -ge 0630 ]; then go=false; echo "too late for $day ($now)"; fi
-            if [[ "$day" < "2026-11-30" ]]; then go=false; fi
+            if [ "$go" = "true" ] && [ "$now" -ge 0630 ]; then go=false; missed=true; fi
+            if [[ "$day" < "2026-11-30" ]]; then go=false; missed=false; fi
           fi
           echo "day=$day" >> "$GITHUB_OUTPUT"; echo "go=$go" >> "$GITHUB_OUTPUT"
+          if [ "$missed" = "true" ]; then echo "::error::too late for $day ($now), not saved"; exit 1; fi
       - uses: actions/setup-python@v5
         if: steps.day.outputs.go == 'true'
         with:
