@@ -1,0 +1,19 @@
+product,model,days,rmse (log),p battery better
+FCR-N,no battery,209,0.5932,0.0
+FCR-N,battery MW,209,0.5634,
+FCR-N,straight line,209,0.4638,1.0
+FCR-N,"line, flat from 2026",209,0.5624,0.7962
+FCR-N,mean of the last 28 days,209,0.2927,1.0
+FCR-N,mean of the last year,209,0.4215,1.0
+FCR-D up,no battery,209,1.1483,0.0
+FCR-D up,battery MW,209,1.1083,
+FCR-D up,straight line,209,0.9591,1.0
+FCR-D up,"line, flat from 2026",209,1.1085,0.4641
+FCR-D up,mean of the last 28 days,209,0.6552,1.0
+FCR-D up,mean of the last year,209,0.8688,1.0
+FCR-D down,no battery,209,0.6131,0.0144
+FCR-D down,battery MW,209,0.5965,
+FCR-D down,straight line,209,0.6391,0.0005
+FCR-D down,"line, flat from 2026",209,0.6045,0.0053
+FCR-D down,mean of the last 28 days,209,0.4758,0.9989
+FCR-D down,mean of the last year,209,0.5367,0.9312
