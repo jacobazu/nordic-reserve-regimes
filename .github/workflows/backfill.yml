@@ -70,7 +70,7 @@ jobs:
           pip install -r nrr/requirements-live.txt
           pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
       - uses: actions/download-artifact@v4
-        with: { name: bf-data, path: nrr }
+        with: { name: bf-data, path: nrr/data }
       - working-directory: nrr
         run: |
           for d in ${{ needs.data.outputs.days }}; do
@@ -101,7 +101,7 @@ jobs:
         with: { python-version: "3.13" }
       - run: pip install -r nrr/requirements-live.txt
       - uses: actions/download-artifact@v4
-        with: { name: bf-data, path: nrr }
+        with: { name: bf-data, path: nrr/data }
       - working-directory: nrr
         run: |
           for d in ${{ needs.data.outputs.days }}; do
@@ -129,7 +129,7 @@ jobs:
           pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
           pip install -r nrr/requirements-models.txt
       - uses: actions/download-artifact@v4
-        with: { name: bf-data, path: nrr }
+        with: { name: bf-data, path: nrr/data }
       - uses: actions/cache/restore@v4
         with:
           path: |
