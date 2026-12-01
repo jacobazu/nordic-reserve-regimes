@@ -1,0 +1,11 @@
+question,a,b,loss,days,a / b,dm stat,p (a better),p holm
+Q1,LEAR,yesterday,mse,209,1.0775,0.7616,0.7768,0.7768
+Q1,LEAR,yesterday,crps,209,1.2507,7.0305,1.0,1.0
+Q2,regime 3,LEAR,crps,209,1.0342,1.5413,0.9384,0.9384
+Q2,LEAR + regime,LEAR,crps,209,0.9978,-0.0978,0.461,0.9221
+Q3,regime 3,LEAR,crps,209,1.1005,3.8017,0.9999,0.9999
+Q4,LEAR-X,LEAR,crps,209,1.0518,6.4135,1.0,1.0
+Q4,LEAR-X,LEAR,mse,209,2.4415,4.1723,1.0,1.0
+Q5,combination,LEAR,crps,209,0.8559,-9.1075,0.0,0.0
+Q5,combination,LEAR,mse,209,0.8632,-3.0721,0.0011,0.0011
+Q6,LEAR,yesterday,battery eur,208,1.006,-1.4749,0.0701,0.0701
