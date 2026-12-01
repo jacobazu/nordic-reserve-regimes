@@ -64,7 +64,7 @@ def merge():
             if not f.exists():
                 print("missing", m, s); continue
             r = pd.read_csv(f, parse_dates=["date"]).set_index("date").sort_index()
-            if "z0" in r:   # point model in asinh
+            if "q0.05_0" not in r:   # point model in asinh. until 1 dec 2026 the johnson su network came here too (RULES.md)
                 z = r[[f"z{h}" for h in range(24)]]
                 ix = z.index
                 M, Qm = from_points(z.to_numpy(), y_all.reindex(ix).to_numpy())
