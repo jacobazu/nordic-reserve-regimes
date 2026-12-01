@@ -1,8 +1,11 @@
-# Nordic reserve capacity prices: regimes and batteries (WIP)
+# Nordic reserve capacity prices, a day ahead (WIP)
 
-Forecasting aFRR and mFRR capacity prices in the Nordic price areas a day ahead, with spikes as their own regime,
-and what more batteries do to those spikes. Judged on forecast scores and on what the forecast is worth to a
+Forecasts of 30 aFRR, mFRR and FCR capacity prices in the Nordic price areas, from yesterday's price to regime
+switching, a lasso benchmark and pretrained models. Judged on forecast scores and on what a forecast is worth to a
 battery.
+
+[Dashboard](https://jacobazu.github.io/nordic-reserve-regimes/). Every model is saved the evening before the auctions,
+never changed, and judged once on 1 Jun 2027 ([rules](RULES.md)).
 
 Work in progress.
 

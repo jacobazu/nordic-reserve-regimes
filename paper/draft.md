@@ -1,5 +1,8 @@
 # Forecasting Nordic reserve capacity prices: regimes, benchmarks and batteries
 
+Old draft: the numbers are from the runs with look-ahead, and the battery part does not hold (RULES.md, 1 Dec 2026).
+The [dashboard](https://jacobazu.github.io/nordic-reserve-regimes/) has the current ones.
+
 Draft, 28 Nov 2026. Working title. Round 1: the locked test run (results/test, rules commit ca296ee). Round 2
 (results/round2) and round 3 (results/round3) were written down in RULES.md before they ran, but round 2 runs on a
 window whose round 1 results were known; a live test (judged 1 Jun 2027) is the blind check.
