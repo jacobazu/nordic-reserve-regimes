@@ -1,5 +1,5 @@
 """Live test (RULES.md, live sections): every model's forecast for day D, made the evening of D-2 before the first auction.
-    python src/live.py data D                   the raw data up to D-1 and the panel, waits until D-1 is out
+    python src/live.py data D [FIRST]           the raw data up to D-1 and the panel, waits until D-1 is out
     python src/live.py export D                 inputs per series up to D-1, for r/live.R and the python models
     python src/live.py py D GROUP               round 1 models and the pytorch networks for one group of series
     python src/live.py pre D                    chronos-2, timestral and (on its days) tabpfn
@@ -30,16 +30,17 @@ from round2_eval import CANDIDATES, R1  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = Path(os.environ.get("LIVE_DRY", ROOT))   # a dry run writes somewhere else
-STATE, ROWS, OUT = BASE / "state", BASE / "live" / "rows", BASE / "forecasts" / "live"
+KIND = os.environ.get("LIVE_KIND", "live")      # or backfill: days made afterwards, in their own folder
+STATE, ROWS, OUT = BASE / "state", BASE / "live" / "rows", BASE / "forecasts" / KIND
 FIRST = pd.Timestamp(os.environ.get("LIVE_FIRST", "2026-11-30"))   # first live target day (changed only in a dry run)
 TABPFN_GRID = pd.Timestamp("2026-04-03")
 GROUPS = 6
 
 
 def fit_day(D):
-    """the fit in force for D: the first live day, then 1 jan, 1 apr, 1 jul, 1 oct"""
+    """the fit in force for D: the first live day, then 1 jan, 1 apr, 1 jul, 1 oct. before it 1 oct, as in the backtest"""
     q = pd.Timestamp(D.year, 3 * ((D.month - 1) // 3) + 1, 1)
-    return max(FIRST, q) if D >= FIRST else D
+    return max(FIRST, q) if D >= FIRST else q
 
 
 def group(n):
@@ -102,8 +103,8 @@ def gaps(D):
     return out + [f"day-ahead {a}" for a in DA_AREAS if y not in da[a].index or da[a].loc[y].notna().sum() < 23]
 
 
-def data(D):
-    start = min(fit_day(D), D) - pd.Timedelta(days=430)   # enough to redo a lost fit
+def data(D, since=None):
+    start = fit_day(since or D) - pd.Timedelta(days=430)   # enough to redo a lost fit
     env = {**os.environ, "START": f"{start:%Y-%m-%d}", "END": f"{D:%Y-%m-%d}"}
     while True:
         subprocess.run([sys.executable, str(ROOT / "src" / "download.py"), "--fresh", "--live"], check=True, env=env)
@@ -284,8 +285,10 @@ def absent(D):
 def collect(D):
     now = gate.now_dk()
     fcr, rest = gate.counts(now, D.date())
-    if not rest and "LIVE_DRY" not in os.environ:
+    if not rest and KIND == "live" and "LIVE_DRY" not in os.environ:
         raise SystemExit(f"{now:%H:%M} is too late for {D.date()}")
+    if KIND == "backfill" and (BASE / "forecasts" / "live" / f"{D.date()}.csv.gz").exists():
+        raise SystemExit(f"{D.date()} was saved in time")
     x = rows(D)
     if x.empty:
         raise SystemExit("no forecasts, nothing saved")
@@ -294,9 +297,11 @@ def collect(D):
     if f.exists():
         raise SystemExit(f"{f.name} is already saved and is never changed")
     x.to_csv(f, index=False, float_format="%.6g")
-    log = OUT / "saved.csv"   # when, and if it was before the fcr-n/d auction
-    line = pd.DataFrame([{"day": D.date(), "saved": f"{now:%Y-%m-%d %H:%M}", "before fcr": fcr,
-                          "models": x.model.nunique(), "rows": len(x)}])
+    log = OUT / ("saved.csv" if KIND == "live" else "made.csv")   # when, and if it was before the fcr-n/d auction
+    line = {"day": D.date(), "saved" if KIND == "live" else "made": f"{now:%Y-%m-%d %H:%M}"}
+    if KIND == "live":
+        line["before fcr"] = fcr
+    line = pd.DataFrame([{**line, "models": x.model.nunique(), "rows": len(x)}])
     line.to_csv(log, mode="a", header=not log.exists(), index=False)
     print(x.groupby("model").series.nunique().to_string())
     print(line.to_string(index=False))
@@ -306,7 +311,7 @@ if __name__ == "__main__":
     what = sys.argv[1]
     D = pd.Timestamp(sys.argv[2])
     if what == "data":
-        data(D)
+        data(D, pd.Timestamp(sys.argv[3]) if len(sys.argv) > 3 else None)
     elif what == "fitday":   # for r/live.R
         print(fit_day(D).date())
     elif what == "names":

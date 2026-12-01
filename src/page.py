@@ -19,7 +19,7 @@ from models import series  # noqa: E402
 from round2_eval import CANDIDATES, CHECKS, R1  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-RES, LIVE, SITE = ROOT / "results", ROOT / "forecasts" / "live", ROOT / "_site"
+RES, LIVE, BACK, SITE = ROOT / "results", ROOT / "forecasts" / "live", ROOT / "forecasts" / "backfill", ROOT / "_site"
 FIRST, LAST, JUDGE = pd.Timestamp("2026-11-30"), pd.Timestamp(gate.END), pd.Timestamp("2027-06-01")   # RULES.md
 SHOWN = 10   # live days in the picker
 
@@ -116,40 +116,49 @@ def saved_days():
     return s.assign(day=pd.to_datetime(s.day), saved=pd.to_datetime(s.saved)).set_index("day")
 
 
-def strip(s):
-    """every day of the live test as a square"""
-    now = gate.now_dk()
-    closed = pd.Timestamp(gate.due(now)) - pd.Timedelta(days=int(gate.is_open(now)))   # last day whose time is over
-    months, n = {}, {"full": 0, "part": 0, "miss": 0, "wait": 0}
-    for d in pd.date_range(FIRST, LAST):
+def made_days():
+    """days made afterwards, kept apart in forecasts/backfill"""
+    f = BACK / "made.csv"
+    return pd.DatetimeIndex(pd.read_csv(f).day if f.exists() else [])
+
+
+def strip(s, m):
+    """every day of the live test as a square, the days made afterwards as stars"""
+    closed = pd.Timestamp(gate.closed(gate.now_dk()))   # last day whose time is over
+    months, n = {}, {"full": 0, "part": 0, "miss": 0, "star": 0, "wait": 0}
+    for d in pd.date_range(min([FIRST, *m]), LAST):
         if d in s.index:
             k = "full" if bool(s.loc[d, "before fcr"]) else "part"
             tip = f"{day(d)}: saved {s.loc[d, 'saved']:%d %b %H:%M}, {int(s.loc[d, 'models'])} models"
+        elif d in m:
+            k, tip = "star", f"{day(d)} &#9733;"
+        elif d < FIRST:
+            continue
         elif d <= closed:
             k, tip = "miss", f"{day(d)}: not saved"
         else:
             k, tip = "wait", f"{day(d)}: to come"
         n[k] += 1
-        mark = "&#10005;" if k == "miss" else ""
+        mark = {"miss": "&#10005;", "star": "&#9733;"}.get(k, "")
         months.setdefault(f"{d:%b}", []).append((d.day, f"<i class='{k}' title='{tip}' aria-label='{tip}'>{mark}</i>"))
     rows = "".join(f"<div class='mrow'><span>{m}</span>{''.join('<u></u>' * (v[0][0] - 1) + ''.join(x for _, x in v) for v in [c])}</div>"
                    for m, c in months.items())
     key = ("<p class='key'><span><i class='full'></i>saved before 00:30, all series</span>"
            "<span><i class='part'></i>before 07:15, FCR-N and FCR-D don't count</span>"
-           "<span><i class='miss'>&#10005;</i>missed, stays missing</span><span><i class='wait'></i>to come</span></p>")
+           + ("<span><i class='miss'>&#10005;</i>missed</span>" if n["miss"] else "") + "<span><i class='wait'></i>to come</span></p>")
     return f"<div class='strip'>{rows}</div>{key}", n
 
 
-def live_data(s):
-    """the combination's forecast, yesterday's price and the real one, for the last saved days"""
-    days = sorted(s.index)[-SHOWN:]
+def live_data(s, m):
+    """the combination's forecast, yesterday's price and the real one, for the last days"""
+    days = sorted({*s.index, *m})[-SHOWN:]
     if not days:
         return None
-    X = pd.concat([pd.read_csv(LIVE / f"{d:%Y-%m-%d}.csv.gz", parse_dates=["date"]) for d in days])
+    X = pd.concat([pd.read_csv((LIVE if d in s.index else BACK) / f"{d:%Y-%m-%d}.csv.gz", parse_dates=["date"]) for d in days])
     X = X[X.model.isin(["combination", "yesterday"])]
     f = ROOT / "data" / "panel.csv.gz"
     panel = pd.read_csv(f, parse_dates=["time", "date"]) if f.exists() else None
-    out = {"days": [f"{d:%Y-%m-%d}" for d in days], "label": [f"{d:%a} {d.day} {d:%b}" for d in days], "x": {}}
+    out = {"days": [f"{d:%Y-%m-%d}" for d in days], "label": [f"{d:%a} {d.day} {d:%b}" + ("" if d in s.index else " \u2605") for d in days], "x": {}}
 
     def arr(v):
         return [None if not np.isfinite(x) else float(f"{x:.4g}") for x in v]
@@ -227,9 +236,9 @@ def questions_live():
 
 
 def live_page():
-    s = saved_days()
-    grid, n = strip(s)
-    due = n["full"] + n["part"] + n["miss"]
+    s, m = saved_days(), made_days()
+    grid, n = strip(s, m)
+    due = n["full"] + n["part"] + n["miss"] + sum(FIRST <= d <= LAST and d not in s.index for d in m)
     left = (JUDGE - pd.Timestamp(gate.now_dk()).normalize()).days
     kpi = lambda v, t, sub="": f"<div><span>{t}</span><b>{v}</b><em>{sub}</em></div>"
     top = ("<div class='card big'>"
@@ -237,12 +246,12 @@ def live_page():
            + kpi(len(SERIES), "price series", "aFRR, mFRR, FCR")
            + kpi(len(R1 + CANDIDATES) + 2, "models", "naive to pretrained")
            + kpi(day(JUDGE), "judged once", f"{left} days left" if left > 0 else "done") + "</div>")
-    d = live_data(s)
+    d = live_data(s, m)
     if d:
         fan = ("<div class='pick' id='pickp'></div><div class='pick' id='picka'></div><div class='pick' id='pickd'></div><div id='fan'></div>"
                + LIVE_JS.replace("__DATA__", json.dumps(d, separators=(",", ":")).replace("</", "<\\/")).replace("__FONT__", FONT))
         mid = card("The next day's capacity price", fan,
-                   "The combination, saved before the auction and never changed. The other models are saved with it and not shown before the test is judged.")
+                   "The combination. The other models are saved with it and not shown before the test is judged.")
     else:
         mid = card("The next day's capacity price", "<p class='empty'>The first forecast is saved in the evening.</p>")
     q = questions_live()
@@ -552,7 +561,7 @@ CSS = f"""
   .mrow span {{ width: 34px; color: {GREY}; font-size: 12px; flex: 0 0 34px; }}
   .mrow i, .mrow u, .key i {{ width: 18px; height: 18px; border-radius: 4px; flex: 0 0 18px; display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-size: 11px; box-sizing: border-box; }}
   i.full {{ background: {GREEN}; }} i.part {{ background: #bbe0c5; border: 1px solid {GREEN}; }} i.miss {{ background: #fdecec; color: #b91c1c; border: 1px solid #f3c2c2; }}
-  i.wait {{ background: #f3f1ee; }}
+  i.wait {{ background: #f3f1ee; }} i.star {{ background: #fdf6e8; color: #9a5b06; border: 1px solid #f0dcb4; }}
   .key {{ color: {GREY}; font-size: 12.5px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 10px 0 0; }}
   .key span {{ display: inline-flex; align-items: center; gap: 7px; }}
   .key i {{ width: 13px; height: 13px; flex: 0 0 13px; font-size: 9px; }}
