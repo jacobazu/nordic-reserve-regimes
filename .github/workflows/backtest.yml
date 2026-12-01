@@ -1,6 +1,7 @@
 # the whole backtest on github, started by hand: every model without look-ahead, 1 may to 25 nov 2026.
 # fresh data from energi data service, the models in parallel (a few hours), then the scores to results/all_nla.
-# the locked run (results/test) and the runs on the laptop stay as they are.
+# the locked run (results/test) and the runs on the laptop stay as they are. at most 10 jobs at a time, so the
+# live runs of the other repos don't wait.
 
 name: Backtest
 
@@ -49,6 +50,7 @@ jobs:
     timeout-minutes: 350
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix: { piece: [0, 1, 2, 3, 4, 5] }
     steps:
       - uses: actions/checkout@v4
@@ -67,6 +69,7 @@ jobs:
     timeout-minutes: 350
     strategy:
       fail-fast: false
+      max-parallel: 3
       matrix: { piece: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }
     steps:
       - uses: actions/checkout@v4
@@ -92,6 +95,7 @@ jobs:
     timeout-minutes: 350
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix: { piece: [0, 1, 2, 3] }
     steps:
       # github's own ubuntu mirror has been failing since oct 2026
@@ -122,6 +126,7 @@ jobs:
     timeout-minutes: 355
     strategy:
       fail-fast: false
+      max-parallel: 3
       matrix: { what: [chronos, timestral, tabpfn-0, tabpfn-1, tabpfn-2, tabpfn-3, tabpfn-4, tabpfn-5, tabpfn-6, tabpfn-7] }
     steps:
       - uses: actions/checkout@v4
