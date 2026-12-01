@@ -1,10 +1,11 @@
-"""Live test (RULES.md, live section): every model's forecast for day D, made on D-1 before the auctions.
-    python src/live.py data                     the last ~14 months of raw data and the panel
+"""Live test (RULES.md, live sections): every model's forecast for day D, made the evening of D-2 before the first auction.
+    python src/live.py data D                   the raw data up to D-1 and the panel, waits until D-1 is out
     python src/live.py export D                 inputs per series up to D-1, for r/live.R and the python models
     python src/live.py py D GROUP               round 1 models and the pytorch networks for one group of series
     python src/live.py pre D                    chronos-2, timestral and (on its days) tabpfn
     python src/live.py fitday D | names D GROUP   for the workflow and r/live.R
-    python src/live.py collect D                every model's rows into forecasts/live/D.csv.gz
+    python src/live.py absent D                 models and series without a forecast yet
+    python src/live.py collect D                every model's rows into forecasts/live/D.csv.gz, the time in saved.csv
 Fitted models live in state/ (git-ignored, kept in the github cache). Rows for D in live/rows/ (git-ignored).
 """
 import json
@@ -12,17 +13,20 @@ import os
 import pickle
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).parent))
+import gate  # noqa: E402
 import models as M  # noqa: E402
 import round2 as R2  # noqa: E402
 from explore import COMBINE, NAIVE, SERIES, naive_q  # noqa: E402
-from inputs import day_ahead, extra  # noqa: E402
+from inputs import DA_AREAS, day_ahead, extra  # noqa: E402
 from models import QS, Lear, LearRegime, LearX, Regime, Regime3, TwoPart, mix_q  # noqa: E402
+from round2_eval import CANDIDATES, R1  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = Path(os.environ.get("LIVE_DRY", ROOT))   # a dry run writes somewhere else
@@ -42,7 +46,7 @@ def group(n):
     return [s for i, s in enumerate(SERIES) if i % GROUPS == n]
 
 
-# what is known on D-1: nothing dated D or later. demand for D: D-1's if D's is not out (it never is at 03:00)
+# what is known: nothing dated D or later. demand for D: D-1's
 
 _series = M.series
 
@@ -88,11 +92,27 @@ def keep(kind, s, obj):
     (STATE / kind / f"{s}.pkl").write_bytes(pickle.dumps(obj))
 
 
-def data():
-    start = (pd.Timestamp.now(tz="Europe/Copenhagen").normalize() - pd.Timedelta(days=430)).strftime("%Y-%m-%d")
-    env = {**os.environ, "START": start}
-    subprocess.run([sys.executable, str(ROOT / "src" / "download.py"), "--fresh"], check=True, env=env)
-    subprocess.run([sys.executable, str(ROOT / "src" / "panel.py")], check=True)
+def gaps(D):
+    """series and day-ahead areas without all of D-1's hours (23 when the clock goes forward)"""
+    y = D - pd.Timedelta(days=1)
+    p = pd.read_csv(ROOT / "data" / "panel.csv.gz", parse_dates=["date"])
+    n = p[p.date == y].dropna(subset=["price"]).groupby(["product", "area"]).hour.nunique()
+    out = [R2.name(*s) for s in SERIES if n.get(s, 0) < 23]
+    da = day_ahead()
+    return out + [f"day-ahead {a}" for a in DA_AREAS if y not in da[a].index or da[a].loc[y].notna().sum() < 23]
+
+
+def data(D):
+    start = min(fit_day(D), D) - pd.Timedelta(days=430)   # enough to redo a lost fit
+    env = {**os.environ, "START": f"{start:%Y-%m-%d}", "END": f"{D:%Y-%m-%d}"}
+    while True:
+        subprocess.run([sys.executable, str(ROOT / "src" / "download.py"), "--fresh", "--live"], check=True, env=env)
+        subprocess.run([sys.executable, str(ROOT / "src" / "panel.py")], check=True, stdout=subprocess.DEVNULL)
+        g, now = gaps(D), gate.now_dk()
+        print(f"{now:%d %b %H:%M} missing for {D - pd.Timedelta(days=1):%d %b}: {', '.join(g) or 'nothing'}", flush=True)
+        if not g or not 15 <= now.hour < 21:   # from 21:00 it goes with what is there
+            return
+        time.sleep(1200)
 
 
 def export(D):
@@ -237,31 +257,57 @@ def pre(D):
         print(product, area, "TabPFN", flush=True)
 
 
-def collect(D):
+def rows(D):
     out = []
     for f in sorted(ROWS.glob("*/*.csv")):
         r = pd.read_csv(f)
         r.insert(0, "series", f.stem)
         r.insert(0, "model", f.parent.name)
         out.append(r)
+    if not out:
+        return pd.DataFrame(columns=["model", "series", "date"])
     x = pd.concat(out, ignore_index=True)
-    x = x[pd.to_datetime(x.date) == D]
+    return x[pd.to_datetime(x.date) == D]
+
+
+def wanted(D):
+    tab = ["TabPFN"] if (D - TABPFN_GRID).days % 7 == 0 else []
+    return R1 + [m for m in CANDIDATES if m != "TabPFN"] + ["Chronos-2 prices only", "Timestral"] + tab
+
+
+def absent(D):
+    x = rows(D)
+    have = set(zip(x.model, x.series))
+    return [(m, R2.name(*s)) for m in wanted(D) for s in SERIES if (m, R2.name(*s)) not in have]
+
+
+def collect(D):
+    now = gate.now_dk()
+    fcr, rest = gate.counts(now, D.date())
+    if not rest and "LIVE_DRY" not in os.environ:
+        raise SystemExit(f"{now:%H:%M} is too late for {D.date()}")
+    x = rows(D)
+    if x.empty:
+        raise SystemExit("no forecasts, nothing saved")
     OUT.mkdir(parents=True, exist_ok=True)
     f = OUT / f"{D.date()}.csv.gz"
     if f.exists():
         raise SystemExit(f"{f.name} is already saved and is never changed")
-    x.to_csv(f, index=False)
-    n = x.groupby("model").series.nunique()
-    print(n.to_string())
-    print(f"{len(n)} models, saved {f.name}")
+    x.to_csv(f, index=False, float_format="%.6g")
+    log = OUT / "saved.csv"   # when, and if it was before the fcr-n/d auction
+    line = pd.DataFrame([{"day": D.date(), "saved": f"{now:%Y-%m-%d %H:%M}", "before fcr": fcr,
+                          "models": x.model.nunique(), "rows": len(x)}])
+    line.to_csv(log, mode="a", header=not log.exists(), index=False)
+    print(x.groupby("model").series.nunique().to_string())
+    print(line.to_string(index=False))
 
 
 if __name__ == "__main__":
     what = sys.argv[1]
-    if what == "data":
-        data(); sys.exit()
     D = pd.Timestamp(sys.argv[2])
-    if what == "fitday":   # for r/live.R
+    if what == "data":
+        data(D)
+    elif what == "fitday":   # for r/live.R
         print(fit_day(D).date())
     elif what == "names":
         print(" ".join(R2.name(*x) for x in group(int(sys.argv[3]))))
@@ -274,5 +320,9 @@ if __name__ == "__main__":
             nets(panel, da, product, area, D)
     elif what == "pre":
         pre(D)
+    elif what == "absent":
+        a = absent(D)
+        print(f"{len(a)} missing", ", ".join(sorted({m for m, _ in a})))
+        sys.exit(1 if a else 0)
     elif what == "collect":
         collect(D)

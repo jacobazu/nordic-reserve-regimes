@@ -1,23 +1,34 @@
-# live test (RULES.md): every model's forecast for tomorrow, saved before the 07:30 auctions.
+# live test (RULES.md): every model's forecast for day D, saved the evening of D-2, before the first auction.
+# fcr-n and fcr-d close 00:30 on D-1, the others 07:30. src/gate.py knows which day it is and if there is time.
 # data first, then the models in parallel, then one commit with forecasts/live/<day>.csv.gz.
-# only a commit before 07:15 danish time counts; a later run makes nothing and fails if the day is missing.
-# started by cron-job.org (workflow_dispatch) at 03:05, 04:05 and 05:05 danish time; github's own cron is hours late.
+# github starts scheduled runs many hours late, so there are eight a day: the first one that lands in the
+# evening makes the forecast, the others stop at the gate. a day nobody saved makes the next run fail (an email).
 
 name: Live forecast
 
 on:
   schedule:
-    - cron: "0 2 * * *"     # 03:00 danish winter time, 04:00 summer, only a backup
-    - cron: "40 3 * * *"
+    - cron: "13 0 * * *"
+    - cron: "13 3 * * *"
+    - cron: "13 6 * * *"
+    - cron: "13 9 * * *"
+    - cron: "13 12 * * *"
+    - cron: "13 15 * * *"
+    - cron: "13 18 * * *"
+    - cron: "13 21 * * *"
   workflow_dispatch:
     inputs:
       dry:
         description: "Dry run: everything except saving (no commit, own cache)"
         type: boolean
         default: false
+      attempt:
+        description: "2 = second try after a model failed (the run starts it itself)"
+        default: "1"
 
 permissions:
   contents: write
+  actions: write   # the second try
 
 concurrency:
   group: live
@@ -32,18 +43,9 @@ jobs:
       fit: ${{ steps.fit.outputs.fit }}
     steps:
       - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref_name }}" }   # the latest commit, not the one from when the run was queued
       - id: day
-        run: |
-          day=$(TZ=Europe/Copenhagen date -d tomorrow +%F); now=$(TZ=Europe/Copenhagen date +%H%M)
-          go=true; missed=false
-          if [ -f "forecasts/live/$day.csv.gz" ]; then go=false; echo "$day already saved"; fi
-          if [ "${{ inputs.dry }}" = "true" ]; then go=true
-          else
-            if [ "$go" = "true" ] && [ "$now" -ge 0630 ]; then go=false; missed=true; fi
-            if [[ "$day" < "2026-11-30" ]]; then go=false; missed=false; fi
-          fi
-          echo "day=$day" >> "$GITHUB_OUTPUT"; echo "go=$go" >> "$GITHUB_OUTPUT"
-          if [ "$missed" = "true" ]; then echo "::error::too late for $day ($now), not saved"; exit 1; fi
+        run: python3 src/gate.py ${{ inputs.dry && 'dry' || '' }}
       - uses: actions/setup-python@v5
         if: steps.day.outputs.go == 'true'
         with:
@@ -53,7 +55,7 @@ jobs:
       - id: fit
         if: steps.day.outputs.go == 'true'
         run: |
-          python src/live.py data
+          python src/live.py data ${{ steps.day.outputs.day }}
           python src/live.py export ${{ steps.day.outputs.day }}
           echo "fit=$(python src/live.py fitday ${{ steps.day.outputs.day }})" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
@@ -70,13 +72,14 @@ jobs:
     needs: data
     if: needs.data.outputs.go == 'true'
     runs-on: ubuntu-24.04
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
         group: [0, 1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
-        with: { path: nrr }
+        with: { path: nrr, ref: "${{ github.ref_name }}" }
       - uses: actions/checkout@v4
         with: { repository: jacobazu/dk1-price-forecasting, ref: a08cf339d95721e3bc7048443ce5a6c4b7f7291e, path: dk1-price-forecasting }
       - uses: actions/setup-python@v5
@@ -100,15 +103,21 @@ jobs:
           path: nrr/state
           key: ${{ inputs.dry && 'dry-' || '' }}py-${{ matrix.group }}-${{ needs.data.outputs.day }}-${{ github.run_id }}
       - uses: actions/upload-artifact@v4
-        with: { name: "rows-py-${{ matrix.group }}", path: nrr/live/rows/, retention-days: 3 }
+        if: always()
+        with: { name: "rows-py-${{ matrix.group }}", path: nrr/live/rows/, retention-days: 3, if-no-files-found: ignore }
 
   r:
     needs: data
     if: needs.data.outputs.go == 'true'
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
+      # github's own ubuntu mirror has been failing since oct 2026 and hung the r setup for hours
+      - run: |
+          printf 'http://ftp.uni-stuttgart.de/ubuntu/\nhttp://mirrors.edge.kernel.org/ubuntu/\n' | sudo tee /etc/apt/apt-mirrors.txt
+          printf 'Acquire::Retries "3";\nAcquire::http::Timeout "20";\nAcquire::https::Timeout "20";\n' | sudo tee /etc/apt/apt.conf.d/99timeouts
       - uses: actions/checkout@v4
-        with: { path: nrr }
+        with: { path: nrr, ref: "${{ github.ref_name }}" }
       - uses: actions/checkout@v4
         with: { repository: jacobazu/dk1-price-forecasting, ref: a08cf339d95721e3bc7048443ce5a6c4b7f7291e, path: dk1-price-forecasting }
       - uses: r-lib/actions/setup-r@v2
@@ -134,15 +143,17 @@ jobs:
           path: nrr/state
           key: ${{ inputs.dry && 'dry-' || '' }}r-${{ needs.data.outputs.day }}-${{ github.run_id }}
       - uses: actions/upload-artifact@v4
-        with: { name: rows-r, path: nrr/live/rows/, retention-days: 3 }
+        if: always()
+        with: { name: rows-r, path: nrr/live/rows/, retention-days: 3, if-no-files-found: ignore }
 
   pre:
     needs: data
     if: needs.data.outputs.go == 'true'
     runs-on: ubuntu-24.04
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
-        with: { path: nrr }
+        with: { path: nrr, ref: "${{ github.ref_name }}" }
       - uses: actions/checkout@v4
         with: { repository: jacobazu/dk1-price-forecasting, ref: a08cf339d95721e3bc7048443ce5a6c4b7f7291e, path: dk1-price-forecasting }
       - uses: actions/setup-python@v5
@@ -168,26 +179,38 @@ jobs:
 
   save:
     needs: [data, py, r, pre]
-    if: always() && needs.data.outputs.go == 'true'
+    if: always() && needs.data.result == 'success' && needs.data.outputs.go == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref_name }}" }
       - uses: actions/setup-python@v5
         with: { python-version: "3.13" }
       - run: pip install -r requirements-live.txt
       - uses: actions/download-artifact@v4
         with: { pattern: "rows-*", path: live/rows, merge-multiple: true }
-      - run: |
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          D=${{ needs.data.outputs.day }}
           if [ "${{ inputs.dry }}" = "true" ]; then   # rows checked, nothing saved
-            mkdir -p /tmp/dry/live && cp -r live/rows /tmp/dry/live/ && LIVE_DRY=/tmp/dry python src/live.py collect ${{ needs.data.outputs.day }}
+            mkdir -p /tmp/dry/live && cp -r live/rows /tmp/dry/live/
+            LIVE_DRY=/tmp/dry python src/live.py absent $D || true
+            LIVE_DRY=/tmp/dry python src/live.py collect $D
             exit $?
           fi
-          now=$(TZ=Europe/Copenhagen date +%H%M)
-          if [ "$now" -ge 0715 ]; then echo "::error::$now is after 07:15, nothing saved"; exit 1; fi
-          python src/live.py collect ${{ needs.data.outputs.day }}
+          # a model failed and there is time: once more, before anything is saved for good
+          if ! python src/live.py absent $D && [ "${{ inputs.attempt || '1' }}" = "1" ]; then
+            hour=$(TZ=Europe/Copenhagen date +%-H)
+            if [ "$hour" -ge 15 ] && [ "$hour" -lt 22 ]; then
+              echo "::warning::forecasts missing, trying once more"
+              gh workflow run live.yml -R ${{ github.repository }} -f attempt=2
+              exit 0
+            fi
+          fi
+          python src/live.py collect $D
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add forecasts/live
-          git commit -m "live forecast for ${{ needs.data.outputs.day }}"
+          git commit -m "live forecast for $D"
           for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 10; done
           exit 1

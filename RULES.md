@@ -194,3 +194,45 @@ The blind check of round 2. Every model from rounds 1 and 2, made each morning f
   Only hours where every model has a forecast count, so CRPS starts once every model has 7 days of errors.
 - Questions: Q1-Q5 of round 1 and R2-Q1, R2-Q2 of round 2, scored as there (pooled, without aFRR down DK1, locked
   scaling also shown), plus battery money. TabPFN on its own days.
+
+## Live test, changed 1 Dec 2026, before the first live forecast
+
+Nothing had been saved when this was written. 30 Nov, 1 Dec and 2 Dec 2026 were missed, because GitHub started the
+runs 8 to 14 hours late. Found while fixing that, all before any live forecast existed:
+
+- The early FCR auction (FCR-N, FCR-D up and FCR-D down) closes at 00:30 on D-1 (Svenska kraftnat's terms for FCR,
+  annex 2, 3.5.1). A run at 03:00 comes after it.
+- The download stopped at the hour of the run, so at 03:00 most of D-1's prices would have been missing.
+- The old day-ahead file would have come back empty from 5 Dec 2026 and stopped the run.
+- Git ignored the folder the forecasts are saved in.
+
+Changed:
+
+- Time: the run for D starts from 15:00 Danish time on D-2, when everything dated D-1 is out, and at the latest 06:30
+  on D-1. It still only uses data dated up to D-1, the same as at 03:00.
+- What counts: FCR-N, FCR-D up and FCR-D down only if saved before 00:25 on D-1, the other 27 series if saved before
+  07:10. `forecasts/live/saved.csv` says when each day was saved.
+- The run waits until every series and day-ahead area has D-1, but not past 21:00. If a model fails before 22:00 the
+  run is tried once more, then what is there is saved for good.
+- Target days: from the first one saved, 3 Dec 2026 at the earliest, to 31 May 2027. The first fit day stays 30 Nov.
+- A missed day stays missing in the test. It may be made afterwards from what was known then: saved apart in
+  `forecasts/backfill`, starred on the page and never scored.
+- The Johnson SU network is scored on its own quantiles, as the round 2 rules say (next section).
+
+Models, series, questions, scaling and the judging day (1 Jun 2027) are as before. Scored by `src/live_eval.py`, which
+gives the backtest's numbers when it is fed the backtest's forecasts.
+
+## Backtests, written 1 Dec 2026
+
+- Look-ahead, found 28 Nov 2026 after rounds 1 and 2 ran: the backtests used D's published demand, which for mFRR and
+  FCR-N/D is not out before the auctions. Rerun with D-1's demand (`NO_LOOKAHEAD=1`): results/test_nla for round 1,
+  results/round2_nla for BMT-X, XGBoost-X, the R network and Chronos-2. The locked results stay, both are shown.
+- "07:15 on D-1" was too late for FCR-N and FCR-D. The forecasts don't change: D-1's prices, the last thing they use,
+  are out by 15:00 on D-2.
+- The Johnson SU network was scored in round 2 as a point model with its own past errors, not on its own quantiles as
+  the rules say. Fixed in `src/round2_eval.py`. results/round2 stays as it was run.
+- Placebo for Q7, after the fact (`src/placebo.py`, results/placebo): battery MW follows a straight line (correlation
+  0.99), a line does as well for FCR-N and FCR-D up, and the mean of the last 28 days beats the battery model on all
+  three products. So Q7 does not show an effect of batteries.
+- Every model without look-ahead is rerun on GitHub (`backtest.yml`, results/all_nla), the PyTorch networks, TabPFN and
+  Timestral for the first time. The window is known by now, so this is not a blind test. The live test is.

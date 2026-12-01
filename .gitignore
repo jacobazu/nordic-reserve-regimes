@@ -6,8 +6,10 @@ __pycache__/
 results/*/forecasts_*
 results/*/quantiles_*
 results/*/r/*.csv
-results/round2/raw/
-results/round2/design/
+results/*/raw/
+results/*/design/
 results/round2_smoke/
-state/
-live/
+results/all_nla_r1/
+/state/
+/live/
+/_site/
