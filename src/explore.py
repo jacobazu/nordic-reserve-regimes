@@ -17,7 +17,8 @@ from models import QS, Lear, LearRegime, LearX, Regime, Regime3, TwoPart, mix_q,
 
 ROOT = Path(__file__).resolve().parents[1]
 WINDOWS = {"explore": ("2024-01-01", "2026-04-30"), "test": ("2026-05-01", "2026-11-25"),
-           "test_nla": ("2026-05-01", "2026-11-25")}   # test with NO_LOOKAHEAD=1
+           "test_nla": ("2026-05-01", "2026-11-25"),   # test with NO_LOOKAHEAD=1
+           "all_nla_r1": ("2026-05-01", "2026-11-25")}   # the same on github, with every other model (backtest.yml)
 COMBINE = ["LEAR", "regime 3", "7-day mean"]   # simple average, quantiles averaged too
 SERIES = ([("aFRR up", a) for a in ["DK1", "DK2", "FI", "NO1", "NO2", "NO3", "NO4", "NO5", "SE1", "SE2", "SE3", "SE4"]]
           + [("aFRR down", a) for a in ["DK1", "DK2", "FI", "NO1", "NO2", "NO3", "NO4", "NO5", "SE1", "SE2", "SE3", "SE4"]]
