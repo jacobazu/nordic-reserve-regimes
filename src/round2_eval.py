@@ -165,7 +165,7 @@ def main():
     sc = Ld.groupby(["product", "area", "model"])[["mse", "crps"]].mean().reset_index()
     sc["rmse"] = np.sqrt(sc.mse)
     sc.round(4).to_csv(OUT / "scores_drop.csv", index=False)
-    if "TabPFN" not in have:
+    if "TabPFN" not in pd.read_csv(OUT / f"forecasts_{name(*SERIES[0])}.csv.gz", nrows=0).columns:   # not in the daily list
         print(Qd.round(3).to_string(index=False)); print(pd.DataFrame(per).to_string(index=False)); return
     Lt = losses(["yesterday", "LEAR", "TabPFN", "all models", "combination"])
     Lt = Lt[~((Lt["product"] == DROP[0]) & (Lt.area == DROP[1]))]
