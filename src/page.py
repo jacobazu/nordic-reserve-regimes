@@ -264,17 +264,23 @@ def live_page():
 def answers(x):
     """yes or no per question, from the rules: p < 0.05 (holm where the rules say so)"""
     q = x.question.str.split(" ").str[0]
-    p = x["p holm (within question and loss)"] if "p holm (within question and loss)" in x else x["p (a better)"]
-    return q, p
+    return q, holm_p(x)
+
+
+def holm_p(x):
+    return next(x[c] for c in ("p holm (within question and loss)", "p holm", "p (a better)") if c in x)
 
 
 def questions_table():
-    nla, lock, lock30 = read("test_nla/questions_drop.csv"), read("test/questions_drop.csv"), read("test/questions.csv")
+    # without look-ahead: the run on github when it is there (today's data), else the laptop's
+    nla = read("all_nla/questions_round1_drop.csv")
+    nla = read("test_nla/questions_drop.csv") if nla is None else nla
+    lock, lock30 = read("test/questions_drop.csv"), read("test/questions.csv")
     q, p = answers(nla)
 
     def cell(x, r):
-        x = x[(x.question == r.question) & (x.a == r.a) & (x.loss == r.loss)].iloc[0]
-        return f"{x['a / b']:.2f}  (p {pv(x['p holm (within question and loss)'])})"
+        x = x[(x.question.str.split(" ").str[0] == r.question.split(" ")[0]) & (x.a == r.a) & (x.loss == r.loss)]
+        return f"{x['a / b'].iloc[0]:.2f}  (p {pv(holm_p(x).iloc[0])})"
 
     rows = []
     for i, r in nla.iterrows():
@@ -405,6 +411,14 @@ def battery():
     return style(fig, 340), folded(t.reset_index().rename(columns={"model": "Model"}), areas)
 
 
+def tabpfn_note():
+    x = read(f"{folder()}/tabpfn_drop.csv")
+    if x is None or x.empty:
+        return ""
+    c = x[x.loss == "crps"].iloc[0]
+    return f" TabPFN, only every 7th day: {c['a / b']:.2f} of LEAR's CRPS on its {int(c.days)} days."
+
+
 def backtest_page():
     t0, t1 = map(pd.Timestamp, WINDOWS["test_nla"])
     nd = int(read("test_nla/questions_drop.csv").days.iloc[0])
@@ -419,7 +433,7 @@ def backtest_page():
             + card(f"Every model against yesterday's price, {nser} series", sd,
                    "Left of 1 beats yesterday's price. Triangles are off the scale. Round 1 was a locked test, round 2 (the learned and pretrained models) ran on the "
                    "same, then known, days: the live test is its blind check."
-                   + (f" Blown up by a few values on one series: {'; '.join(worst)}." if worst else ""), st)
+                   + (f" Blown up by a few values on one series: {'; '.join(worst)}." if worst else "") + tabpfn_note(), st)
             + card("Series by series", hm, "Blue beats yesterday's price, red loses to it.", ht)
             + card("Real prices inside the 90% range", cv, "", ct)
             + card("A battery planned on each forecast, share of perfect foresight", bt,
