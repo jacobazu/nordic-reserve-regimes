@@ -152,7 +152,7 @@ def strip(s, m):
     key = ("<p class='key'><span><i class='full'></i>saved before 00:30, all series</span>"
            "<span><i class='part'></i>before 07:15, FCR-N and FCR-D don't count</span>"
            + ("<span><i class='miss'>&#10005;</i>missed</span>" if n["miss"] else "") + "<span><i class='wait'></i>to come</span></p>")
-    return f"<div class='strip'>{rows}</div>{key}", n
+    return f"<div class='strip'>{rows}</div>{key}"
 
 
 def live_data(s, m):
@@ -243,15 +243,14 @@ def questions_live():
 
 def live_page():
     s, m = saved_days(), made_days()
-    grid, n = strip(s, m)
-    due = n["full"] + n["part"] + n["miss"] + sum(first_day(s) <= d <= LAST and d not in s.index for d in m)
-    left = (JUDGE - pd.Timestamp(gate.now_dk()).normalize()).days
+    first = first_day(s)
     kpi = lambda v, t, sub="": f"<div><span>{t}</span><b>{v}</b><em>{sub}</em></div>"
+    # the design of the test, not how far it is (the strip shows that)
     top = ("<div class='card big'>"
-           + kpi(f"{n['full'] + n['part']} of {due}", "days saved in time")
+           + kpi(f"{(LAST - first).days + 1} days", "test window", f"{day(first)} to {day(LAST)}")
            + kpi(len(SERIES), "price series", "aFRR, mFRR, FCR")
            + kpi(len(R1 + CANDIDATES) + 2, "models", "naive to pretrained")
-           + kpi(day(JUDGE), "judged once", f"{left} days left" if left > 0 else "done") + "</div>")
+           + kpi(day(JUDGE), "scored once", "CRPS and squared error") + "</div>")
     d = live_data(s, m)
     if d:
         fan = ("<div class='pick' id='pickp'></div><div class='pick' id='picka'></div><div class='pick' id='pickd'></div><div id='fan'></div>"
@@ -261,7 +260,7 @@ def live_page():
     else:
         mid = card("The next day's capacity price", "<p class='empty'>The first forecast is saved in the evening.</p>")
     q = questions_live()
-    return (top + card("Every day of the live test", grid) + mid
+    return (top + card("Every day of the live test", strip(s, m)) + mid
             + card("Questions, written before the first forecast", table(q), f"Answers on {day(JUDGE)}."))
 
 
