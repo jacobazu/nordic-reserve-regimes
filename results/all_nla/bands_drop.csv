@@ -10,6 +10,7 @@ FCR DK1,PyTorch distribution,0.816,0.458
 FCR DK1,PyTorch network,0.857,0.463
 FCR DK1,PyTorch warm start,0.865,0.48
 FCR DK1,R network,0.851,0.447
+FCR DK1,Timestral,0.915,0.475
 FCR DK1,XGBoost-X,0.876,0.484
 FCR DK1,all models,0.915,0.548
 FCR DK1,"all models, no jsu",0.917,0.548
@@ -30,6 +31,7 @@ FCR-N/D,PyTorch distribution,0.624,0.281
 FCR-N/D,PyTorch network,0.879,0.479
 FCR-N/D,PyTorch warm start,0.879,0.503
 FCR-N/D,R network,0.87,0.487
+FCR-N/D,Timestral,0.861,0.416
 FCR-N/D,XGBoost-X,0.872,0.501
 FCR-N/D,all models,0.92,0.533
 FCR-N/D,"all models, no jsu",0.928,0.545
@@ -50,7 +52,7 @@ aFRR,PyTorch distribution,0.619,0.299
 aFRR,PyTorch network,0.862,0.455
 aFRR,PyTorch warm start,0.873,0.474
 aFRR,R network,0.872,0.47
-aFRR,Timestral,0.89,0.478
+aFRR,Timestral,0.89,0.476
 aFRR,XGBoost-X,0.88,0.48
 aFRR,all models,0.889,0.487
 aFRR,"all models, no jsu",0.9,0.504
@@ -71,6 +73,7 @@ mFRR,PyTorch distribution,0.766,0.397
 mFRR,PyTorch network,0.873,0.467
 mFRR,PyTorch warm start,0.89,0.489
 mFRR,R network,0.879,0.491
+mFRR,Timestral,0.896,0.559
 mFRR,XGBoost-X,0.882,0.483
 mFRR,all models,0.947,0.677
 mFRR,"all models, no jsu",0.948,0.681

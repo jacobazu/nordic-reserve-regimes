@@ -1,24 +1,24 @@
 model,days,share of perfect foresight,vs LEAR,p (earns more than LEAR)
-7-day mean,208,0.9146,0.9909,0.9881
-BMT-X,208,0.9243,1.0015,0.2525
-Chronos-2,208,0.9289,1.0064,0.1099
-Chronos-2 prices only,208,0.9287,1.0062,0.0912
-LEAR + regime,208,0.9221,0.9991,0.7847
-LEAR-X,208,0.9225,0.9994,0.6358
-PyTorch distribution,208,0.9206,0.9974,0.7203
-PyTorch network,208,0.9192,0.9959,0.7785
-PyTorch warm start,208,0.9206,0.9974,0.7243
-R network,208,0.9191,0.9958,0.8335
-Timestral,208,0.9295,1.0071,0.0875
-XGBoost-X,208,0.9252,1.0024,0.126
-all models,208,0.9263,1.0036,0.0704
-"all models, no jsu",208,0.9262,1.0035,0.0792
-combination,208,0.9209,0.9978,0.8639
-day-ahead only,208,0.2942,0.3187,1.0
-last week,208,0.9021,0.9774,1.0
-perfect foresight,208,1.0,1.0835,0.0
-regime,208,0.9121,0.9883,0.9983
-regime 3,208,0.9156,0.992,0.9868
-regime tvtp,208,0.9135,0.9898,0.999
-two-part,208,0.9163,0.9928,0.9639
-yesterday,208,0.9175,0.994,0.9299
+7-day mean,209,0.8262,1.004,0.2268
+BMT-X,209,0.825,1.0026,0.3118
+Chronos-2,209,0.8342,1.0138,0.0215
+Chronos-2 prices only,209,0.8344,1.014,0.0142
+LEAR + regime,209,0.8194,0.9958,0.9954
+LEAR-X,209,0.8244,1.0019,0.1878
+PyTorch distribution,209,0.8175,0.9934,0.8725
+PyTorch network,209,0.7984,0.9702,1.0
+PyTorch warm start,209,0.8059,0.9794,0.9987
+R network,209,0.7991,0.9711,1.0
+Timestral,209,0.8418,1.0229,0.0001
+XGBoost-X,209,0.8205,0.9971,0.6622
+all models,209,0.8274,1.0054,0.1623
+"all models, no jsu",209,0.829,1.0075,0.0848
+combination,209,0.8318,1.0108,0.0052
+day-ahead only,209,0.3195,0.3883,1.0
+last week,209,0.7873,0.9567,1.0
+perfect foresight,209,0.9999,1.2152,0.0
+regime,209,0.8102,0.9846,0.9964
+regime 3,209,0.8115,0.9862,0.9976
+regime tvtp,209,0.8142,0.9895,0.9777
+two-part,209,0.7691,0.9346,1.0
+yesterday,209,0.8172,0.9931,0.8838

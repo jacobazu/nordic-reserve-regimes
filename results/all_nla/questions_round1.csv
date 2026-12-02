@@ -8,4 +8,4 @@ Q4,LEAR-X,LEAR,crps,209,1.0518,6.4135,1.0,1.0
 Q4,LEAR-X,LEAR,mse,209,2.4415,4.1723,1.0,1.0
 Q5,combination,LEAR,crps,209,0.8559,-9.1075,0.0,0.0
 Q5,combination,LEAR,mse,209,0.8632,-3.0721,0.0011,0.0011
-Q6,LEAR,yesterday,battery eur,208,1.006,-1.4749,0.0701,0.0701
+Q6,LEAR,yesterday,battery eur,209,1.0069,-1.1942,0.1162,0.1162

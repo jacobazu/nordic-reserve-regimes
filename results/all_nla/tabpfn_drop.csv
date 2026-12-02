@@ -1,0 +1,3 @@
+a,b,loss,days,a / b,dm stat,p (a better)
+TabPFN,LEAR,crps,30,1.0653,2.0454,0.9796
+TabPFN,LEAR,mse,30,1.162,2.484,0.9935
