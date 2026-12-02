@@ -3,7 +3,7 @@
     python src/round2.py nets [series ...]   the three pytorch networks (bakeoff settings)
     python src/round2.py chronos             chronos-2, with inputs and prices only
     python src/round2.py tabpfn [series ...] tabpfn v2
-    python src/round2.py timestral           timestral (a check, not a candidate)
+    python src/round2.py timestral [series ...]  timestral (a check, not a candidate)
     python src/round2.py post                quantiles and means, merged with round 1 into results/round2
 Raw outputs in results/round2/raw/<model>/<product>_<area>.csv.gz (git-ignored)
 """
@@ -224,11 +224,13 @@ def tabpfn(only):
         print(product, area, "TabPFN", len(rows), flush=True)
 
 
-def timestral():
+def timestral(only=()):
     from timestral import TimestralForecaster
     model = TimestralForecaster.from_pretrained("mistralai/Timestral-209M")
     panel = pd.read_csv(ROOT / "data" / "panel.csv.gz", parse_dates=["time", "date"])
     for k, H in hourly_frames(panel, day_ahead()).items():
+        if only and name(*k) not in only:
+            continue
         rows = []
         for d in pd.date_range(START, END):
             p = H[(H.date < d) & (H.date >= d - pd.Timedelta(days=84))]
@@ -253,7 +255,9 @@ if __name__ == "__main__":
         ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
     what = sys.argv[1]
     only = sys.argv[2:]
-    {"export": export, "chronos": chronos, "timestral": timestral}.get(what, lambda: None)()
+    {"export": export, "chronos": chronos}.get(what, lambda: None)()
+    if what == "timestral":
+        timestral(only)
     if what == "nets":
         nets(only)
     if what == "tabpfn":

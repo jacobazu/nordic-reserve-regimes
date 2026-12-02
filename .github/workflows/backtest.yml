@@ -2,14 +2,21 @@
 # fresh data from energi data service, the models in parallel (a few hours), then the scores to results/all_nla.
 # the locked run (results/test) and the runs on the laptop stay as they are. at most 10 jobs at a time, so the
 # live runs of the other repos don't wait.
+# timestral takes more than github's 6 hours in one job, so it runs in 5 pieces. reuse = a run id: everything else
+# is taken from that run, only timestral is made again.
 
 name: Backtest
 
 on:
   workflow_dispatch:
+    inputs:
+      reuse:
+        description: "Run id: take the finished pieces from that run, make only Timestral"
+        default: ""
 
 permissions:
   contents: write
+  actions: read   # pieces of an earlier run
 
 concurrency:
   group: backtest
@@ -24,6 +31,7 @@ env:
 
 jobs:
   data:
+    if: inputs.reuse == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -46,6 +54,7 @@ jobs:
 
   r1:
     needs: data
+    if: inputs.reuse == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     strategy:
@@ -65,6 +74,7 @@ jobs:
 
   nets:
     needs: data
+    if: inputs.reuse == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     strategy:
@@ -91,6 +101,7 @@ jobs:
 
   r:
     needs: data
+    if: inputs.reuse == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     strategy:
@@ -122,12 +133,14 @@ jobs:
 
   pre:
     needs: data
+    if: always() && (needs.data.result == 'success' || inputs.reuse != '')
     runs-on: ubuntu-24.04
     timeout-minutes: 355
     strategy:
       fail-fast: false
-      max-parallel: 3
-      matrix: { what: [chronos, timestral, tabpfn-0, tabpfn-1, tabpfn-2, tabpfn-3, tabpfn-4, tabpfn-5, tabpfn-6, tabpfn-7] }
+      max-parallel: ${{ inputs.reuse != '' && 5 || 3 }}
+      matrix:
+        what: ${{ fromJSON(inputs.reuse != '' && '["timestral-0","timestral-1","timestral-2","timestral-3","timestral-4"]' || '["chronos","timestral-0","timestral-1","timestral-2","timestral-3","timestral-4","tabpfn-0","tabpfn-1","tabpfn-2","tabpfn-3","tabpfn-4","tabpfn-5","tabpfn-6","tabpfn-7"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -137,7 +150,11 @@ jobs:
           pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements-models.txt
       - uses: actions/download-artifact@v4
+        if: inputs.reuse == ''
         with: { name: bt-data }
+      - uses: actions/download-artifact@v4
+        if: inputs.reuse != ''
+        with: { name: bt-data, run-id: "${{ inputs.reuse }}", github-token: "${{ github.token }}" }
       - uses: actions/cache/restore@v4
         with:
           path: |
@@ -149,6 +166,7 @@ jobs:
           w=${{ matrix.what }}
           case $w in
             tabpfn-*) python src/round2.py tabpfn $(python src/backtest.py names ${w#tabpfn-} 8) ;;
+            timestral-*) python src/round2.py timestral $(python src/backtest.py names ${w#timestral-} 5) ;;
             *) python src/round2.py $w ;;
           esac
       - uses: actions/upload-artifact@v4
@@ -157,7 +175,7 @@ jobs:
 
   score:
     needs: [data, r1, nets, r, pre]
-    if: always() && needs.data.result == 'success' && needs.r1.result == 'success'
+    if: always() && ((needs.data.result == 'success' && needs.r1.result == 'success') || (inputs.reuse != '' && needs.pre.result == 'success'))
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
@@ -167,15 +185,42 @@ jobs:
         with: { python-version: "3.13" }
       - run: pip install -r requirements-live.txt
       - uses: actions/download-artifact@v4
+        if: inputs.reuse == ''
         with: { name: bt-data }
       - uses: actions/download-artifact@v4
+        if: inputs.reuse == ''
         with: { pattern: "bt-r1-*", path: results/all_nla_r1, merge-multiple: true }
       - uses: actions/download-artifact@v4
+        if: inputs.reuse == ''
         with: { pattern: "bt-nets-*", path: results/all_nla/raw, merge-multiple: true }
       - uses: actions/download-artifact@v4
+        if: inputs.reuse == ''
         with: { pattern: "bt-r-*", path: results/all_nla/raw, merge-multiple: true }
       - uses: actions/download-artifact@v4
+        if: inputs.reuse == ''
         with: { pattern: "bt-pre-*", path: results/all_nla/raw, merge-multiple: true }
+      # reuse: the finished pieces of the earlier run, without its timestral
+      - uses: actions/download-artifact@v4
+        if: inputs.reuse != ''
+        with: { name: bt-data, run-id: "${{ inputs.reuse }}", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4
+        if: inputs.reuse != ''
+        with: { pattern: "bt-r1-*", path: results/all_nla_r1, merge-multiple: true, run-id: "${{ inputs.reuse }}", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4
+        if: inputs.reuse != ''
+        with: { pattern: "bt-nets-*", path: results/all_nla/raw, merge-multiple: true, run-id: "${{ inputs.reuse }}", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4
+        if: inputs.reuse != ''
+        with: { pattern: "bt-r-*", path: results/all_nla/raw, merge-multiple: true, run-id: "${{ inputs.reuse }}", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4
+        if: inputs.reuse != ''
+        with: { pattern: "bt-pre-chronos", path: results/all_nla/raw, merge-multiple: true, run-id: "${{ inputs.reuse }}", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4
+        if: inputs.reuse != ''
+        with: { pattern: "bt-pre-tabpfn-*", path: results/all_nla/raw, merge-multiple: true, run-id: "${{ inputs.reuse }}", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4
+        if: inputs.reuse != ''
+        with: { pattern: "bt-pre-timestral-*", path: results/all_nla/raw, merge-multiple: true }
       - run: |
           for m in results/all_nla/raw/*/; do echo "$m $(ls "$m" | wc -l)"; done
           python src/round2_eval.py merge
@@ -191,6 +236,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add results/all_nla
-          git commit -m "backtest on github, every model without look-ahead"
+          git commit -m "${{ inputs.reuse != '' && 'backtest: timestral on all 30 series' || 'backtest on github, every model without look-ahead' }}"
           for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 10; done
           exit 1
