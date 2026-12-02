@@ -20,7 +20,7 @@ from round2_eval import CANDIDATES, CHECKS, R1  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RES, LIVE, BACK, SITE = ROOT / "results", ROOT / "forecasts" / "live", ROOT / "forecasts" / "backfill", ROOT / "_site"
-FIRST, LAST, JUDGE = pd.Timestamp("2026-11-30"), pd.Timestamp(gate.END), pd.Timestamp("2027-06-01")   # RULES.md
+FIRST, LAST, JUDGE = pd.Timestamp("2026-12-03"), pd.Timestamp(gate.END), pd.Timestamp("2027-06-01")   # RULES.md, 1 Dec 2026
 SHOWN = 10   # live days in the picker
 
 AMBER, BLUE, VIOLET, RED, GREEN = "#c0800c", "#1c5cab", "#9085e9", "#b32640", "#15803d"
@@ -122,17 +122,23 @@ def made_days():
     return pd.DatetimeIndex(pd.read_csv(f).day if f.exists() else [])
 
 
+def first_day(s):
+    """the test starts on the first day saved in time, 3 Dec 2026 at the earliest"""
+    return max(FIRST, s.index.min()) if len(s) else FIRST
+
+
 def strip(s, m):
     """every day of the live test as a square, the days made afterwards as stars"""
     closed = pd.Timestamp(gate.closed(gate.now_dk()))   # last day whose time is over
+    first = first_day(s)
     months, n = {}, {"full": 0, "part": 0, "miss": 0, "star": 0, "wait": 0}
-    for d in pd.date_range(min([FIRST, *m]), LAST):
+    for d in pd.date_range(min([first, *m]), LAST):
         if d in s.index:
             k = "full" if bool(s.loc[d, "before fcr"]) else "part"
             tip = f"{day(d)}: saved {s.loc[d, 'saved']:%d %b %H:%M}, {int(s.loc[d, 'models'])} models"
         elif d in m:
             k, tip = "star", f"{day(d)} &#9733;"
-        elif d < FIRST:
+        elif d < first:
             continue
         elif d <= closed:
             k, tip = "miss", f"{day(d)}: not saved"
@@ -238,7 +244,7 @@ def questions_live():
 def live_page():
     s, m = saved_days(), made_days()
     grid, n = strip(s, m)
-    due = n["full"] + n["part"] + n["miss"] + sum(FIRST <= d <= LAST and d not in s.index for d in m)
+    due = n["full"] + n["part"] + n["miss"] + sum(first_day(s) <= d <= LAST and d not in s.index for d in m)
     left = (JUDGE - pd.Timestamp(gate.now_dk()).normalize()).days
     kpi = lambda v, t, sub="": f"<div><span>{t}</span><b>{v}</b><em>{sub}</em></div>"
     top = ("<div class='card big'>"
