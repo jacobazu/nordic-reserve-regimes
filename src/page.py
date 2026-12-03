@@ -937,7 +937,10 @@ def article(built):
                   "from a rerun with the day before's demand, and the table at the end has both. The newer models were added "
                   "after the first results were in, on the same days. The battery is paid as cleared, always accepted and never "
                   f"activated. {steps} The {n_afrr} aFRR series trade in one Nordic market, so their falls are not independent, "
-                  "and only the Swedish FCR falls can be set against battery counts.",
+                  "and only the Swedish FCR falls can be set against battery counts. And Energinet's aFRR prices for July 2025 "
+                  "to January 2026 changed between a download on 26 November 2026 and one on 3 December. With the newer data "
+                  "the aFRR falls come later and a lasting drop is easier to tell from a passing one. The falls here use the "
+                  "26 November data until the change is understood.",
                   holds(mcs > .9,
                         "The inference is where I am least sure. The day-ahead series are pooled by scaling each series' loss by "
                         "yesterday's price's and averaging per day; a panel test may do better, and the scaling breaks when a "
