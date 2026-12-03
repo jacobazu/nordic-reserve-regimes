@@ -1,4 +1,4 @@
-"""The page: _site/index.html, what the backtest shows, each conclusion with the one chart behind it, from results/.
+"""The page: _site/index.html, the backtest written up as an article, every number and chart read from results/.
 The live forecasts are saved, not shown.
     python src/page.py
 """
@@ -27,6 +27,11 @@ INK, GREY, LINE, GRID, BEIGE, PALE = "#1c1917", "#78716c", "#ebe7e3", "#f0ece8",
 FONT = "Instrument Sans, Segoe UI, Helvetica Neue, Arial, sans-serif"
 PLOTLY_JS = "https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.1.1/plotly.min.js"
 GITHUB = "https://github.com/jacobazu/nordic-reserve-regimes"
+RULES = f"{GITHUB}/blob/master/RULES.md"
+SERIF = "'Source Serif 4', Georgia, Cambria, serif"
+TITLE = "Forecasting Nordic reserve capacity prices a day ahead"
+AUTHOR = "Jacob Qazizada"
+NUM = {2: "two", 3: "three", 4: "four", 5: "five"}
 ICON = ('<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 '
         '3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94'
         '-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78'
@@ -94,6 +99,33 @@ def span(lo, hi):
     return f"{a}%" if a == b else f"{a} to {b}%"
 
 
+def pp(p):
+    """a p-value in a sentence"""
+    return "p &lt; 0.001" if p < 0.0005 else f"p = {p:.3f}" if p < 0.01 else f"p = {p:.2f}"
+
+
+def pboth(a, b):
+    return f"{pp(a)} for both" if pp(a) == pp(b) else f"{pp(a)} and {pp(b)}"
+
+
+def chg(r, d=0):
+    """how far a ratio is from 1: 1.04 and 0.96 are both 4%"""
+    return pct(abs(r - 1), d)
+
+
+def of(k, n):
+    return f"all {n}" if k == n else f"{k} of {n}"
+
+
+def long_day(d):
+    return f"{d.day} {d:%B %Y}"
+
+
+def words(xs):
+    xs = list(xs)
+    return xs[0] if len(xs) == 1 else f"{', '.join(xs[:-1])} and {xs[-1]}"
+
+
 def day(d):
     return f"{d.day} {d:%b %Y}"
 
@@ -157,16 +189,11 @@ def days_stats():
             "above": np.mean(R > hi), "below": np.mean(R < lo)}
 
 
-# the conclusions, each with what shows it
+# the figures, each with the numbers the text needs
 
-def against_yesterday():
+def fig_yesterday():
     c, m = pooled("crps")["LEAR"], pooled("mse")["LEAR"]
     q = res("questions_round1_drop.csv")
-    a, b = row(q, question="Q1", loss="crps"), row(q, question="Q1", loss="mse")
-    wins = (c < 1).sum()
-    text = holds(a["p holm"] < .05 and b["p holm"] < .05,
-                 f"A lasso per hour (LEAR) beats yesterday's price: CRPS {pct(1 - a['a / b'])} lower, squared error "
-                 f"{pct(1 - b['a / b'])} lower, and lower CRPS on {f'all {wins}' if wins == len(c) else f'{wins} of {len(c)}'} series.")
     names = [series_name(*k) for k in c.index]
     jitter = np.random.default_rng(1).uniform(-0.2, 0.2, len(c))
     fig = go.Figure()
@@ -176,28 +203,20 @@ def against_yesterday():
                                  hovertemplate="%{customdata}: %{x:.2f}<extra></extra>"))
     edge(fig, 1, "yesterday's price")
     fig.update_yaxes(tickvals=[0, 1], ticktext=["CRPS", "squared error"], range=[-0.6, 1.6], showgrid=False)
-    fig.update_xaxes(range=[0, max(1.12, c.max() + .05, m.max() + .05)], title="LEAR's error over yesterday's price's, a dot per series")
-    return dict(title="LEAR against yesterday's price, a dot per series", texts=[text], chart=style(fig, 220, legend=False),
-                note=f"Pooled over the series, one-sided Diebold-Mariano: p {pv(a['p holm'])} on CRPS and {pv(b['p holm'])} on squared "
-                     f"error. {series_name(*DROP)} is left out, its price is near 0.")
+    fig.update_xaxes(range=[0, max(1.12, c.max() + .05, m.max() + .05)], title="LEAR's error over yesterday's price's")
+    return dict(chart=style(fig, 220, legend=False), crps=row(q, question="Q1", loss="crps"), mse=row(q, question="Q1", loss="mse"),
+                wins=int((c < 1).sum()), wins_mse=int((m < 1).sum()), n=len(c),
+                cap="LEAR against yesterday's price. A dot per series: LEAR's mean CRPS or squared error over yesterday's "
+                    "price's. Left of the line, LEAR is better.")
 
 
-def beats_lear():
+def fig_lear():
     q = res("questions_round1_drop.csv")
     rows = [("the average of LEAR, regime 3 and the 7-day mean", row(q, question="Q5", loss="crps"), AMBER),
             ("LEAR with outside inputs", row(q, question="Q4", loss="crps"), BLUE),
             ("LEAR + regime", row(q, question="Q2", a="LEAR + regime"), VIOLET),
             ("regime, 3 states", row(q, question="Q2", a="regime 3"), VIOLET),
             ("regime, 3 states, on mFRR", row(q, question="Q3"), VIOLET)]
-    q5m, q4m = row(q, question="Q5", loss="mse"), row(q, question="Q4", loss="mse")
-    c = pooled("crps")
-    other = c[["regime", "regime tvtp"]].mean() / c["LEAR"].mean()   # the regime models not in the questions
-    none = holds(q4m["p holm"] >= .05 and all(r["p holm"] >= .05 for _, r, _ in rows[1:]) and (other > 1).all(),
-                 "None of the Markov regime-switching models beats LEAR, and outside inputs don't help it.")
-    gain = 1 - np.array([rows[0][1]["a / b"], q5m["a / b"]])
-    avg = holds(rows[0][1]["p holm"] < .05 and q5m["p holm"] < .05,
-                f"A plain average of LEAR, a 3-state regime model and the 7-day mean is {span(gain.min(), gain.max())} better "
-                "than LEAR on both scores.")
     fig = go.Figure()
     for n, r, col in rows:
         fig.add_trace(go.Scatter(x=[r["a / b"]], y=[n], mode="markers+text", marker=dict(color=col, size=13, line=dict(color="#ffffff", width=2)),
@@ -208,80 +227,73 @@ def beats_lear():
     xs = [r["a / b"] for _, r, _ in rows]
     fig.update_yaxes(categoryorder="array", categoryarray=[n for n, _, _ in rows][::-1], showgrid=False)
     fig.update_xaxes(range=[min(xs) - .09, max(xs) + .1], title="CRPS over LEAR's")
-    return dict(title="Against LEAR, CRPS", texts=[none, avg], chart=style(fig, 270, legend=False),
-                note=f"Pooled over the {len(c)} series, one-sided Diebold-Mariano, Holm over the two regime models. On squared "
-                     f"error the average is {q5m['a / b']:.2f} (p {pv(q5m['p holm'])}), outside inputs {q4m['a / b']:.2f}. The regime "
-                     f"models with 2 states and with moving chances, not in the questions, are at {other['regime']:.2f} and "
-                     f"{other['regime tvtp']:.2f}.")
+    c, m = pooled("crps"), pooled("mse")
+    return dict(chart=style(fig, 270, legend=False), avg=rows[0][1], avg_m=row(q, question="Q5", loss="mse"), lx=rows[1][1],
+                lx_m=row(q, question="Q4", loss="mse"), lr=rows[2][1], r3=rows[3][1], r3_mfrr=rows[4][1],
+                r3_m=m["regime 3"].mean() / m["LEAR"].mean(), other=c[["regime", "regime tvtp"]].mean() / c["LEAR"].mean(),
+                avg_wins=int((c["combination"] < c["LEAR"]).sum()), n=len(c),
+                cap="Against LEAR. Each model's CRPS over LEAR's, pooled over the series, with the p-value of a one-sided "
+                    "Diebold-Mariano test (Holm over the two regime models). Left of the line beats LEAR.")
 
 
-def newer():
+def fig_ranges():
+    b = res("bands_drop.csv")
+    groups = ["aFRR", "mFRR", "FCR-N/D", "FCR DK1"]
+    avg, lear = (b[b.model == m].set_index("group").reindex(groups) for m in ("combination", "LEAR"))
+    fig = go.Figure()
+    for col, n, c in (("in 50% band", "50% range", BLUE), ("in 90% band", "90% range", AMBER)):
+        fig.add_trace(go.Scatter(x=avg[col] * 100, y=avg.index, mode="markers+text", name=n, marker=dict(color=c, size=13, line=dict(color="#ffffff", width=2)),
+                                 text=[f"  {pct(v)}" for v in avg[col]], textposition="middle right", textfont=dict(color=INK, size=11.5),
+                                 hovertemplate=f"%{{y}}, {n}: %{{x:.1f}}%<extra></extra>"))
+    for x in (50, 90):
+        fig.add_vline(x=x, line=dict(color=BEIGE, width=1, dash="dot"))
+    fig.update_yaxes(categoryorder="array", categoryarray=groups[::-1], showgrid=False)
+    fig.update_xaxes(range=[30, 106], tickvals=[30, 50, 70, 90], ticktext=["30%", "50%", "70%", "90%"], title="real prices inside the range")
+    return dict(chart=style(fig, 270), extra=day_chart(), avg=avg, lear=lear, **days_stats(),
+                cap="Real prices inside the average's 50% and 90% ranges, by product group; the dotted lines are where they "
+                    "should be. Below, the forecast and the real price on any day of the test.")
+
+
+def fig_newer():
     q = res("questions_drop.csv")
     w = res("per_series_drop.csv").query("loss == 'crps'").set_index("a")
     c = q[(q.question == "R2-Q1") & (q.loss == "crps")]
     c = c.assign(wins=c.a.map(w["a lower"]).astype(int), n=c.a.map(w["series"]).astype(int)).sort_values(["wins", "a / b"], ascending=[False, True])
-    nets = c[c.a.str.contains("network|PyTorch")]
-    bmt = row(c, a="BMT-X")
     p = pooled("crps")
-    blown = p["Chronos-2"] / p["LEAR"] > 2
     ck = "Chronos-2 prices only"   # a check in the rules, not a candidate
-    ck_r, ck_wins, ck_mse = row(q, question="check", a=ck, loss="crps")["a / b"], int((p[ck] < p["LEAR"]).sum()), pooled("mse")[ck].mean()
-    text = holds(bmt["p holm"] >= .05 and abs(bmt["a / b"] - 1) < .02 and nets.wins.max() == 0 and ck_r < 1 and ck_mse > 1
-                 and row(c, a="Chronos-2")["p holm"] >= .05 and blown.sum() == 1,
-                 "Boosting with multiple testing ties LEAR on CRPS, and the neural networks lose on every series. A pretrained model "
-                 f"(Chronos-2) on prices alone has {pct(1 - ck_r)} lower CRPS than LEAR, but on squared error it is worse than "
-                 "yesterday's price. It was listed as a check, not a candidate, and the version with inputs breaks down on one series "
-                 f"({series_name(*blown.idxmax())}).")
+    ck_r, ck_wins = row(q, question="check", a=ck, loss="crps")["a / b"], int((p[ck] < p["LEAR"]).sum())
     b = [(mname(a), k, n, r, RED) for a, k, n, r in zip(c.a, c.wins, c.n, c["a / b"])] + [(mname(ck), ck_wins, len(p), ck_r, BEIGE)]
     fig = go.Figure(go.Bar(x=[x[1] for x in b], y=[x[0] for x in b], orientation="h", marker=dict(color=[x[4] for x in b], cornerradius=4),
                            cliponaxis=False, text=[f"{k} of {n}, overall {ratio(r)}" for _, k, n, r, _ in b],
                            textposition="outside", textfont=dict(color=INK), hovertemplate="%{y}: %{x} series<extra></extra>"))
     fig.update_yaxes(categoryorder="array", categoryarray=[x[0] for x in b][::-1], showgrid=False)
     fig.update_xaxes(range=[0, len(p) * 1.45], title="series where its CRPS is below LEAR's")
-    t, tp = row(q, question="check", a="Timestral", loss="crps"), row(res("tabpfn_drop.csv"), loss="crps")
-    return dict(title="Newer models against LEAR", texts=[text], chart=style(fig, 330, legend=False),
-                note="Overall: pooled CRPS over LEAR's. Chronos-2 on "
-                     f"prices only has {ck_mse:.2f} times the squared error of yesterday's price. Not in the test: TabPFN, run every 7th "
-                     f"day ({tp['a / b']:.2f} on its {int(tp.days)} days), and Timestral, out after these days, so it may have seen them "
-                     f"({t['a / b']:.2f}).")
+    return dict(chart=style(fig, 330, legend=False), bmt=row(c, a="BMT-X"), xgb=row(c, a="XGBoost-X"), ch=row(c, a="Chronos-2"),
+                nets=c[c.a.str.contains("network|PyTorch")], blown=(p["Chronos-2"] / p["LEAR"]).sort_values(), n=len(p),
+                ck_r=ck_r, ck_mse=pooled("mse")[ck].mean(), tp=row(res("tabpfn_drop.csv"), loss="crps"),
+                tim=row(q, question="check", a="Timestral", loss="crps")["a / b"],
+                every=row(q, question="check", a="all models, no jsu", loss="crps")["a / b"],
+                cap="Newer models against LEAR: the series where each has a lower CRPS than LEAR, and its CRPS over LEAR's "
+                    "overall. Grey: Chronos-2 on prices only, a check.")
 
 
-def ranges():
-    b = res("bands_drop.csv").query("model == 'combination'").set_index("group").reindex(["aFRR", "mFRR", "FCR-N/D", "FCR DK1"])
-    lo, hi = b["in 90% band"].min(), b["in 90% band"].max()
-    text = holds(lo > .85 and hi < .97, f"Its 90% range holds {span(lo, hi)} of the real prices.")
-    fig = go.Figure()
-    for col, n, c in (("in 50% band", "50% range", BLUE), ("in 90% band", "90% range", AMBER)):
-        fig.add_trace(go.Scatter(x=b[col] * 100, y=b.index, mode="markers+text", name=n, marker=dict(color=c, size=13, line=dict(color="#ffffff", width=2)),
-                                 text=[f"  {pct(v)}" for v in b[col]], textposition="middle right", textfont=dict(color=INK, size=11.5),
-                                 hovertemplate=f"%{{y}}, {n}: %{{x:.1f}}%<extra></extra>"))
-    for x in (50, 90):
-        fig.add_vline(x=x, line=dict(color=BEIGE, width=1, dash="dot"))
-    fig.update_yaxes(categoryorder="array", categoryarray=list(b.index)[::-1], showgrid=False)
-    fig.update_xaxes(range=[30, 106], tickvals=[30, 50, 70, 90], ticktext=["30%", "50%", "70%", "90%"], title="real prices inside the range")
-    d = days_stats()
-    return dict(title="Real prices inside the average's ranges", texts=[text], chart=style(fig, 270), extra=day_chart(),
-                note=f"The average's ranges, by product. The real price is below the 5% line in {pct(d['below'], 1)} of hours and above the "
-                     f"95% line in {pct(d['above'], 1)}. On average the forecast is right, {d['fm']:.2f} against a real {d['rm']:.2f} EUR "
-                     f"per MW and hour, but its daily high is {d['fh']:.0f} against a real {d['rh']:.0f}.")
-
-
-def battery():
+def fig_battery():
     b = res("battery_vs_lear.csv").set_index("model")
     s = b["share of perfect foresight"]
     lear = (s / b["vs LEAR"]).median()
-    q6 = row(res("questions_round1_drop.csv"), question="Q6")
-    text = holds(q6["a / b"] > 1 and q6["p holm"] >= .05,
-                 f"For a battery, LEAR is worth {pct(q6['a / b'] - 1, 1)} more than yesterday's price, and that is not significant "
-                 f"(p {q6['p holm']:.2f}).")
+    a = res("battery.csv")
+    share = a.pivot(index="area", columns="model", values="share of perfect foresight")
+    eur = a.pivot(index="area", columns="model", values="eur")
     chart = bars([("day-ahead trading only", s["day-ahead only"] * 100, PALE), ("with reserves, on yesterday's price", s["yesterday"] * 100, BEIGE),
                   ("with reserves, on LEAR", lear * 100, BLUE), ("with reserves, on the average", s["combination"] * 100, AMBER),
                   ("perfect foresight", s["perfect foresight"] * 100, INK)], "share of what perfect foresight earns", 250)
-    return dict(title="A battery, share of what perfect foresight earns", texts=[text], chart=chart,
-                note=f"1 MW, 2 MWh in {', '.join(sorted(res('battery.csv').area.unique()))}: reserves picked from the forecast, then "
-                     "day-ahead trading, paid as cleared, always accepted, no activation, so an upper bound. LEAR earns "
-                     f"{pct(q6['a / b'] - 1, 1)} more than yesterday's price (p {pv(q6['p holm'])}), the average "
-                     f"{pct(b.loc['combination', 'vs LEAR'] - 1, 1)} more than LEAR (p {pv(b.loc['combination', 'p (earns more than LEAR)'])}).")
+    areas = list(share.index)
+    return dict(chart=chart, q6=row(res("questions_round1_drop.csv"), question="Q6"), dao=s["day-ahead only"], lear=lear,
+                dao_area=(share["day-ahead only"].min(), share["day-ahead only"].max()), lear_area=(share["LEAR"].min(), share["LEAR"].max()),
+                vs=(eur["LEAR"] / eur["yesterday"]).sort_values(), avg=b.loc["combination", "vs LEAR"],
+                avg_p=b.loc["combination", "p (earns more than LEAR)"], areas=areas,
+                cap=f"A 1 MW, 2 MWh battery in {words(areas)}: the share of what perfect foresight earns, over the areas. "
+                    "Reserves are picked from the forecast, then the battery trades day-ahead.")
 
 
 FCR3 = ["FCR-D up", "FCR-D down", "FCR-N"]
@@ -312,30 +324,23 @@ def price_time():
     return style(fig, 500, legend_y=-0.1)
 
 
-def sweden(t0):
+def fig_sweden():
     m = read("cannibal/monthly.csv", parse_dates=["month"]).sort_values("month")
     fall = [1 - g.price.tail(6).mean() / g.price.head(6).mean() for _, g in m.groupby("product")]
-    mw = m.groupby("product")["battery mw"].last().max()
     p = read("placebo/scores.csv")
     s = p.set_index(["product", "model"])["rmse (log)"]
     prods = list(p["product"].unique())
-    line = sum(s[k, "straight line"] < s[k, "battery MW"] for k in prods)
-    month = all(s[k, "mean of the last 28 days"] < min(s[k, "battery MW"], s[k, "straight line"]) for k in prods)
-    corr = read("placebo/corr.csv").iloc[:, 1].min()
-    text = holds((p[p.model == "no battery"]["p battery better"] < .05).all() and line >= 2 and corr > .95,
-                 "Batteries can't be shown to explain the fall in Swedish FCR prices: battery capacity has grown almost along a straight "
-                 "line, a line in its place does as well, and there is only one fall in the data. So for now this part only describes "
-                 "what happened.")
-    return dict(title="Swedish FCR prices and batteries", texts=[text], chart=price_time(),
-                note=f"Monthly mean prices and batteries approved, per product. Prices fell {span(min(fall), max(fall))} from "
-                     f"{m.month.min().year} to {m.month.max().year} while batteries grew to {round(mw, -1):,.0f} MW. Grey line: 1 Feb 2024, "
-                     f"marginal pricing from then. Daily forecasts fitted to {day(t0 - pd.Timedelta(days=1))} and tested on the same days: "
-                     f"a battery term beats none on all three, and a straight line in its place, tried after the test, does better on {line} "
-                     f"of {len(prods)}. Battery MW and the line correlate {corr:.2f}"
-                     + (", and the mean of the last 28 days beats both." if month else "."))
+    return dict(chart=price_time(), fall=(min(fall), max(fall)), y0=m.month.min().year, y1=m.month.max().year,
+                mw=round(m.groupby("product")["battery mw"].last().max(), -1), np=len(prods),
+                term=(p[p.model == "no battery"]["p battery better"] < .05).all(),
+                line=sum(s[k, "straight line"] < s[k, "battery MW"] for k in prods),
+                month=all(s[k, "mean of the last 28 days"] < min(s[k, "battery MW"], s[k, "straight line"]) for k in prods),
+                corr=read("placebo/corr.csv").iloc[:, 1].min(),
+                cap="Swedish FCR prices, monthly mean on a log scale (top), and the batteries approved per product (bottom). "
+                    "The grey line is 1 February 2024, when marginal pricing started.")
 
 
-# any day of the backtest, under the peak hour
+# any day of the backtest, under figure 3
 
 DAY_JS = """
 <script>
@@ -439,63 +444,288 @@ def questions_table():
     return table(df, list(df.columns[3:]))
 
 
-def tests():
-    return ("<div class='card' id='tests'><div class='card-title'>The tests</div><p class='note'>Questions, scores and tests: "
-            f"<a href='{GITHUB}/blob/master/RULES.md'>RULES.md</a>. The first run knew the demand of the day it "
-            "forecast, found afterwards, so the run without it counts.</p>"
-            f"<details><summary>Every question with its p-value</summary>{questions_table()}</details></div>")
+# the article
+
+MODELS = [("yesterday's price", "the same hour the day before"),
+          ("last week's price", "the same hour a week before"),
+          ("7-day mean", "the mean of the same hour over the last 7 days"),
+          ("LEAR", "one lasso per hour on asinh prices, with the prices 1, 2 and 7 days before, the weekday and demand"),
+          ("LEAR-X", "LEAR with the day-ahead prices and the other areas' prices of the day before"),
+          ("two-part", "the chance of a spike times the spike and normal means"),
+          ("regime, 2 states", "own level and spread per state, a shared hour shape, fixed switching chances"),
+          ("regime, moving chances", "switching chances that move with demand and the day before's level"),
+          ("regime, 3 states", "calm, elevated and spike"),
+          ("LEAR + regime", "LEAR for the level, two states on its errors"),
+          ("the average", "the mean of LEAR, regime 3 and the 7-day mean, ranges averaged"),
+          ("BMT-X, XGBoost-X", "boosting with multiple testing, and gradient boosting, on the inputs of LEAR-X"),
+          ("networks", "one in R and three in PyTorch, with the settings tuned for DK1 day-ahead prices"),
+          ("Chronos-2, TabPFN", "pretrained models that are given the recent data, not trained on it")]
+
+REFS = [  # (how the text cites it, the entry, doi)
+    ("Bezold et al., 2025", "Bezold, Baur and Sauer (2025). ML-based bidding price prediction for pay-as-bid ancillary services "
+     "markets: the German control reserve market. International Journal of Electrical Power and Energy Systems 173, 111269.",
+     "10.1016/j.ijepes.2025.111269"),
+    ("Bordignon et al., 2013", "Bordignon, Bunn, Lisi and Nan (2013). Combining day-ahead forecasts for British electricity "
+     "prices. Energy Economics 35, 88-103.", "10.1016/j.eneco.2011.12.001"),
+    ("Diebold and Mariano, 1995", "Diebold and Mariano (1995). Comparing predictive accuracy. Journal of Business and Economic "
+     "Statistics 13(3), 253-263.", "10.1080/07350015.1995.10524599"),
+    ("Hameed et al., 2022", "Hameed, Pollitt, Kattuman and Træholt (2022). Frequency markets and the problem of "
+     "predictability. EPRG Working Paper 2220, University of Cambridge.", "10.17863/CAM.93378"),
+    ("Hansen et al., 2011", "Hansen, Lunde and Nason (2011). The model confidence set. Econometrica 79(2), 453-497.",
+     "10.3982/ECTA5771"),
+    ("Holm, 1979", "Holm (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics "
+     "6(2), 65-70.", ""),
+    ("Huisman and Mahieu, 2003", "Huisman and Mahieu (2003). Regime jumps in electricity prices. Energy Economics 25(5), "
+     "425-434.", ""),
+    ("Kosater and Mosler, 2006", "Kosater and Mosler (2006). Can Markov regime-switching models improve power-price "
+     "forecasts? Applied Energy 83(9), 943-958.", ""),
+    ("Kraft et al., 2020", "Kraft, Keles and Fichtner (2020). Modeling of frequency containment reserve prices with "
+     "econometrics and artificial intelligence. Journal of Forecasting 39(8), 1179-1197.", "10.1002/for.2693"),
+    ("Lago et al., 2021", "Lago, Marcjasz, De Schutter and Weron (2021). Forecasting day-ahead electricity prices: a review of "
+     "state-of-the-art algorithms, best practices and an open-access benchmark. Applied Energy 293, 116983.",
+     "10.1016/j.apenergy.2021.116983"),
+    ("Mirzaei Alavijeh et al., 2025", "Mirzaei Alavijeh et al. (2025). Profit benchmarking and degradation analysis for revenue "
+     "stacking of batteries in Sweden's day-ahead and FCR markets. Applied Energy 381, 125151.", "10.1016/j.apenergy.2024.125151"),
+    ("Misiorek et al., 2006", "Misiorek, Trück and Weron (2006). Point and interval forecasting of spot electricity prices: "
+     "linear vs. non-linear time series models. Studies in Nonlinear Dynamics and Econometrics 10(3).", "10.2202/1558-3708.1362"),
+    ("Mount et al., 2006", "Mount, Ning and Cai (2006). Predicting price spikes in electricity markets using a regime-switching "
+     "model with time-varying parameters. Energy Economics 28(1), 62-80.", "10.1016/j.eneco.2005.09.008"),
+    ("Newey and West, 1987", "Newey and West (1987). A simple, positive semi-definite, heteroskedasticity and autocorrelation "
+     "consistent covariance matrix. Econometrica 55(3), 703-708.", "10.2307/1913610"),
+    ("Nowotarski and Weron, 2018", "Nowotarski and Weron (2018). Recent advances in electricity price forecasting: a review of "
+     "probabilistic forecasting. Renewable and Sustainable Energy Reviews 81, 1548-1568.", "10.1016/j.rser.2017.05.234")]
 
 
-def ref(*k):
-    links = " and ".join(f"<a href='#fig{i}'>{i}</a>" for i in k)
-    return f" <span class='nw'>({'figs.' if len(k) > 1 else 'fig.'} {links})</span>"
+def cite(html):
+    """author-year citations link to their entry"""
+    for i, (key, _, _) in enumerate(REFS):
+        assert key in html, key
+        html = html.replace(key, f"<a href='#ref{i}'>{key}</a>")
+    return html
 
 
-def page():
-    """the conclusion, close to what the email says, then the figures"""
+def references():
+    items = "".join(f"<li id='ref{i}'>{e}" + (f" <a href='https://doi.org/{d}'>doi:{d}</a>" if d else "") + "</li>"
+                    for i, (_, e, d) in enumerate(REFS))
+    return f"<h2>References</h2><ol class='refs'>{items}</ol>"
+
+
+def paras(*xs):
+    return "".join(f"<p>{x}</p>" for x in xs)
+
+
+def see(i):
+    return f"<a href='#fig{i}'>Figure {i}</a>"
+
+
+def figure(i, f):
+    return (f"<figure id='fig{i}'>{f['chart']}<figcaption><span class='fn'>Figure {i}.</span> {f['cap']}</figcaption>"
+            f"{f.get('extra', '')}</figure>")
+
+
+def article(built):
+    """the text, every number from the results, every claim checked against them"""
     t0, t1 = map(pd.Timestamp, WINDOWS["test_nla"])
     nd = int(res("questions_round1_drop.csv").days.iloc[0])
-    figs = [against_yesterday(), beats_lear(), ranges(), newer(), battery(), sweden(t0)]
-    one, lear, rng, new, bat, swe = figs
-    said = [(one["texts"][0], [one]), (lear["texts"][0], [lear]), (f"{lear['texts'][1]} {rng['texts'][0]}", [lear, rng]),
-            (new["texts"][0], [new]), (bat["texts"][0], [bat]), (swe["texts"][0], [swe])]
-    setup = (f"Day-ahead forecasts of {len(SERIES)} Nordic reserve capacity prices (aFRR, mFRR and FCR), with models from yesterday's "
-             f"price to regime switching, boosting, neural networks and pretrained models. On {nd} test days from {t0:%B} to {t1:%B %Y}, "
-             "each forecast made from data up to the day before:")
-    items = "".join(f"<li>{t}{ref(*(figs.index(f) + 1 for f in fs))}</li>" for t, fs in said)
-    left = (f"One series ({series_name(*DROP)}) is left out of the pooled tests, because its price is close to 0 and its ratios "
-            "explode. And the first run knew the demand of the day it forecast, found afterwards. The numbers above are from the "
-            "rerun without it; <a href='#tests'>the tests</a> show both.")
-    body = "".join(f"<div class='card' id='fig{i}'><div class='card-title'>Fig. {i}. {p['title']}</div>{p['chart']}"
-                   f"<p class='note'>{p['note']}</p>{p.get('extra', '')}</div>" for i, p in enumerate(figs, 1))
-    return (f"<div class='card'><div class='card-title'>Conclusion</div><p class='setup'>{setup}</p><ul class='concl'>{items}</ul>"
-            f"<p class='note'>{left}</p></div>{body}{tests()}")
+    fit = long_day(t0 - pd.Timedelta(days=1))
+    f1, f2, f3, f4, f5, f6 = fig_yesterday(), fig_lear(), fig_ranges(), fig_newer(), fig_battery(), fig_sweden()
+    zones = len({a for p, a in SERIES if p.startswith("aFRR")})
+    x = res("days.csv.gz")
+    x = x[x.series == name(*DROP)]
+    mcs = res("mcs_drop.csv")["in set"].mean()
+
+    a, b = f1["crps"], f1["mse"]
+    yest = holds(a["p holm"] < .05 and b["p holm"] < .05 and a["a / b"] < 1 and b["a / b"] < 1 and f1["wins"] == f1["n"],
+                 f"LEAR beats yesterday's price clearly. Its CRPS is {pct(1 - a['a / b'])} lower and its squared error "
+                 f"{pct(1 - b['a / b'])} lower ({pboth(a['p holm'], b['p holm'])}), and its CRPS is lower on all {f1['n']} series "
+                 f"({see(1)}). On squared error it is lower on {of(f1['wins_mse'], f1['n'])}.")
+
+    keys = ("r3", "lr", "r3_mfrr", "lx", "lx_m")
+    r3, lr, r3m, lx, lxm = (f2[k]["a / b"] for k in keys)
+    other = f2["other"] - 1
+    regime = holds(all(f2[k]["p holm"] >= .05 for k in keys) and min(r3, lr, r3m, lx, lxm, f2["r3_m"], *f2["other"]) > 1,
+                   f"None of the regime-switching models beats LEAR ({see(2)}). The 3-state model's CRPS is {chg(r3)} higher than "
+                   f"LEAR's and its squared error {chg(f2['r3_m'])} higher. A regime layer on LEAR's errors adds {chg(lr)} to CRPS, and "
+                   f"the models with two states and with moving chances add {span(other.min(), other.max())}. On the two mFRR series, "
+                   f"where the regime models did best in the exploration years, the 3-state model is {chg(r3m)} worse. Outside inputs "
+                   f"do not help either: LEAR-X is {chg(lx, 1)} worse on CRPS and {chg(lxm, 1)} worse on squared error.")
+
+    avg, avgm = f2["avg"], f2["avg_m"]
+    average = holds(avg["p holm"] < .05 and avgm["p holm"] < .05 and avg["a / b"] < 1 and avgm["a / b"] < 1,
+                    f"A plain average of LEAR, the 3-state regime model and the 7-day mean beats LEAR. Its CRPS is "
+                    f"{pct(1 - avg['a / b'])} lower and its squared error {pct(1 - avgm['a / b'])} lower ({pp(avg['p holm'])} and "
+                    f"{pp(avgm['p holm'])}), and its CRPS is lower than LEAR's on {of(f2['avg_wins'], f2['n'])} series ({see(2)}). "
+                    "This fits what is known about combining forecasts (Bordignon et al., 2013; Nowotarski and Weron, 2018).")
+    g90, l90, g50 = f3["avg"]["in 90% band"], f3["lear"]["in 90% band"], f3["avg"]["in 50% band"]
+    ranges = holds((g90 - .9).abs().mean() < (l90 - .9).abs().mean() and g90.min() > .85 and g90.max() < .97,
+                   f"Its ranges are also closer to what they should be ({see(3)}). The 90% range holds {span(g90.min(), g90.max())} "
+                   f"of the real prices across the product groups, against {span(l90.min(), l90.max())} for LEAR's, and the 50% "
+                   f"range holds {span(g50.min(), g50.max())}.")
+    flat = (f"On average the forecast is right, {f3['fm']:.2f} against a real {f3['rm']:.2f} EUR per MW and hour, but its daily "
+            f"high is {f3['fh']:.0f} against a real {f3['rh']:.0f}. The real price is above the 95% line in {pct(f3['above'], 1)} "
+            f"of hours and below the 5% line in {pct(f3['below'], 1)}.")
+
+    n = f4
+    worst = n["blown"].index[-1]
+    boost = holds(n["bmt"]["p holm"] >= .05 and abs(n["bmt"]["a / b"] - 1) < .02 and n["xgb"]["a / b"] > 1 and n["nets"].wins.max() == 0,
+                  f"Boosting with multiple testing (BMT-X) ties LEAR on CRPS ({n['bmt']['a / b']:.2f}, {pp(n['bmt']['p holm'])} after "
+                  f"Holm), and XGBoost-X is {chg(n['xgb']['a / b'])} worse ({see(4)}). The networks keep the settings tuned for DK1 "
+                  "day-ahead prices and lose to LEAR on every series.")
+    chronos = holds(n["ch"]["p holm"] >= .05 and (n["blown"] > 2).sum() == 1 and n["ck_r"] < 1 and n["ck_mse"] > 1
+                    and n["tp"]["a / b"] > 1 and n["tim"] < 1,
+                    f"Chronos-2, a pretrained model, has a lower CRPS than LEAR on {n['ch']['wins']} of {n['n']} series when it gets "
+                    f"the inputs, but on {series_name(*worst)} its CRPS is {n['blown'].iloc[-1]:.0f} times LEAR's, and overall it is "
+                    f"{ratio(n['ch']['a / b'])} times. On prices alone it has {pct(1 - n['ck_r'])} lower CRPS than LEAR, but its squared "
+                    f"error is {n['ck_mse']:.2f} times yesterday's price's; that version was a check, not a candidate. TabPFN, run on "
+                    f"every 7th day because it is slow, is {chg(n['tp']['a / b'])} worse than LEAR on its {int(n['tp']['days'])} days. "
+                    f"Timestral has {pct(1 - n['tim'])} lower CRPS, but it came out after these days and may have seen them, so it is "
+                    "left out of the tests.")
+    every = holds(n["every"] > 1,
+                  "An equal average of all the models does not beat the average of three: even without the PyTorch distribution "
+                  f"network, its CRPS is {n['every']:.1f} times the three-model average's.")
+
+    bt = f5
+    vs = bt["vs"]
+    money = holds(bt["dao"] < .5 < bt["lear"],
+                  f"Most of the battery's money comes from reserves. Day-ahead trading alone gets {pct(bt['dao'])} of what perfect "
+                  f"foresight earns, and with reserves planned on LEAR the battery gets {pct(bt['lear'])} ({see(5)}). By area that "
+                  f"is {span(*bt['dao_area'])} and {span(*bt['lear_area'])}.")
+    worth = holds(bt["q6"]["a / b"] > 1 and bt["q6"]["p holm"] >= .05 and vs.iloc[0] < 1 < vs.iloc[-1] and bt["avg"] > 1 and bt["avg_p"] < .05,
+                  f"The choice of forecast changes little of that. LEAR earns {chg(bt['q6']['a / b'], 1)} more than yesterday's price, "
+                  f"which is not significant ({pp(bt['q6']['p holm'])}); by area it goes from {chg(vs.iloc[0], 1)} less in "
+                  f"{vs.index[0]} to {chg(vs.iloc[-1], 1)} more in {vs.index[-1]}. The average earns {chg(bt['avg'], 1)} more than "
+                  f"LEAR ({pp(bt['avg_p'])}).")
+
+    sw = f6
+    fell = holds(sw["term"],
+                 f"Swedish FCR prices fell {span(*sw['fall'])} from {sw['y0']} to {sw['y1']}, while the batteries approved for these "
+                 f"products grew to {sw['mw']:,.0f} MW ({see(6)}). A daily model of the log price, fitted up to {fit}, forecasts the "
+                 f"test days better with log battery MW in it than without, for all {NUM.get(sw['np'], sw['np'])} products.")
+    cause = holds(sw["line"] >= 2 and sw["corr"] > .95,
+                  "That does not show that batteries caused the fall. Battery MW has grown almost along a straight line in time "
+                  f"(correlation {sw['corr']:.2f}), a straight line in its place forecasts better on {NUM.get(sw['line'], sw['line'])} "
+                  f"of the {NUM.get(sw['np'], sw['np'])} products" + (", and the mean of the last 28 days beats both" if sw["month"] else "")
+                  + ". The straight line was tried after the test. With one fall in the data, batteries and time can't be told "
+                  "apart, so for now this part only describes what happened.")
+
+    abstract = (f"Batteries in the Nordics sell reserve capacity in daily auctions, before the price is known. This article "
+                f"forecasts {len(SERIES)} hourly reserve capacity prices a day ahead (aFRR, mFRR and FCR) and tests the forecasts on "
+                f"{nd} days from {t0:%B} to {t1:%B %Y}. A lasso per hour (LEAR) beats yesterday's price, with {pct(1 - a['a / b'])} "
+                f"lower CRPS and {pct(1 - b['a / b'])} lower squared error. None of the regime-switching models beats LEAR, and "
+                "neither do outside inputs, boosting or neural networks. A plain average of LEAR, a 3-state regime model and the "
+                f"7-day mean is {span(1 - max(avg['a / b'], avgm['a / b']), 1 - min(avg['a / b'], avgm['a / b']))} better than LEAR. "
+                f"For a battery a better forecast is worth little: LEAR earns {chg(bt['q6']['a / b'], 1)} more than yesterday's "
+                "price, which is not significant.")
+    intro = ["A battery in the Nordics can sell its capacity to the grid operators as reserves: FCR, aFRR and mFRR. The "
+             "auctions for a day close during the day before, so the owner has to decide what to offer before the prices are "
+             "known, and needs a forecast of each hour's price.",
+             "I have not found a published day-ahead forecast of Nordic reserve capacity prices across products. Nordic work is "
+             "either week-ahead and for FCR-N only (Hameed et al., 2022) or optimisation with perfect foresight (Mirzaei Alavijeh "
+             "et al., 2025). The closest forecasting papers are German and give point forecasts (Kraft et al., 2020; Bezold et "
+             "al., 2025).",
+             "Reserve prices spike and switch between calm and stressed periods, so Markov regime switching is a natural "
+             "candidate (Huisman and Mahieu, 2003; Mount et al., 2006). On spot prices the evidence that regime models forecast "
+             "better is mixed (Kosater and Mosler, 2006; Misiorek et al., 2006). Here they are tested against LEAR, a lasso "
+             "benchmark for day-ahead electricity prices (Lago et al., 2021), next to simple averages, boosting, neural networks "
+             "and pretrained time series models."]
+    markets = ["The Nordic grid operators buy reserve capacity in daily auctions for the next day. There has been a common Nordic "
+               "aFRR market since December 2022, and DK1 has had its own daily aFRR market since October 2024. mFRR capacity has "
+               "been bought in DK1 and DK2 since 2023 and in a common Nordic market since November 2024. FCR-N and FCR-D are "
+               "bought in auctions the day before; Svenska kraftnät moved them from pay-as-bid to marginal pricing on 1 February "
+               "2024. DK1 buys FCR in the continental cooperation.",
+               f"The data are hourly capacity prices from Energi Data Service (Energinet) from 2022 to {long_day(t1)}: aFRR up and "
+               f"down in {zones} bidding zones, mFRR up in DK1 and DK2, FCR-N, FCR-D up and FCR-D down (one Nordic price) and DK1 "
+               f"FCR, {len(SERIES)} series in all. Battery capacity per product comes from the grid operators' figures for "
+               "batteries approved to deliver each reserve.",
+               f"One series, {series_name(*DROP)}, is left out of the pooled tests. Its price averaged {x.real.mean():.2f} EUR per "
+               f"MW and hour in the test and {pct((x.real == x.yesterday).mean())} of its hours equal the day before, so "
+               "yesterday's error is close to 0 and every ratio to it explodes."]
+    setup = (f"A forecast for day D uses prices up to the day before and the demand of the day before. The models were built on "
+             f"data up to {fit} and refit on 1 May, 1 July and 1 October, each time on the 365 days before. The test covers {nd} "
+             f"days, from {t0.day} {t0:%B} to {long_day(t1)}. Table 1 lists the models.")
+    models = ("<table class='models'>" + "".join(f"<tr><td>{m}</td><td>{t}</td></tr>" for m, t in MODELS)
+              + "<caption><span class='fn'>Table 1.</span> The models. All but two-part also give quantiles from 5% to 95%; "
+              "models that only give a mean get them from their own errors of the last 28 days.</caption></table>")
+    judged = ["Each forecast is scored on CRPS, from its quantiles, and on the squared error of its mean, the number a battery "
+              "plans on. The series are strongly correlated, so they are pooled: each series' daily loss is divided by "
+              "yesterday's price's mean loss on that series and averaged over the series for each day. Two forecasts are "
+              "compared with a one-sided Diebold-Mariano test on these daily values (Diebold and Mariano, 1995) with Newey-West "
+              "errors and 7 lags (Newey and West, 1987), and with Holm's correction where several models face one benchmark "
+              f"(Holm, 1979). The questions and tests are in <a href='{RULES}'>RULES.md</a>.",
+              f"The battery is 1 MW and 2 MWh with a 90% round trip, in {words(bt['areas'])}. The day before, it picks how much "
+              "of each reserve to offer in every hour from the forecast, then trades day-ahead with what is left. It is paid as "
+              "cleared, always accepted and never activated, so the euros are an upper bound, and what counts is how the "
+              "forecasts rank."]
+    discussion = ["The benchmark is the main result. A lasso per hour on asinh prices already captures what the regime models "
+                  "are meant to capture, and a regime layer on its errors changes almost nothing. Averaging three sound "
+                  "forecasts helps a little and gives better ranges, while averaging every model makes things worse. For a "
+                  "battery a better forecast is worth little here, since most of the money comes from being in the reserve "
+                  "markets at all.",
+                  f"There are limits. The test is one window of {nd} days in summer and autumn. The first run used each day's "
+                  "published demand, which for mFRR, FCR-N and FCR-D is only out after the auctions; the numbers here are from a "
+                  "rerun with the day before's demand, and the table at the end has both. The newer models were added after the "
+                  "first results were in, on the same days. The battery is paid as cleared, always accepted and never activated.",
+                  holds(mcs > .9,
+                        "The inference is where I am least sure. The series are pooled by scaling each series' loss by "
+                        "yesterday's price's and averaging per day; a panel test may do better, and the scaling breaks when a "
+                        "price goes to 0. The model confidence set (Hansen et al., 2011), with a 7-day block bootstrap, keeps "
+                        f"{pct(mcs)} of the models across the product groups, which I think comes from the very heavy tails of "
+                        "some losses. And with "
+                        "many models against one benchmark, Holm's correction may be weaker than a test of superior predictive "
+                        "ability.")]
+    appendix = ("<h2>Appendix: every question</h2>"
+                + paras(f"The questions, scores and tests are in <a href='{RULES}'>RULES.md</a>. The first run used each day's "
+                        "published demand; the run without it is the one that counts.")
+                + f"<details><summary>Every question with its p-value</summary>{questions_table()}</details>")
+    body = (f"<h1>{TITLE}</h1><div class='byline'>{AUTHOR}<span>·</span>{built:%B %Y}<span class='wip'>WIP</span></div>"
+            f"<div class='abstract'><div class='label'>Abstract</div><p>{abstract}</p></div>"
+            "<h2>1. Introduction</h2>" + paras(*intro)
+            + "<h2>2. Markets and data</h2>" + paras(*markets)
+            + "<h2>3. Forecasts and models</h2>" + paras(setup) + models
+            + "<h2>4. How the forecasts are judged</h2>" + paras(*judged)
+            + "<h2>5. Results</h2>"
+            + "<h3>5.1 Against yesterday's price</h3>" + paras(yest) + figure(1, f1)
+            + "<h3>5.2 Regime switching and outside inputs</h3>" + paras(regime) + figure(2, f2)
+            + "<h3>5.3 The average</h3>" + paras(average, ranges, flat) + figure(3, f3)
+            + "<h3>5.4 Newer models</h3>" + paras(boost, chronos, every) + figure(4, f4)
+            + "<h3>5.5 What it is worth to a battery</h3>" + paras(money, worth) + figure(5, f5)
+            + "<h3>5.6 Batteries and Swedish FCR prices</h3>" + paras(fell, cause) + figure(6, f6)
+            + "<h2>6. Discussion</h2>" + paras(*discussion)
+            + appendix)
+    return cite(body) + references()
 
 
 # the page around it
 
 CSS = f"""
   html {{ background: #ffffff; }}
-  body {{ margin: 0; min-height: 100vh; color: {INK}; font: 15px/1.5 {FONT}; background: #ffffff; }}
-  header {{ padding: 8px 20px; border-bottom: 1px solid {LINE}; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }}
-  header h1 {{ font-size: 17px; font-weight: 600; margin: 10px 0; }}
-  .wip {{ background: #fdf6e8; border: 1px solid #f0dcb4; color: #7a4a00; border-radius: 99px; padding: 1px 10px; font-size: 12px; font-weight: 600; }}
-  header .links {{ margin-left: auto; font-size: 14px; display: flex; align-items: center; gap: 16px; }}
-  header .links a {{ color: {GREY}; text-decoration: none; }}
-  header .links svg {{ display: block; fill: {INK}; }}
-  main {{ max-width: 980px; margin: 0 auto; padding: 18px 16px 40px; }}
-  .card {{ background: #ffffff; border: 1px solid {LINE}; border-radius: 14px; padding: 16px 20px; margin-bottom: 18px; min-width: 0; scroll-margin-top: 12px; }}
-  .card-title {{ font-weight: 500; margin-bottom: 8px; }}
-  .setup {{ color: {GREY}; margin: 0 0 6px; }}
-  .concl {{ margin: 0; padding-left: 20px; }}
-  .concl li {{ padding: 4px 0; }}
-  .nw {{ white-space: nowrap; }}
+  body {{ margin: 0; color: {INK}; font: 17px/1.65 {SERIF}; background: #ffffff; }}
+  header {{ font: 14px {FONT}; padding: 10px 20px; border-bottom: 1px solid {LINE}; display: flex; align-items: center; justify-content: space-between; }}
+  header a {{ color: {GREY}; text-decoration: none; }}
+  header svg {{ display: block; fill: {INK}; }}
+  article {{ max-width: 700px; margin: 0 auto; padding: 36px 20px 40px; }}
+  h1 {{ font: 600 34px/1.2 {FONT}; letter-spacing: -0.01em; margin: 0 0 12px; }}
+  h2 {{ font: 600 22px/1.3 {FONT}; margin: 44px 0 12px; }}
+  h3 {{ font: 600 17.5px/1.35 {FONT}; margin: 30px 0 8px; }}
+  p {{ margin: 0 0 14px; }}
+  a {{ color: #9a5b06; }}
+  .byline {{ font: 14px {FONT}; color: {GREY}; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }}
+  .wip {{ background: #fdf6e8; border: 1px solid #f0dcb4; color: #7a4a00; border-radius: 99px; padding: 0 9px; font-size: 12px; font-weight: 600; }}
+  .abstract {{ margin: 28px 0 0; padding: 16px 0 4px; border-top: 1px solid {LINE}; border-bottom: 1px solid {LINE}; }}
+  .label {{ font: 600 12px {FONT}; letter-spacing: .08em; text-transform: uppercase; color: {GREY}; margin-bottom: 6px; }}
+  figure {{ margin: 22px 0 32px; scroll-margin-top: 12px; }}
+  figcaption, caption {{ font: 13.5px/1.5 {FONT}; color: {GREY}; text-align: left; }}
+  figcaption {{ margin-top: 4px; }}
+  caption {{ caption-side: bottom; padding-top: 8px; }}
+  .fn {{ color: {INK}; font-weight: 600; }}
+  table {{ border-collapse: collapse; width: 100%; font: 14px/1.45 {FONT}; }}
+  .models {{ margin: 18px 0 28px; }}
+  .models td {{ padding: 6px 14px 6px 0; border-bottom: 1px solid {LINE}; vertical-align: top; }}
+  .models td:first-child {{ font-weight: 500; width: 34%; }}
   .scroll {{ overflow-x: auto; }}
-  table {{ border-collapse: collapse; width: 100%; font-size: 14px; }}
-  th, td {{ text-align: left; padding: 7px 12px 7px 0; border-bottom: 1px solid {LINE}; white-space: nowrap; }}
-  th {{ color: {GREY}; font-weight: 500; font-size: 13px; }}
+  .scroll th, .scroll td {{ text-align: left; padding: 7px 12px 7px 0; border-bottom: 1px solid {LINE}; white-space: nowrap; }}
+  .scroll th {{ color: {GREY}; font-weight: 500; font-size: 13px; }}
   .n {{ text-align: right; font-variant-numeric: tabular-nums; }}
-  .note {{ color: {GREY}; font-size: 13px; margin: 8px 0 0; }}
   .light {{ display: inline-flex; width: 18px; height: 18px; border-radius: 50%; align-items: center; justify-content: center; color: #ffffff; font-size: 11px; }}
   .light.yes {{ background: {GREEN}; }} .light.no {{ background: #b91c1c; }}
   .lw {{ color: {GREY}; font-size: 13px; margin-left: 8px; }}
@@ -512,33 +742,34 @@ CSS = f"""
   .pick button {{ font: 500 13px {FONT}; color: #57534e; background: #ffffff; border: 1px solid #e0dbd6; border-radius: 999px; padding: 4px 13px; cursor: pointer; }}
   .pick button:hover {{ color: {INK}; border-color: {BEIGE}; }}
   .pick button.active {{ color: #ffffff; background: {INK}; border-color: {INK}; }}
-  details {{ margin-top: 12px; font-size: 14px; }}
+  details {{ margin-top: 12px; font: 14px/1.5 {FONT}; }}
   summary {{ cursor: pointer; color: {GREY}; font-size: 13.5px; }}
-  a {{ color: #9a5b06; }}
-  footer {{ color: {GREY}; font-size: 12px; text-align: center; padding: 0 16px 24px; }}
-  @media (max-width: 700px) {{ header .links {{ margin-left: 0; }} .card {{ padding: 14px 12px; }} }}
+  .refs {{ list-style: none; padding: 0; font-size: 15px; line-height: 1.5; }}
+  .refs li {{ margin: 0 0 9px; padding-left: 1.5em; text-indent: -1.5em; scroll-margin-top: 12px; }}
+  .refs li:target {{ background: #fdf6e8; }}
+  .refs a {{ white-space: nowrap; }}
+  footer {{ font: 12px {FONT}; color: {GREY}; text-align: center; padding: 0 16px 24px; }}
+  @media (max-width: 700px) {{ body {{ font-size: 16px; }} h1 {{ font-size: 27px; }} article {{ padding-top: 24px; }} .models td:first-child {{ width: auto; }} }}
 """
 
 
-def render(body):
-    built = datetime.now(timezone.utc)
+def render(body, built):
     return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="built" content="{built:%Y-%m-%dT%H:%M:%SZ}">
-<title>Nordic reserve prices, a day ahead</title>
+<title>{TITLE}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
 <script src="{PLOTLY_JS}"></script>
 <style>{CSS}</style>
 </head>
 <body>
-<header><h1>Nordic reserve prices, a day ahead</h1><span class="wip">WIP</span>
-<span class="links"><a href="https://jacobazu.github.io/">jacobazu.github.io</a><a href="{GITHUB}" aria-label="GitHub">{ICON}</a></span></header>
-<main>{body}</main>
-<footer>Updated {pd.Timestamp(built).tz_convert('Europe/Copenhagen'):%d %b %Y %H:%M} (Danish time). Data: Energi Data Service (Energinet), Svenska kraftnät, Fingrid (CC BY 4.0). <a href="{GITHUB}/blob/master/RULES.md">Rules</a></footer>
+<header><a href="https://jacobazu.github.io/">jacobazu.github.io</a><a href="{GITHUB}" aria-label="GitHub">{ICON}</a></header>
+<article>{body}</article>
+<footer>Updated {pd.Timestamp(built).tz_convert('Europe/Copenhagen'):%d %b %Y %H:%M} (Danish time). Data: Energi Data Service (Energinet), Svenska kraftnät, Fingrid (CC BY 4.0). <a href="{RULES}">Rules</a></footer>
 </body>
 </html>
 """
@@ -546,7 +777,8 @@ def render(body):
 
 def main():
     SITE.mkdir(exist_ok=True)
-    (SITE / "index.html").write_text(render(page()), encoding="utf-8")
+    built = datetime.now(timezone.utc)
+    (SITE / "index.html").write_text(render(article(built), built), encoding="utf-8")
     print("index.html", f"{(SITE / 'index.html').stat().st_size / 1e3:.0f} kB")
 
 
