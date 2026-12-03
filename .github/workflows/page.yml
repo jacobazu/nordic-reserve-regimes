@@ -1,5 +1,5 @@
-# the pages, rebuilt after every live run (also the ones that stop at the gate) and when the code or results change.
-# from 1 jun 2027 the live test is scored here, once, and the scores are saved.
+# the pages (the backtest; the live forecasts are saved, not shown), rebuilt when the code or results change and
+# after every live run. from 1 jun 2027 the live test is scored here, once, and the scores are saved.
 
 name: Page
 
@@ -38,12 +38,6 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-live.txt
       - run: pip install -r requirements-live.txt plotly==7.1.0
-      - name: Real prices of the last two weeks   # without them the page is built anyway
-        continue-on-error: true
-        timeout-minutes: 30
-        run: |
-          START=$(date -d "-16 days" +%F) END=$(date -d "+3 days" +%F) python src/download.py --fresh --live
-          python src/panel.py > /dev/null
       - name: Score the live test
         run: |
           if [[ "$(TZ=Europe/Copenhagen date +%F)" < "2027-06-01" || -f results/live/questions_round1.csv ]]; then exit 0; fi

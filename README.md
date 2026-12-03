@@ -4,8 +4,8 @@ Forecasts of 30 aFRR, mFRR and FCR capacity prices in the Nordic price areas, fr
 switching, a lasso benchmark and pretrained models. Judged on forecast scores and on what a forecast is worth to a
 battery.
 
-[Dashboard](https://jacobazu.github.io/nordic-reserve-regimes/). Every model is saved the evening before the auctions,
-never changed, and judged once on 1 Jun 2027 ([rules](RULES.md)).
+[Results](https://jacobazu.github.io/nordic-reserve-regimes/): what the backtest shows, 1 May to 25 Nov 2026, against
+questions written before it ran ([rules](RULES.md)).
 
 Work in progress.
 
