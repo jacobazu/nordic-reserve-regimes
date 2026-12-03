@@ -469,6 +469,8 @@ REFS = [  # (how the text cites it, the entry, doi)
      "prices. Energy Economics 35, 88-103.", "10.1016/j.eneco.2011.12.001"),
     ("Diebold and Mariano, 1995", "Diebold and Mariano (1995). Comparing predictive accuracy. Journal of Business and Economic "
      "Statistics 13(3), 253-263.", "10.1080/07350015.1995.10524599"),
+    ("Giovanelli et al., 2018", "Giovanelli, Sierla, Ichise and Vyatkin (2018). Exploiting artificial neural networks for the "
+     "prediction of ancillary energy market prices. Energies 11(7), 1906.", "10.3390/en11071906"),
     ("Hameed et al., 2022", "Hameed, Pollitt, Kattuman and Træholt (2022). Frequency markets and the problem of "
      "predictability. EPRG Working Paper 2220, University of Cambridge.", "10.17863/CAM.93378"),
     ("Hansen et al., 2011", "Hansen, Lunde and Nason (2011). The model confidence set. Econometrica 79(2), 453-497.",
@@ -619,10 +621,11 @@ def article(built):
     intro = ["A battery in the Nordics can sell its capacity to the grid operators as reserves: FCR, aFRR and mFRR. The "
              "auctions for a day close during the day before, so the owner has to decide what to offer before the prices are "
              "known, and needs a forecast of each hour's price.",
-             "I have not found a published day-ahead forecast of Nordic reserve capacity prices across products. Nordic work is "
-             "either week-ahead and for FCR-N only (Hameed et al., 2022) or optimisation with perfect foresight (Mirzaei Alavijeh "
-             "et al., 2025). The closest forecasting papers are German and give point forecasts (Kraft et al., 2020; Bezold et "
-             "al., 2025).",
+             "I have not found a published day-ahead forecast of Nordic reserve capacity prices across products. Nordic forecasts "
+             "cover FCR-N only: week-ahead models for Denmark, Finland and Norway (Hameed et al., 2022) and neural networks for "
+             "Finland (Giovanelli et al., 2018). Battery studies use the prices with perfect foresight (Mirzaei Alavijeh et al., "
+             "2025). Outside the Nordics, the closest forecasting papers are German and give point forecasts (Kraft et al., 2020; "
+             "Bezold et al., 2025).",
              "Reserve prices spike and switch between calm and stressed periods, so Markov regime switching is a natural "
              "candidate (Huisman and Mahieu, 2003; Mount et al., 2006). On spot prices the evidence that regime models forecast "
              "better is mixed (Kosater and Mosler, 2006; Misiorek et al., 2006). Here they are tested against LEAR, a lasso "
