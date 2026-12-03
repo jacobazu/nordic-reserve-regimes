@@ -1,5 +1,6 @@
 # the price falls (src/cliffs.py), started by hand: fresh prices from energinet and fingrid and offered volumes from
-# svenska kraftnät, weeks up to END, then results/cliffs is saved and the page rebuilds after this run.
+# svenska kraftnät, weeks up to END. the results are uploaded to compare; only with save they replace results/cliffs
+# (and the page rebuilds). energinet's afrr data for jul 2025 to jan 2026 changed after 26 nov 2026, so not yet.
 
 name: Falls
 
@@ -9,6 +10,10 @@ on:
       end:
         description: "Last Sunday of the weeks used"
         default: "2026-11-22"
+      save:
+        description: "Replace results/cliffs with this run's results"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -41,7 +46,13 @@ jobs:
           curl -sSfL --retry 3 -o data/raw/supply/svk_fcr_offers.csv \
             "https://data.svk.se/datastore/dump/bbe7d8c7-912f-4665-99e0-74493c75f7ef"
       - run: python src/cliffs.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cliffs
+          path: results/cliffs/
+          retention-days: 30
       - name: Save
+        if: inputs.save
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
