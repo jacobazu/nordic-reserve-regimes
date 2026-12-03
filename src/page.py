@@ -240,7 +240,7 @@ def newer():
     fig.update_xaxes(range=[0, len(p) * 1.45], title="series where its CRPS is below LEAR's")
     t, tp = row(q, question="check", a="Timestral", loss="crps"), row(res("tabpfn_drop.csv"), loss="crps")
     return dict(title="Newer models against LEAR", texts=[text], chart=style(fig, 330, legend=False),
-                note="Overall: pooled CRPS over LEAR's. Their rules were written before they ran, on days already known. Chronos-2 on "
+                note="Overall: pooled CRPS over LEAR's. Chronos-2 on "
                      f"prices only has {ck_mse:.2f} times the squared error of yesterday's price. Not in the test: TabPFN, run every 7th "
                      f"day ({tp['a / b']:.2f} on its {int(tp.days)} days), and Timestral, out after these days, so it may have seen them "
                      f"({t['a / b']:.2f}).")
@@ -440,8 +440,8 @@ def questions_table():
 
 
 def tests():
-    return ("<div class='card' id='tests'><div class='card-title'>The tests</div><p class='note'>Questions, scores and tests were written before "
-            f"the test ran, in <a href='{GITHUB}/blob/master/RULES.md'>RULES.md</a>. The first run knew the demand of the day it "
+    return ("<div class='card' id='tests'><div class='card-title'>The tests</div><p class='note'>Questions, scores and tests: "
+            f"<a href='{GITHUB}/blob/master/RULES.md'>RULES.md</a>. The first run knew the demand of the day it "
             "forecast, found afterwards, so the run without it counts.</p>"
             f"<details><summary>Every question with its p-value</summary>{questions_table()}</details></div>")
 
@@ -461,7 +461,7 @@ def page():
             (new["texts"][0], [new]), (bat["texts"][0], [bat]), (swe["texts"][0], [swe])]
     setup = (f"Day-ahead forecasts of {len(SERIES)} Nordic reserve capacity prices (aFRR, mFRR and FCR), with models from yesterday's "
              f"price to regime switching, boosting, neural networks and pretrained models. On {nd} test days from {t0:%B} to {t1:%B %Y}, "
-             "with the rules written before the run and each forecast made from data up to the day before:")
+             "each forecast made from data up to the day before:")
     items = "".join(f"<li>{t}{ref(*(figs.index(f) + 1 for f in fs))}</li>" for t, fs in said)
     left = (f"One series ({series_name(*DROP)}) is left out of the pooled tests, because its price is close to 0 and its ratios "
             "explode. And the first run knew the demand of the day it forecast, found afterwards. The numbers above are from the "
