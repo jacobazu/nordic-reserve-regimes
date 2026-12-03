@@ -129,7 +129,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     pd.set_option("display.width", 220)
     x = monthly()
-    x.round(4).to_csv(OUT / "monthly.csv", index=False)
+    x.drop(columns=["da spread", "da level"]).round(4).to_csv(OUT / "monthly.csv", index=False)   # no exchange prices
     F = test(x)
     F.round(4).to_csv(OUT / "forecasts.csv", index=False)
     S = scores(F)
