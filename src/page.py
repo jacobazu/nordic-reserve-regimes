@@ -1,4 +1,5 @@
-"""The page: _site/index.html, the backtest written up as an article, every number and chart read from results/.
+"""The page: _site/index.html, the backtest and the price falls written up as an article, every number and chart read
+from results/.
 The live forecasts are saved, not shown.
     python src/page.py
 """
@@ -29,9 +30,9 @@ PLOTLY_JS = "https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.1.1/plotly.min.js
 GITHUB = "https://github.com/jacobazu/nordic-reserve-regimes"
 RULES = f"{GITHUB}/blob/master/RULES.md"
 SERIF = "'Source Serif 4', Georgia, Cambria, serif"
-TITLE = "Forecasting Nordic reserve capacity prices a day ahead"
+TITLE = "Nordic reserve capacity prices: day-ahead forecasts and price falls"
 AUTHOR = "Jacob Qazizada"
-NUM = {2: "two", 3: "three", 4: "four", 5: "five"}
+NUM = {0: "none", 1: "one", 2: "two", 3: "three", 4: "four", 5: "five"}
 ICON = ('<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 '
         '3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94'
         '-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78'
@@ -340,6 +341,144 @@ def fig_sweden():
                     "The grey line is 1 February 2024, when marginal pricing started.")
 
 
+# the falls (results/cliffs, from src/cliffs.py)
+
+CLIFFS = RES / "cliffs"
+GROUPS = {"FCR SE": "FCR, Sweden", "FCR FI": "FCR, Finland", "aFRR up": "aFRR up", "aFRR down": "aFRR down"}
+OTHER = {"mFRR up": "mFRR up", "FCR DK1": "FCR DK1"}
+
+
+def cl(f, **kw):
+    return pd.read_csv(CLIFFS / f, **kw)
+
+
+@cache
+def falls():
+    return cl("falls.csv", parse_dates=["break", "first week"])
+
+
+def months(ds):
+    """'July to August 2024', 'March 2025', 'September 2023 to March 2026'"""
+    ds = pd.to_datetime(pd.Series(list(ds))).sort_values()
+    a, b = ds.iloc[0], ds.iloc[-1]
+    if (a.year, a.month) == (b.year, b.month):
+        return f"{a:%B %Y}"
+    return f"{a:%B} to {b:%B %Y}" if a.year == b.year else f"{a:%B %Y} to {b:%B %Y}"
+
+
+def tab(i, rows, cap, cls=""):
+    """a numbered table; the caption sits outside the scrolling part so it never gets cut"""
+    return (f"<div class='tab' id='tab{i}'><div class='scroll {cls}'><table>{rows}</table></div>"
+            f"<div class='tcap'><span class='fn'>Table {i}.</span> {cap}</div></div>")
+
+
+def numbered(i, df, cap, num=(), cls=""):
+    head = "".join(f"<th{' class=n' if c in num else ''}>{escape(str(c))}</th>" for c in df.columns)
+    body = "".join("<tr>" + "".join(f"<td{' class=n' if c in num else ''}>{v}</td>" for c, v in r.items()) + "</tr>"
+                   for _, r in df.iterrows())
+    return tab(i, f"<tr>{head}</tr>{body}", cap, cls)
+
+
+def tsee(i):
+    return f"<a href='#tab{i}'>Table {i}</a>"
+
+
+def fig_falls():
+    F, W = falls(), cl("weekly.csv", index_col=0, parse_dates=True)
+    c = F[F.clear]
+    fig = make_subplots(rows=2, cols=2, shared_xaxes=True, shared_yaxes=True, vertical_spacing=0.12, horizontal_spacing=0.05,
+                        subplot_titles=[f"{t} ({(c.group == g).sum()})" for g, t in GROUPS.items()])
+    for k, g in enumerate(GROUPS):
+        at = dict(row=k // 2 + 1, col=k % 2 + 1)
+        rel = {}
+        for _, s in c[c.group == g].iterrows():
+            y = (W[s.series].clip(lower=.1) / s.before).dropna()
+            x = (y.index - s["break"]).days // 7
+            keep = (x >= -26) & (x <= 52)
+            rel[s.series] = pd.Series(y[keep].to_numpy(), index=x[keep])
+            fig.add_trace(go.Scatter(x=x[keep], y=y[keep] * 100, mode="lines", line=dict(color=PALE, width=1.2), showlegend=False,
+                                     name=s.series, hovertemplate=f"{s.series}, week %{{x}}: %{{y:.0f}}%<extra></extra>"), **at)
+        R = pd.DataFrame(rel).sort_index()
+        med = R.median(axis=1)[R.notna().sum(axis=1) >= len(rel) / 2]
+        fig.add_trace(go.Scatter(x=med.index, y=med * 100, mode="lines", line=dict(color=BLUE, width=2.5), name="median of the series",
+                                 legendgroup="m", showlegend=k == 0, hovertemplate="median, week %{x}: %{y:.0f}%<extra></extra>"), **at)
+    fig.add_vline(x=0, line=dict(color=INK, width=1))
+    fig.add_hline(y=100, line=dict(color=BEIGE, width=1, dash="dot"))
+    fig.update_yaxes(type="log", tickvals=[10, 30, 100, 300], ticktext=["10%", "30%", "100%", "300%"], range=[np.log10(5), 3])
+    fig.update_xaxes(tickvals=[-20, 0, 20, 40], range=[-26, 52])
+    fig.update_xaxes(title_text="weeks from the fall", row=2)
+    return dict(chart=style(fig, 540, legend_y=-0.16), F=F, W=W,
+                cap="Every series with a clear fall: its weekly price as a share of the 26 weeks before the fall (log scale), "
+                    "from 26 weeks before to 52 weeks after. Grey: each series; blue: their median. The number of series is in "
+                    "brackets.")
+
+
+def table_falls(i):
+    F = falls()
+    rows = []
+    for g, t in {**GROUPS, **OTHER}.items():
+        x = F[F.group == g]
+        c = x[x.clear]
+        w = c["weeks to halfway"]
+        rows.append({"Group": t, "Clear falls": f"{len(c)} of {len(x)}",
+                     "When": months(c["break"]) if len(c) else "no clear fall",
+                     "Fall": span(c.fall.min(), c.fall.max()) if len(c) else "",
+                     "Weeks to halfway": "" if not len(c) else f"{w.min():.0f}" if w.min() == w.max() else f"{w.min():.0f} to {w.max():.0f}"})
+    cap = ("The falls by group. Fall: the median price of the 26 weeks after the break against the 26 weeks before. Weeks to "
+           "halfway: from the last week at the old level to the first week halfway down to the new one, on a log scale.")
+
+    def eur(v, ok):
+        return f"{v:.1f}" if ok else ""
+
+    every = pd.DataFrame({"Series": F.series,
+                          "Fell": [f"{d:%b %Y}" if ok else "no clear fall" for d, ok in zip(F["break"], F.clear)],
+                          "Before": [eur(v, ok) for v, ok in zip(F.before, F.clear)],
+                          "After": [eur(v, ok) for v, ok in zip(F.after, F.clear)],
+                          "Last 26 weeks": [eur(v, ok) for v, ok in zip(F.now, F.clear)],
+                          "Fall": [pct(v) if ok else "" for v, ok in zip(F.fall, F.clear)],
+                          "Weeks to halfway": [f"{v:.0f}" if ok else "" for v, ok in zip(F["weeks to halfway"], F.clear)]})
+    return (numbered(i, pd.DataFrame(rows), cap, ["Clear falls", "Fall", "Weeks to halfway"])
+            + f"<details><summary>All {len(F)} series (prices in EUR per MW and hour, medians of 26 weeks)</summary>"
+            + table(every, list(every.columns[2:])) + "</details>")
+
+
+TELL = {"depth": "how deep the drop is", "fall in 4 weeks": "how fast it fell, last 4 weeks",
+        "new low": "a new low for the series", "earlier drops": "earlier drops in the series",
+        "others dropping": "other series dropping too", "all, one model": "all of these in one model",
+        "4 weeks on": "the price 4 weeks later", "8 weeks on": "the price 8 weeks later"}
+
+
+def fig_drops():
+    D, t = cl("drops.csv", parse_dates=["spotted"]), cl("tell.csv").set_index("input")
+    col = {k: BLUE for k in TELL} | {"all, one model": AMBER, "4 weeks on": VIOLET, "8 weeks on": VIOLET}
+    names = [TELL[k] for k in TELL]
+    fig = go.Figure(go.Bar(x=t.loc[list(TELL), "auc"] * 100, y=names, orientation="h", cliponaxis=False,
+                           marker=dict(color=[col[k] for k in TELL], cornerradius=4),
+                           text=[f"{v * 100:.0f}%" for v in t.loc[list(TELL), "auc"]], textposition="outside",
+                           textfont=dict(color=INK), hovertemplate="%{y}: %{x:.0f}%<extra></extra>"))
+    edge(fig, 50, "a coin")
+    fig.update_yaxes(categoryorder="array", categoryarray=names[::-1], showgrid=False)
+    fig.update_xaxes(range=[0, 100], ticksuffix="%", title="lasting drop sorted above a passing one")
+    return dict(chart=style(fig, 340, legend=False), D=D, t=t,
+                cap="What tells a drop that lasts from one that passes. For one drop of each kind, how often the sign is "
+                    "stronger for the one that lasted. Blue: known when the drop is spotted; amber: all of them in one model, "
+                    "scored on months it was not fitted on; violet: after waiting.")
+
+
+def table_nordic(i):
+    F = falls().set_index("series")
+    head = ("<tr><th></th><th colspan=3 class=c>Sweden</th><th colspan=3 class=c>Finland</th></tr>"
+            "<tr><th>Product</th>" + "<th>fell</th><th class=n>fall</th><th class=n>now</th>" * 2 + "</tr>")
+    body = ""
+    for p in ["FCR-N", "FCR-D up", "FCR-D down"]:
+        body += f"<tr><td>{p}</td>" + "".join(
+            f"<td>{F.loc[f'{p} {c}', 'break']:%b %Y}</td><td class=n>{pct(F.loc[f'{p} {c}', 'fall'])}</td>"
+            f"<td class=n>{F.loc[f'{p} {c}', 'now']:.1f}</td>" for c in ("SE", "FI")) + "</tr>"
+    cap = ("The same products in Sweden and Finland: when the price fell, by how much (26 weeks after against 26 weeks "
+           "before), and now (the median of the last 26 weeks, EUR per MW and hour).")
+    return tab(i, head + body, cap)
+
+
 # any day of the backtest, under figure 3
 
 DAY_JS = """
@@ -462,6 +601,8 @@ MODELS = [("yesterday's price", "the same hour the day before"),
           ("Chronos-2, TabPFN", "pretrained models that are given the recent data, not trained on it")]
 
 REFS = [  # (how the text cites it, the entry, doi)
+    ("Bai and Perron, 1998", "Bai and Perron (1998). Estimating and testing linear models with multiple structural changes. "
+     "Econometrica 66(1), 47-78.", "10.2307/2998540"),
     ("Bezold et al., 2025", "Bezold, Baur and Sauer (2025). ML-based bidding price prediction for pay-as-bid ancillary services "
      "markets: the German control reserve market. International Journal of Electrical Power and Energy Systems 173, 111269.",
      "10.1016/j.ijepes.2025.111269"),
@@ -530,12 +671,14 @@ def article(built):
     t0, t1 = map(pd.Timestamp, WINDOWS["test_nla"])
     nd = int(res("questions_round1_drop.csv").days.iloc[0])
     fit = long_day(t0 - pd.Timedelta(days=1))
-    f1, f2, f3, f4, f5, f6 = fig_yesterday(), fig_lear(), fig_ranges(), fig_newer(), fig_battery(), fig_sweden()
+    f1, f2, f3, f4, f5 = fig_yesterday(), fig_lear(), fig_ranges(), fig_newer(), fig_battery()
+    f6, f7, f8 = fig_falls(), fig_drops(), fig_sweden()
     zones = len({a for p, a in SERIES if p.startswith("aFRR")})
     x = res("days.csv.gz")
     x = x[x.series == name(*DROP)]
     mcs = res("mcs_drop.csv")["in set"].mean()
 
+    # a day ahead
     a, b = f1["crps"], f1["mse"]
     yest = holds(a["p holm"] < .05 and b["p holm"] < .05 and a["a / b"] < 1 and b["a / b"] < 1 and f1["wins"] == f1["n"],
                  f"LEAR beats yesterday's price clearly. Its CRPS is {pct(1 - a['a / b'])} lower and its squared error "
@@ -598,39 +741,153 @@ def article(built):
                   f"{vs.index[0]} to {chg(vs.iloc[-1], 1)} more in {vs.index[-1]}. The average earns {chg(bt['avg'], 1)} more than "
                   f"LEAR ({pp(bt['avg_p'])}).")
 
-    sw = f6
+    # the falls
+    F, W = f6["F"], f6["W"]
+    c = F[F.clear]
+    n_s, n_c, n_half = len(F), len(c), int((c.fall >= .5).sum())
+    wk = c["weeks to halfway"]
+    slow = int((wk > 8).sum())
+    grp = {g: c[c.group == g] for g in GROUPS}
+    fin_n, fin_d = grp["FCR FI"][grp["FCR FI"].series == "FCR-N FI"], grp["FCR FI"][grp["FCR FI"].series != "FCR-N FI"]
+    afrr = c[c.group.str.startswith("aFRR")]
+    n_afrr = int(F.group.str.startswith("aFRR").sum())
+    in2025 = (afrr["break"].dt.year == 2025).mean()
+    method = (f"Each series is turned into weekly means of its hourly prices, from {W.index[0]:%B %Y} to {long_day(W.index[-1])}, "
+              "on a log scale. Swedish FCR starts in February 2024, when marginal pricing began, and weekly means under 0.1 EUR "
+              "count as 0.1. A series' fall is dated by the one downward break in its mean that leaves the smallest squared "
+              "errors, with at least 13 weeks on each side (Bai and Perron, 1998). A break is clear when it explains at least a "
+              "quarter of the weekly variation. The level before is the median of the 26 weeks before the break, the level "
+              "after the median of the 26 weeks from it. Speed is the number of weeks from the last week at the old level to the "
+              "first week halfway down to the new one, on the log scale.")
+    serieslist = (f"There are {n_s} series: FCR-N, FCR-D up and FCR-D down in Sweden and in Finland, FCR in DK1, aFRR up and "
+                  f"down in {n_afrr // 2} bidding zones and mFRR up in DK1 and DK2.")
+    fast = holds(n_c >= n_s - 3 and n_half > n_c / 2 and wk.median() <= 6 and in2025 > .5,
+                 f"Prices fell clearly in {n_c} of the {n_s} series, by half or more in {n_half} of them ({see(6)}, {tsee(3)}). The "
+                 f"falls were quick: the median series got halfway down in {wk.median():g} weeks, and all but "
+                 f"{NUM.get(slow, slow)} within 8. They came at different times: Swedish FCR in {months(grp['FCR SE']['break'])}, "
+                 f"Finnish FCR-N in {months(fin_n['break'])} and FCR-D in {months(fin_d['break'])}, aFRR up in "
+                 f"{months(grp['aFRR up']['break'])}, and aFRR down zone by zone from {months(grp['aFRR down']['break'])}. FCR in "
+                 "DK1 and mFRR up have no clear fall.")
+    off = cl("offers.csv")
+    shift = c.set_index("series").loc[off.series, "fall"]
+    flood = holds((off.after / off.before).max() < 1.3 and shift.min() > 1 / 3,
+                  f"Offers did not flood in. In the six Swedish and Finnish FCR markets, {off.before.min():.1f} to "
+                  f"{off.before.max():.1f} MW was offered for each MW bought in the 26 weeks before the fall and "
+                  f"{off.after.min():.1f} to {off.after.max():.1f} in the 26 weeks after, while the price fell by a third or more. "
+                  "The price fell with about the same volume on offer, which points to cheaper offers rather than many more of "
+                  "them.")
+
+    D, tl = f7["D"], f7["t"]["auc"]
+    allm = f7["t"].loc["all, one model"]
+    n_d, n_st = len(D), int(D.stayed.sum())
+    spot = tl[["depth", "fall in 4 weeks", "new low", "earlier drops", "others dropping"]]
+    weak = tl[["new low", "earlier drops", "others dropping"]]
+    blind = (f"Not every drop is a fall. Since {D.spotted.min():%Y} there were {n_d} drops of 40% or more below the 26 weeks "
+             f"before, counting a series again only after 26 weeks. {n_st} were still that low 13 to 26 weeks later, and the "
+             f"other {n_d - n_st} came back.")
+    alike = holds(spot.max() < .7 and allm.auc < .5 and allm.brier > allm["brier same chance"] and tl["8 weeks on"] > tl["4 weeks on"],
+                  f"When a drop is spotted, the two kinds look alike ({see(7)}). Take one drop that lasted and one that came back: "
+                  f"the deeper of the two is the one that lasted {pct(tl['depth'])} of the time, where a coin gives 50%, and the "
+                  f"faster fall does no better ({pct(tl['fall in 4 weeks'])}). A new low for the series, earlier drops and other "
+                  f"series dropping in the same week do worse ({span(weak.min(), weak.max())}). All of these in one model, scored "
+                  f"on months it was not fitted on, do worse than a coin ({pct(allm.auc)}) and worse than giving every drop the "
+                  f"same {pct(allm['same chance'])} chance. Waiting helps, slowly: 8 weeks after a drop is spotted, the price "
+                  f"then sorts them right {pct(tl['8 weeks on'])} of the time.")
+
+    sw = f8
     fell = holds(sw["term"],
                  f"Swedish FCR prices fell {span(*sw['fall'])} from {sw['y0']} to {sw['y1']}, while the batteries approved for these "
-                 f"products grew to {sw['mw']:,.0f} MW ({see(6)}). A daily model of the log price, fitted up to {fit}, forecasts the "
-                 f"test days better with log battery MW in it than without, for all {NUM.get(sw['np'], sw['np'])} products.")
+                 f"products grew to {sw['mw']:,.0f} MW ({see(8)}).")
+    cov = cl("battery_cover.csv")
+    cover = holds((cov["cover before"] < .2).all() and (cov["cover after"] > .6).all()
+                  and cov["date before"].nunique() == 1 and cov["date after"].nunique() == 1,
+                  f"Each fall came in the year in which the batteries approved for the product went from "
+                  f"{span(cov['cover before'].min(), cov['cover before'].max())} of what the market buys to "
+                  f"{span(cov['cover after'].min(), cov['cover after'].max())}, going by Svenska kraftnät's counts on "
+                  f"{long_day(pd.Timestamp(cov['date before'].iloc[0]))} and {long_day(pd.Timestamp(cov['date after'].iloc[0]))}. "
+                  "The counts are a year apart, so they place each fall within a year but cannot date it.")
     cause = holds(sw["line"] >= 2 and sw["corr"] > .95,
-                  "That does not show that batteries caused the fall. Battery MW has grown almost along a straight line in time "
-                  f"(correlation {sw['corr']:.2f}), a straight line in its place forecasts better on {NUM.get(sw['line'], sw['line'])} "
-                  f"of the {NUM.get(sw['np'], sw['np'])} products" + (", and the mean of the last 28 days beats both" if sw["month"] else "")
-                  + ". The straight line was tried after the test. With one fall in the data, batteries and time can't be told "
-                  "apart, so for now this part only describes what happened.")
+                  f"A daily model of the log price, fitted up to {fit}, forecasts the test days better with log battery MW in it "
+                  f"than without, for all {NUM.get(sw['np'], sw['np'])} products. That does not show that batteries caused the "
+                  f"fall. Battery MW has grown almost along a straight line in time (correlation {sw['corr']:.2f}), a straight line "
+                  f"in its place forecasts better on {NUM.get(sw['line'], sw['line'])} of the {NUM.get(sw['np'], sw['np'])} products"
+                  + (", and the mean of the last 28 days beats both" if sw["month"] else "")
+                  + ". With one fall per product and yearly counts, batteries and time can't be told apart.")
 
-    abstract = (f"Batteries in the Nordics sell reserve capacity in daily auctions, before the price is known. This article "
-                f"forecasts {len(SERIES)} hourly reserve capacity prices a day ahead (aFRR, mFRR and FCR) and tests the forecasts on "
-                f"{nd} days from {t0:%B} to {t1:%B %Y}. A lasso per hour (LEAR) beats yesterday's price, with {pct(1 - a['a / b'])} "
-                f"lower CRPS and {pct(1 - b['a / b'])} lower squared error. None of the regime-switching models beats LEAR, and "
-                "neither do outside inputs, boosting or neural networks. A plain average of LEAR, a 3-state regime model and the "
-                f"7-day mean is {span(1 - max(avg['a / b'], avgm['a / b']), 1 - min(avg['a / b'], avgm['a / b']))} better than LEAR. "
-                f"For a battery a better forecast is worth little: LEAR earns {chg(bt['q6']['a / b'], 1)} more than yesterday's "
-                "price, which is not significant.")
-    intro = ["A battery in the Nordics can sell its capacity to the grid operators as reserves: FCR, aFRR and mFRR. The "
-             "auctions for a day close during the day before, so the owner has to decide what to offer before the prices are "
-             "known, and needs a forecast of each hour's price.",
-             "I have not found a published day-ahead forecast of Nordic reserve capacity prices across products. Nordic forecasts "
-             "cover FCR-N only: week-ahead models for Denmark, Finland and Norway (Hameed et al., 2022) and neural networks for "
-             "Finland (Giovanelli et al., 2018). Battery studies use the prices with perfect foresight (Mirzaei Alavijeh et al., "
-             "2025). Outside the Nordics, the closest forecasting papers are German and give point forecasts (Kraft et al., 2020; "
-             "Bezold et al., 2025).",
-             "Reserve prices spike and switch between calm and stressed periods, so Markov regime switching is a natural "
-             "candidate (Huisman and Mahieu, 2003; Mount et al., 2006). On spot prices the evidence that regime models forecast "
-             "better is mixed (Kosater and Mosler, 2006; Misiorek et al., 2006). Here they are tested against LEAR, a lasso "
-             "benchmark for day-ahead electricity prices (Lago et al., 2021), next to simple averages, boosting, neural networks "
-             "and pretrained time series models."]
+    Fx = F.set_index("series")
+    d_now = [Fx.loc[f"{p} {k}", "now"] for p in ("FCR-D up", "FCR-D down") for k in ("SE", "FI")]
+    lag = (Fx.loc["FCR-D up FI", "break"] - Fx.loc["FCR-D up SE", "break"]).days / 30.44
+    se, fi = grp["FCR SE"], grp["FCR FI"]
+    same = holds(1.5 < min(d_now) and max(d_now) < 5 and lag > 12 and fi.fall.mean() < se.fall.mean()
+                 and abs(fi["weeks to halfway"].median() - se["weeks to halfway"].median()) <= 2,
+                 f"Finland's FCR-D fell {lag:.0f} months after Sweden's, a little less deep and about as fast, and both ended "
+                 f"at {min(d_now):.1f} to {max(d_now):.1f} EUR per MW and hour over the last 26 weeks ({tsee(4)}). FCR-N less so: "
+                 f"{Fx.loc['FCR-N SE', 'now']:.1f} in Sweden and {Fx.loc['FCR-N FI', 'now']:.1f} in Finland.")
+
+    dk = Fx.loc["aFRR down DK1"]
+    early = W["aFRR down DK1"].dropna().head(13).median()
+    steps = holds(early > 5 * dk.before and dk.before < 1,
+                  "One break per series is a blunt tool: a series that fell in steps is dated at one of them. aFRR down in DK1 "
+                  f"fell from about {early:.0f} EUR in its first weeks to under 1, and its break is put at the last step.")
+
+    # what goes up front
+    lo_r, hi_r = min(r3, lr, *f2["other"]) - 1, max(r3, lr, *f2["other"]) - 1
+    cb, ca = cov["cover before"], cov["cover after"]
+    main = pd.DataFrame([
+        ("A day ahead", "LEAR against yesterday's price",
+         f"CRPS {pct(1 - a['a / b'])} lower, squared error {pct(1 - b['a / b'])} lower; CRPS lower on all {f1['n']} series"),
+        ("", "Regime-switching models against LEAR", f"CRPS {span(lo_r, hi_r)} higher"),
+        ("", "Outside inputs (LEAR-X) against LEAR", f"CRPS {chg(lx, 1)} higher"),
+        ("", "Boosting, networks and pretrained models against LEAR",
+         f"none significantly better; the closest, BMT-X, ties ({n['bmt']['a / b']:.2f})"),
+        ("", "The average of three against LEAR",
+         f"CRPS {pct(1 - avg['a / b'])} lower, squared error {pct(1 - avgm['a / b'])} lower"),
+        ("", "A battery's money, LEAR against yesterday's price",
+         f"{chg(bt['q6']['a / b'], 1)} more, not significant ({pp(bt['q6']['p holm'])})"),
+        ("The falls", "Series that fell clearly", f"{n_c} of {n_s}; by half or more: {n_half}"),
+        ("", "Weeks to get halfway down", f"median {wk.median():g}; all but {slow} within 8"),
+        ("", "Drops of 40% or more that lasted", f"{n_st} of {n_d}"),
+        ("", "Sorting a lasting drop from a passing one when it is spotted",
+         f"best single sign {pct(spot.max())}, all signs in one model {pct(allm.auc)} (a coin: 50%)"),
+        ("", "The same, 8 weeks after it is spotted", pct(tl["8 weeks on"])),
+        ("", "Swedish batteries approved, against what is bought",
+         f"{span(cb.min(), cb.max())} the January before each fall, {span(ca.min(), ca.max())} the January after"),
+    ], columns=["", "What", "Result"])
+    main_table = numbered(1, main, "The main results. Day ahead: pooled over the series, tested in section 4. The falls: "
+                                   "section 5.", cls="wrap main")
+
+    abstract = (f"Batteries in the Nordics sell reserve capacity to the grid operators in daily auctions. This article looks at "
+                f"those prices a day ahead and over the years. A day ahead, on {len(SERIES)} series and {nd} days in 2026, a "
+                "lasso per hour (LEAR) beats yesterday's price on every series. Regime-switching models, boosting, neural "
+                "networks and pretrained models do not beat it, a plain average of three models does a little better, and for "
+                "a battery the better forecast changes little. Over the years the picture is different: from 2023 to 2026 the "
+                f"price fell by half or more in {n_half} of {n_s} series, most of them within weeks: Swedish FCR in 2024, "
+                "Finnish FCR and most of aFRR in 2025. When a drop starts, a drop that lasts looks like one that passes, so the "
+                "falls cannot be read from the prices.")
+    intro = ["A battery in the Nordics earns most of its money by selling capacity to the grid operators as reserves: FCR, "
+             "aFRR and mFRR. The auctions for a day close the day before, so the owner needs a forecast of each hour's price. "
+             "Over the years the bigger question is whether these prices hold up as more batteries join. Published work "
+             "covers parts of this: FCR-N a week ahead (Hameed et al., 2022), Finnish FCR-N with neural networks (Giovanelli "
+             "et al., 2018) and German reserves with point forecasts (Kraft et al., 2020; Bezold et al., 2025), while battery "
+             "studies take the prices as known (Mirzaei Alavijeh et al., 2025).",
+             "The data are the hourly reserve capacity prices that Energinet, Svenska kraftnät and Fingrid publish: aFRR up "
+             "and down in the Nordic bidding zones, mFRR up in DK1 and DK2, and FCR in Sweden, Finland and DK1. The day-ahead "
+             f"part uses {len(SERIES)} series from 2022 to {long_day(t1)}. The part on the falls uses weekly means of {n_s} "
+             "series from 2023, with Svenska kraftnät's counts of the batteries approved for each FCR product.",
+             "A day ahead, the benchmark is LEAR, a lasso per hour that is the usual benchmark for day-ahead power prices "
+             "(Lago et al., 2021). It is tested against yesterday's price and against regime-switching models, which are "
+             "built for prices that jump between calm and stressed spells (Huisman and Mahieu, 2003; Mount et al., 2006) but "
+             "have not clearly beaten simpler models on spot prices (Kosater and Mosler, 2006; Misiorek et al., 2006). "
+             "Averages, boosting, neural networks and pretrained models are tested too. For the falls, each weekly series is "
+             "split at the one break that fits it best (Bai and Perron, 1998), which dates its fall and measures how far and "
+             "how fast it went, and every drop of 40% or more is followed to see whether it lasted.",
+             "A day ahead, LEAR beats yesterday's price on every series and no other model beats it, except a plain average "
+             "of three models by a little. A better forecast changes what a battery earns very little. Over the years, prices "
+             "fell by half or more in most series, quickly and at different times: Swedish FCR in 2024, Finnish FCR and most "
+             f"of aFRR in 2025. When a drop starts, one that lasts looks like one that passes. {tsee(1)} has the numbers.",
+             "So the day-ahead price is the easy part, and a simple model does about as well as any. Next to the falls, the "
+             "gain from a better day-ahead forecast is small, and the prices give no warning of the falls. Dating them would "
+             "take counts of the batteries that can deliver each product, market by market and more often than once a year."]
     markets = ["The Nordic grid operators buy reserve capacity in daily auctions for the next day. There has been a common Nordic "
                "aFRR market since December 2022, and DK1 has had its own daily aFRR market since October 2024. mFRR capacity has "
                "been bought in DK1 and DK2 since 2023 and in a common Nordic market since November 2024. FCR-N and FCR-D are "
@@ -638,17 +895,20 @@ def article(built):
                "2024. DK1 buys FCR in the continental cooperation.",
                f"The data are hourly capacity prices from Energi Data Service (Energinet) from 2022 to {long_day(t1)}: aFRR up and "
                f"down in {zones} bidding zones, mFRR up in DK1 and DK2, FCR-N, FCR-D up and FCR-D down (one Nordic price) and DK1 "
-               f"FCR, {len(SERIES)} series in all. Battery capacity per product comes from the grid operators' figures for "
-               "batteries approved to deliver each reserve.",
-               f"One series, {series_name(*DROP)}, is left out of the pooled tests. Its price averaged {x.real.mean():.2f} EUR per "
-               f"MW and hour in the test and {pct((x.real == x.yesterday).mean())} of its hours equal the day before, so "
-               "yesterday's error is close to 0 and every ratio to it explodes."]
+               f"FCR, {len(SERIES)} series in all. For the falls, Finland's FCR prices come from Fingrid's hourly FCR market "
+               "(hours where nothing was bought are left out), with Fingrid's and Svenska kraftnät's offered and bought volumes. "
+               "Battery capacity per product comes from Svenska kraftnät's counts of the batteries approved to deliver each "
+               "reserve.",
+               f"One series, {series_name(*DROP)}, is left out of the pooled day-ahead tests. Its price averaged {x.real.mean():.2f} "
+               f"EUR per MW and hour in the test and {pct((x.real == x.yesterday).mean())} of its hours equal the day before, so "
+               "yesterday's error is close to 0 and every ratio to it explodes. In the part on the falls it stays: being near 0 "
+               "is where it fell to."]
     setup = (f"A forecast for day D uses prices up to the day before and the demand of the day before. The models were built on "
              f"data up to {fit} and refit on 1 May, 1 July and 1 October, each time on the 365 days before. The test covers {nd} "
-             f"days, from {t0.day} {t0:%B} to {long_day(t1)}. Table 1 lists the models.")
-    models = ("<table class='models'>" + "".join(f"<tr><td>{m}</td><td>{t}</td></tr>" for m, t in MODELS)
-              + "<caption><span class='fn'>Table 1.</span> The models. All but two-part also give quantiles from 5% to 95%; "
-              "models that only give a mean get them from their own errors of the last 28 days.</caption></table>")
+             f"days, from {t0.day} {t0:%B} to {long_day(t1)}. {tsee(2)} lists the models.")
+    models = ("<table class='models' id='tab2'>" + "".join(f"<tr><td>{m}</td><td>{t}</td></tr>" for m, t in MODELS)
+              + "<caption><span class='fn'>Table 2.</span> The day-ahead models. All but two-part also give quantiles from 5% "
+              "to 95%; models that only give a mean get them from their own errors of the last 28 days.</caption></table>")
     judged = ["Each forecast is scored on CRPS, from its quantiles, and on the squared error of its mean, the number a battery "
               "plans on. The series are strongly correlated, so they are pooled: each series' daily loss is divided by "
               "yesterday's price's mean loss on that series and averaged over the series for each day. Two forecasts are "
@@ -659,40 +919,55 @@ def article(built):
               "of each reserve to offer in every hour from the forecast, then trades day-ahead with what is left. It is paid as "
               "cleared, always accepted and never activated, so the euros are an upper bound, and what counts is how the "
               "forecasts rank."]
-    discussion = ["The benchmark is the main result. A lasso per hour on asinh prices already captures what the regime models "
-                  "are meant to capture, and a regime layer on its errors changes almost nothing. Averaging three sound "
-                  "forecasts helps a little and gives better ranges, while averaging every model makes things worse. For a "
+    discussion = ["A day ahead, the benchmark is the main result. A lasso per hour on asinh prices already captures what the "
+                  "regime models are meant to capture, and a regime layer on its errors changes almost nothing. Averaging three "
+                  "sound forecasts helps a little and gives better ranges, while averaging every model makes things worse. For a "
                   "battery a better forecast is worth little here, since most of the money comes from being in the reserve "
                   "markets at all.",
-                  f"There are limits. The test is one window of {nd} days in summer and autumn. The first run used each day's "
-                  "published demand, which for mFRR, FCR-N and FCR-D is only out after the auctions; the numbers here are from a "
-                  "rerun with the day before's demand, and the table at the end has both. The newer models were added after the "
-                  "first results were in, on the same days. The battery is paid as cleared, always accepted and never activated.",
+                  "The falls matter more. Next to a price that loses half its level in a few weeks, a day-ahead forecast that is "
+                  "a few percent better is a detail. The falls cannot be read from the prices: when a drop starts, one that "
+                  f"lasts looks like one that passes, and two months on the price still sorts them wrong "
+                  f"{pct(1 - tl['8 weeks on'])} of the time. The volume offered barely moved either. What could date them is the "
+                  "battery capacity that can "
+                  "deliver each product, market by market, as it grows. Sweden counts it about once a year; elsewhere the counts "
+                  "are patchy or missing. With monthly counts the question becomes one for forecasting: at what battery share "
+                  "does a market tip over, and is that share the same across products and countries?",
+                  f"There are limits. The day-ahead test is one window of {nd} days in summer and autumn. The first run used each "
+                  "day's published demand, which for mFRR, FCR-N and FCR-D is only out after the auctions; the numbers here are "
+                  "from a rerun with the day before's demand, and the table at the end has both. The newer models were added "
+                  "after the first results were in, on the same days. The battery is paid as cleared, always accepted and never "
+                  f"activated. {steps} The {n_afrr} aFRR series trade in one Nordic market, so their falls are not independent, "
+                  "and only the Swedish FCR falls can be set against battery counts.",
                   holds(mcs > .9,
-                        "The inference is where I am least sure. The series are pooled by scaling each series' loss by "
+                        "The inference is where I am least sure. The day-ahead series are pooled by scaling each series' loss by "
                         "yesterday's price's and averaging per day; a panel test may do better, and the scaling breaks when a "
                         "price goes to 0. The model confidence set (Hansen et al., 2011), with a 7-day block bootstrap, keeps "
                         f"{pct(mcs)} of the models across the product groups, which I think comes from the very heavy tails of "
-                        "some losses. And with "
-                        "many models against one benchmark, Holm's correction may be weaker than a test of superior predictive "
-                        "ability.")]
-    appendix = ("<h2>Appendix: every question</h2>"
+                        "some losses. And with many models against one benchmark, Holm's correction may be weaker than a test of "
+                        "superior predictive ability.")]
+    appendix = ("<h2>Appendix: every day-ahead question</h2>"
                 + paras(f"The questions, scores and tests are in <a href='{RULES}'>RULES.md</a>. The first run used each day's "
                         "published demand; the run without it is the one that counts.")
                 + f"<details><summary>Every question with its p-value</summary>{questions_table()}</details>")
     body = (f"<h1>{TITLE}</h1><div class='byline'>{AUTHOR}<span>·</span>{built:%B %Y}<span class='wip'>WIP</span></div>"
             f"<div class='abstract'><div class='label'>Abstract</div><p>{abstract}</p></div>"
-            "<h2>1. Introduction</h2>" + paras(*intro)
+            "<h2>1. Introduction</h2>" + paras(*intro) + main_table
             + "<h2>2. Markets and data</h2>" + paras(*markets)
-            + "<h2>3. Forecasts and models</h2>" + paras(setup) + models
-            + "<h2>4. How the forecasts are judged</h2>" + paras(*judged)
-            + "<h2>5. Results</h2>"
-            + "<h3>5.1 Against yesterday's price</h3>" + paras(yest) + figure(1, f1)
-            + "<h3>5.2 Regime switching and outside inputs</h3>" + paras(regime) + figure(2, f2)
-            + "<h3>5.3 The average</h3>" + paras(average, ranges, flat) + figure(3, f3)
-            + "<h3>5.4 Newer models</h3>" + paras(boost, chronos, every) + figure(4, f4)
-            + "<h3>5.5 What it is worth to a battery</h3>" + paras(money, worth) + figure(5, f5)
-            + "<h3>5.6 Batteries and Swedish FCR prices</h3>" + paras(fell, cause) + figure(6, f6)
+            + "<h2>3. Forecasting a day ahead</h2>"
+            + "<h3>3.1 Models</h3>" + paras(setup) + models
+            + "<h3>3.2 How the forecasts are judged</h3>" + paras(*judged)
+            + "<h2>4. Day-ahead results</h2>"
+            + "<h3>4.1 Against yesterday's price</h3>" + paras(yest) + figure(1, f1)
+            + "<h3>4.2 Regime switching and outside inputs</h3>" + paras(regime) + figure(2, f2)
+            + "<h3>4.3 The average</h3>" + paras(average, ranges, flat) + figure(3, f3)
+            + "<h3>4.4 Newer models</h3>" + paras(boost, chronos, every) + figure(4, f4)
+            + "<h3>4.5 What it is worth to a battery</h3>" + paras(money, worth) + figure(5, f5)
+            + "<h2>5. The falls</h2>"
+            + "<h3>5.1 Finding them</h3>" + paras(serieslist + " " + method)
+            + "<h3>5.2 How far and how fast</h3>" + paras(fast) + figure(6, f6) + table_falls(3) + paras(flood)
+            + "<h3>5.3 A drop that lasts looks like one that passes</h3>" + paras(blind, alike) + figure(7, f7)
+            + "<h3>5.4 Batteries in Sweden</h3>" + paras(fell, cover, cause) + figure(8, f8)
+            + "<h3>5.5 Sweden and Finland</h3>" + paras(same) + table_nordic(4)
             + "<h2>6. Discussion</h2>" + paras(*discussion)
             + appendix)
     return cite(body) + references()
@@ -722,7 +997,12 @@ CSS = f"""
   caption {{ caption-side: bottom; padding-top: 8px; }}
   .fn {{ color: {INK}; font-weight: 600; }}
   table {{ border-collapse: collapse; width: 100%; font: 14px/1.45 {FONT}; }}
-  .models {{ margin: 18px 0 28px; }}
+  .models {{ margin: 18px 0 28px; scroll-margin-top: 12px; }}
+  .tab {{ margin: 18px 0 28px; scroll-margin-top: 12px; }}
+  .tcap {{ font: 13.5px/1.5 {FONT}; color: {GREY}; padding-top: 8px; }}
+  .scroll.wrap th, .scroll.wrap td {{ white-space: normal; vertical-align: top; }}
+  .main td:first-child {{ font-weight: 600; white-space: nowrap; }}
+  .scroll th.c {{ text-align: center; }}
   .models td {{ padding: 6px 14px 6px 0; border-bottom: 1px solid {LINE}; vertical-align: top; }}
   .models td:first-child {{ font-weight: 500; width: 34%; }}
   .scroll {{ overflow-x: auto; }}
