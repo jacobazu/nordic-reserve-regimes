@@ -1,6 +1,7 @@
 """Round 2 (RULES.md): raw outputs to forecasts and quantiles, merged with round 1, then the round 2 questions.
     python src/round2_eval.py merge      results/round2/forecasts_*.csv.gz, quantiles_*.npz (git-ignored)
     python src/round2_eval.py score      results/round2/scores.csv, questions.csv, per_series.csv, mcs.csv, tabpfn.csv
+    python src/round2_eval.py days       results/round2/days.csv.gz, the combination and the real price, for the page
 """
 import os
 import sys
@@ -86,6 +87,23 @@ def merge():
     print("merged")
 
 
+def days():
+    """every day and hour: the combination's mean and ranges, yesterday's price and the real one"""
+    out = []
+    for product, area in SERIES:
+        s = name(product, area)
+        x = pd.read_csv(OUT / f"forecasts_{s}.csv.gz", usecols=["date", "hour", "real", "yesterday", "combination"])
+        Q = np.load(OUT / f"quantiles_{s}.npz")["combination"]
+        x = x.rename(columns={"combination": "mean"})
+        for t in (0.05, 0.25, 0.75, 0.95):
+            x[f"q{t}"] = Q[:, int(np.flatnonzero(np.isclose(QS, t))[0])]
+        out.append(x.assign(series=s))
+    x = pd.concat(out)
+    x[["series", "date", "hour", "real", "yesterday", "mean", "q0.05", "q0.25", "q0.75", "q0.95"]].round(2).to_csv(
+        OUT / "days.csv.gz", index=False)
+    print("days", len(x))
+
+
 def losses(models):
     rows = []
     for product, area in SERIES:
@@ -132,6 +150,8 @@ def main():
     what = sys.argv[1]
     if what == "merge":
         return merge()
+    if what == "days":
+        return days()
     daily = [m for m in R1 + CANDIDATES + ["all models"] if m not in NOT_DAILY]
     L = losses(daily + CHECKS)
     Ld = L[~((L["product"] == DROP[0]) & (L.area == DROP[1]))]

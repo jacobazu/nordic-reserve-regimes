@@ -225,6 +225,7 @@ jobs:
           for m in results/all_nla/raw/*/; do echo "$m $(ls "$m" | wc -l)"; done
           python src/round2_eval.py merge
           python src/live_eval.py scores
+          python src/round2_eval.py days   # for the page's chart
       - uses: actions/upload-artifact@v4
         with:
           name: backtest-forecasts
