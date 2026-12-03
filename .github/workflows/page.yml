@@ -1,11 +1,12 @@
-# the pages (the backtest; the live forecasts are saved, not shown), rebuilt when the code or results change and
-# after every live run. from 1 jun 2027 the live test is scored here, once, and the scores are saved.
+# the pages (the backtest and the falls; the live forecasts are saved, not shown), rebuilt when the code or results
+# change and after every live, backtest or falls run. from 1 jun 2027 the live test is scored here, once, and the
+# scores are saved.
 
 name: Page
 
 on:
   workflow_run:
-    workflows: ["Live forecast", "Backtest"]
+    workflows: ["Live forecast", "Backtest", "Falls"]
     types: [completed]
   push:
     branches: [master]

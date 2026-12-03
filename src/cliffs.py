@@ -1,22 +1,19 @@
 """The price falls: weekly prices of 33 reserve series from 2023, one break per series (when it fell, how far, how
 fast), every drop of 40% or more (did it last, and could that be told when it started), offered volumes around the
 Swedish and Finnish FCR falls, and the batteries approved in Sweden around its falls. TSO data only.
-Writes results/cliffs/*.csv
+Writes results/cliffs/*.csv. Runs on GitHub (falls.yml); CLIFFS_END is the last Sunday used.
     python src/cliffs.py
 """
-import sys
+import os
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 
-sys.path.insert(0, str(Path(__file__).parent))
-from round3 import fingrid  # noqa: E402
-
 ROOT = Path(__file__).resolve().parents[1]
 RAW, SRC, OUT = ROOT / "data" / "raw", ROOT / "sources", ROOT / "results" / "cliffs"
-W0, W1 = pd.Timestamp("2023-01-02"), pd.Timestamp("2026-11-22")   # first monday, last sunday
+W0, W1 = pd.Timestamp("2023-01-02"), pd.Timestamp(os.environ.get("CLIFFS_END", "2026-11-22"))   # first monday, last sunday
 MARGINAL = pd.Timestamp("2024-02-05")   # swedish fcr from the first full week of marginal pricing
 SIDE = 13          # weeks on each side of a break, at least
 CLEAR = 0.25       # a break that explains at least this much of the weekly variation
@@ -25,6 +22,15 @@ SE_FCR = {"FCR-N": "FCR-N", "FCR-D upp": "FCR-D up", "FCR-D ned": "FCR-D down"}
 FI_FCR = {"FCR-N": (317, 316, 285), "FCR-D up": (318, 315, 286), "FCR-D down": (283, 281, 282)}   # price, bought, bids
 AFRR_UP = ["DK1", "DK2", "FI", "NO1", "NO2", "NO3", "NO4", "NO5", "SE1", "SE2", "SE3", "SE4"]
 AFRR_DOWN = AFRR_UP   # dk1 and dk2 near 0 by now: that is the fall
+
+
+def fingrid(i):
+    """a fingrid dataset as days x 24 (danish time), as in round3.py"""
+    d = pd.read_csv(RAW / f"fingrid_{i}.csv.gz", usecols=["startTime", "value"])
+    t = pd.to_datetime(d.startTime, utc=True).dt.floor("h").dt.tz_convert("Europe/Copenhagen")
+    x = pd.DataFrame({"date": t.dt.tz_localize(None).dt.normalize(), "hour": t.dt.hour, "v": d.value})
+    w = x.groupby(["date", "hour"]).v.mean().unstack().reindex(columns=range(24))
+    return w.reindex(pd.date_range(w.index.min(), w.index.max()))
 
 
 def weekly(s):
