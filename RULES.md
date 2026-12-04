@@ -251,3 +251,22 @@ the data downloaded on 26 November 2026 no hour is left out this way, so the bac
 published from 21 August 2025, so earlier hours are not checked. Each run prints the hours it leaves out.
 
 Models, series, questions, scoring and the judging day (1 Jun 2027) are as before.
+
+## Live test, changed 4 Dec 2026: the old aFRR numbers put back
+
+A full compare shows the change covers every hour from 4 July 2025 22:00 to 16 January 2026 22:00 UTC (4,705 hours,
+all 12 areas): prices and volumes bought, not the need. The check above misses the hours before the need is
+published and the hours that stay under twice the need.
+
+The copy of AfrrReservesNordic downloaded on 26 November 2026 matches, in those hours, what each TSO publishes
+itself: Fingrid's prices for FI, Svenska kraftnät's prices and volumes for SE1 to SE4, Statnett's for NO1 to NO5,
+and the ENTSO-E platform for DK1 and DK2 (all but 6 hours, where ENTSO-E holds two versions). The change had
+started by 1 December 2026 16:35 UTC: the data behind the models in use had other prices in 3.6% of the hours it
+holds from this span. So the section above is wrong on one point: those models, fitted on 1 December, saw some of
+the changed prices. They stay as they are.
+
+Changed: `src/download.py` puts back, for those hours, the 26 November copy, kept as a file on the release
+`afrr-2026-11-26`. Each run prints how many rows it put back and how many differ from Energinet's. The check in
+`src/panel.py` stays; with the copy in place it leaves no hour out.
+
+Models, series, questions, scoring and the judging day (1 Jun 2027) are as before.
