@@ -832,10 +832,11 @@ def article(built):
     ck = cl("afrr_check.csv")
     agree = (ck.agree * ck.hours).sum() / ck.hours.sum()
     revised = holds(agree > .99 and ck.agree.min() > .9,
-                    "One more thing about the data. On 2 or 3 December 2026 Energinet changed its aFRR history for July 2025 to "
-                    "January 2026, with no note on the dataset's page. The new numbers do not match Fingrid's own prices for "
-                    "Finland, and in them far more is bought than the market needs, so the falls here use the data from before "
-                    f"the change. In that data Energinet's Finnish aFRR prices match Fingrid's in {pct(agree, 1)} of hours.")
+                    "One more thing about the data. Between 26 November and 3 December 2026 Energinet changed its aFRR history "
+                    "for July 2025 to January 2026, with no note on the dataset's page. The new numbers do not match Fingrid's "
+                    "own prices for Finland, and in them far more is bought than the market needs, so this article uses the "
+                    f"data from before the change. In that data Energinet's Finnish aFRR prices match Fingrid's in "
+                    f"{pct(agree, 1)} of hours.")
 
     # what goes up front
     lo_r, hi_r = min(r3, lr, *f2["other"]) - 1, max(r3, lr, *f2["other"]) - 1
