@@ -1,6 +1,7 @@
 # the price falls (src/cliffs.py), started by hand: fresh prices from energinet and fingrid and offered volumes from
 # svenska kraftnät, weeks up to END. the results are uploaded to compare; only with save they replace results/cliffs
-# (and the page rebuilds). energinet's afrr data for jul 2025 to jan 2026 changed after 26 nov 2026, so not yet.
+# (and the page rebuilds). cliffs.py stops if energinet's afrr prices for FI stop matching fingrid's (they did
+# for jul 2025 to jan 2026 from 3 dec 2026).
 
 name: Falls
 
@@ -41,12 +42,13 @@ jobs:
           FINGRID_API_KEY: ${{ secrets.FINGRID_API_KEY }}
         run: |
           START=2023-01-01 END=$(date -d "$CLIFFS_END + 2 days" +%F) python src/download.py --fresh --live
-          python src/fingrid.py 317 316 285 318 315 286 283 281 282
+          python src/fingrid.py 317 316 285 318 315 286 283 281 282 52 51
           mkdir -p data/raw/supply
           curl -sSfL --retry 3 -o data/raw/supply/svk_fcr_offers.csv \
             "https://data.svk.se/datastore/dump/bbe7d8c7-912f-4665-99e0-74493c75f7ef"
       - run: python src/cliffs.py
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: cliffs
           path: results/cliffs/

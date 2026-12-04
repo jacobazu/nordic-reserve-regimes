@@ -22,6 +22,7 @@ SE_FCR = {"FCR-N": "FCR-N", "FCR-D upp": "FCR-D up", "FCR-D ned": "FCR-D down"}
 FI_FCR = {"FCR-N": (317, 316, 285), "FCR-D up": (318, 315, 286), "FCR-D down": (283, 281, 282)}   # price, bought, bids
 AFRR_UP = ["DK1", "DK2", "FI", "NO1", "NO2", "NO3", "NO4", "NO5", "SE1", "SE2", "SE3", "SE4"]
 AFRR_DOWN = AFRR_UP   # dk1 and dk2 near 0 by now: that is the fall
+FI_PRICE = {"UpPriceEUR": 52, "DownPriceEUR": 51}   # fingrid's own afrr capacity prices for FI
 
 
 def fingrid(i):
@@ -31,6 +32,25 @@ def fingrid(i):
     x = pd.DataFrame({"date": t.dt.tz_localize(None).dt.normalize(), "hour": t.dt.hour, "v": d.value})
     w = x.groupby(["date", "hour"]).v.mean().unstack().reindex(columns=range(24))
     return w.reindex(pd.date_range(w.index.min(), w.index.max()))
+
+
+def afrr_check():
+    """energinet's FI aFRR prices against fingrid's own, month by month. energinet's jul 2025 - jan 2026 changed on
+    2-3 dec 2026 and stopped agreeing (and its volumes bought went to 5-9 times the need)"""
+    d = pd.read_csv(RAW / "AfrrReservesNordic.csv.gz")
+    fi = d[d.PriceArea == "FI"]
+    fi = fi.set_index(pd.to_datetime(fi.TimeUTC, utc=True))
+    lo, hi = pd.Timestamp(W0, tz="UTC"), pd.Timestamp(W1, tz="UTC") + pd.Timedelta(days=1)
+    rows = []
+    for col, i in FI_PRICE.items():
+        f = pd.read_csv(RAW / f"fingrid_{i}.csv.gz", usecols=["startTime", "value"])
+        f = f.groupby(pd.to_datetime(f.startTime, utc=True)).value.mean()
+        j = pd.concat([fi[col], f], axis=1, join="inner").dropna()
+        j = j[(j.index >= lo) & (j.index < hi)]
+        ok = (j.iloc[:, 0] - j.iloc[:, 1]).abs() <= .011
+        for m, g in ok.groupby(j.index.tz_convert(None).to_period("M")):
+            rows.append({"price": col, "month": str(m), "hours": len(g), "agree": g.mean()})
+    return pd.DataFrame(rows)
 
 
 def weekly(s):
@@ -199,6 +219,11 @@ def battery_cover(F, B):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    C = afrr_check()
+    C.round(4).to_csv(OUT / "afrr_check.csv", index=False)
+    bad = sorted(C[C.agree < .9].month.unique())
+    if bad:
+        raise SystemExit(f"energinet's aFRR prices for FI disagree with fingrid's in {', '.join(bad)}: not run")
     Y, O, B = load()
     assert Y.shape[1] == 33, Y.shape
     Y.round(4).to_csv(OUT / "weekly.csv", index_label="week")
