@@ -1,23 +1,23 @@
 question,a,b,loss,days,a / b,dm stat,p (a better),p holm
-R2-Q1,BMT-X,LEAR,crps,209,0.8562,-15.9716,0.0,0.0
-R2-Q1,XGBoost-X,LEAR,crps,209,0.7674,-11.0472,0.0,0.0
-R2-Q1,R network,LEAR,crps,209,1.2606,1.4215,0.9224,1.0
-R2-Q1,PyTorch network,LEAR,crps,209,5.1436,1.6302,0.9485,1.0
-R2-Q1,PyTorch warm start,LEAR,crps,209,1.739,1.0995,0.8642,1.0
-R2-Q1,PyTorch distribution,LEAR,crps,209,2.9931039073269637e+18,1.02,0.8461,1.0
-R2-Q1,Chronos-2,LEAR,crps,209,3.2436,0.8619,0.8056,1.0
-R2-Q2,all models,combination,crps,209,2.6901602110796285e+17,1.02,0.8461,
-check,Chronos-2 prices only,LEAR,crps,209,0.6017,-16.4108,0.0,
-check,Timestral,LEAR,crps,209,0.5745,-18.7235,0.0,
-check,"all models, no jsu",combination,crps,209,1.7158,1.3698,0.9146,
-R2-Q1,BMT-X,LEAR,mse,209,1.5911,5.9579,1.0,1.0
-R2-Q1,XGBoost-X,LEAR,mse,209,0.9589,-0.4711,0.3188,1.0
-R2-Q1,R network,LEAR,mse,209,34.1565,1.6595,0.9515,1.0
-R2-Q1,PyTorch network,LEAR,mse,209,6086.8019,1.5884,0.9439,1.0
-R2-Q1,PyTorch warm start,LEAR,mse,209,733.2355,1.0595,0.8553,1.0
-R2-Q1,PyTorch distribution,LEAR,mse,209,3.1424961937042936e+43,1.02,0.8461,1.0
-R2-Q1,Chronos-2,LEAR,mse,209,2422387.9272,1.02,0.8461,1.0
-R2-Q2,all models,combination,mse,209,2.154150153617108e+41,1.02,0.8461,
-check,Chronos-2 prices only,LEAR,mse,209,1.1773,0.6244,0.7338,
-check,Timestral,LEAR,mse,209,0.5509,-5.5401,0.0,
-check,"all models, no jsu",combination,mse,209,20097.2986,1.0219,0.8466,
+R2-Q1,BMT-X,LEAR,crps,209,0.8575,-16.3932,0.0,0.0
+R2-Q1,XGBoost-X,LEAR,crps,209,0.7753,-10.9624,0.0,0.0
+R2-Q1,R network,LEAR,crps,209,1.2237,1.3404,0.9099,1.0
+R2-Q1,PyTorch network,LEAR,crps,209,5.8003,1.6304,0.9485,1.0
+R2-Q1,PyTorch warm start,LEAR,crps,209,1.6341,1.1112,0.8668,1.0
+R2-Q1,PyTorch distribution,LEAR,crps,209,7302649221.1661,1.0262,0.8476,1.0
+R2-Q1,Chronos-2,LEAR,crps,209,3.2418,0.8617,0.8056,1.0
+R2-Q2,all models,combination,crps,209,656770206.1199,1.0262,0.8476,
+check,Chronos-2 prices only,LEAR,crps,209,0.6013,-16.3737,0.0,
+check,Timestral,LEAR,crps,209,0.5742,-18.6749,0.0,
+check,"all models, no jsu",combination,crps,209,1.7683,1.4032,0.9197,
+R2-Q1,BMT-X,LEAR,mse,209,1.6022,6.0008,1.0,1.0
+R2-Q1,XGBoost-X,LEAR,mse,209,0.968,-0.3924,0.3474,1.0
+R2-Q1,R network,LEAR,mse,209,27.6032,1.6871,0.9542,1.0
+R2-Q1,PyTorch network,LEAR,mse,209,8371.0132,1.5873,0.9438,1.0
+R2-Q1,PyTorch warm start,LEAR,mse,209,464.9571,1.0675,0.8571,1.0
+R2-Q1,PyTorch distribution,LEAR,mse,209,1.1013864387428796e+26,1.02,0.8461,1.0
+R2-Q1,Chronos-2,LEAR,mse,209,2416364.7379,1.02,0.8461,1.0
+R2-Q2,all models,combination,mse,209,7.56886840989064e+23,1.02,0.8461,
+check,Chronos-2 prices only,LEAR,mse,209,1.1744,0.6155,0.7309,
+check,Timestral,LEAR,mse,209,0.5495,-5.5622,0.0,
+check,"all models, no jsu",combination,mse,209,20122.8369,1.0225,0.8467,

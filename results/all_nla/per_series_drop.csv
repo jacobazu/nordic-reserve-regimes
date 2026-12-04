@@ -1,17 +1,17 @@
 a,b,loss,series,a lower,a better (holm 5%),LEAR better (holm 5%)
-BMT-X,LEAR,crps,29,15,1,2
-BMT-X,LEAR,mse,29,7,0,5
-XGBoost-X,LEAR,crps,29,9,0,5
+BMT-X,LEAR,crps,29,16,2,2
+BMT-X,LEAR,mse,29,7,1,7
+XGBoost-X,LEAR,crps,29,10,0,6
 XGBoost-X,LEAR,mse,29,4,0,6
 R network,LEAR,crps,29,0,0,27
-R network,LEAR,mse,29,0,0,13
+R network,LEAR,mse,29,0,0,10
 PyTorch network,LEAR,crps,29,0,0,26
-PyTorch network,LEAR,mse,29,0,0,16
+PyTorch network,LEAR,mse,29,0,0,17
 PyTorch warm start,LEAR,crps,29,0,0,26
-PyTorch warm start,LEAR,mse,29,0,0,13
-PyTorch distribution,LEAR,crps,29,0,0,17
-PyTorch distribution,LEAR,mse,29,0,0,9
+PyTorch warm start,LEAR,mse,29,0,0,12
+PyTorch distribution,LEAR,crps,29,0,0,16
+PyTorch distribution,LEAR,mse,29,0,0,8
 Chronos-2,LEAR,crps,29,26,21,0
-Chronos-2,LEAR,mse,29,20,5,0
+Chronos-2,LEAR,mse,29,20,3,0
 all models,LEAR,crps,29,12,1,0
-all models,LEAR,mse,29,5,0,1
+all models,LEAR,mse,29,5,1,1
