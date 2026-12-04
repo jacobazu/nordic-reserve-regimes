@@ -829,6 +829,13 @@ def article(built):
     steps = holds(early > 5 * dk.before and dk.before < 1,
                   "One break per series is a blunt tool: a series that fell in steps is dated at one of them. aFRR down in DK1 "
                   f"fell from about {early:.0f} EUR in its first weeks to under 1, and its break is put at the last step.")
+    ck = cl("afrr_check.csv")
+    agree = (ck.agree * ck.hours).sum() / ck.hours.sum()
+    revised = holds(agree > .99 and ck.agree.min() > .9,
+                    "One more thing about the data. On 2 or 3 December 2026 Energinet changed its aFRR history for July 2025 to "
+                    "January 2026, with no note on the dataset's page. The new numbers do not match Fingrid's own prices for "
+                    "Finland, and in them far more is bought than the market needs, so the falls here use the data from before "
+                    f"the change. In that data Energinet's Finnish aFRR prices match Fingrid's in {pct(agree, 1)} of hours.")
 
     # what goes up front
     lo_r, hi_r = min(r3, lr, *f2["other"]) - 1, max(r3, lr, *f2["other"]) - 1
@@ -937,10 +944,7 @@ def article(built):
                   "from a rerun with the day before's demand, and the table at the end has both. The newer models were added "
                   "after the first results were in, on the same days. The battery is paid as cleared, always accepted and never "
                   f"activated. {steps} The {n_afrr} aFRR series trade in one Nordic market, so their falls are not independent, "
-                  "and only the Swedish FCR falls can be set against battery counts. And Energinet's aFRR prices for July 2025 "
-                  "to January 2026 changed between a download on 26 November 2026 and one on 3 December. With the newer data "
-                  "the aFRR falls come later and a lasting drop is easier to tell from a passing one. The falls here use the "
-                  "26 November data until the change is understood.",
+                  f"and only the Swedish FCR falls can be set against battery counts. {revised}",
                   holds(mcs > .9,
                         "The inference is where I am least sure. The day-ahead series are pooled by scaling each series' loss by "
                         "yesterday's price's and averaging per day; a panel test may do better, and the scaling breaks when a "
