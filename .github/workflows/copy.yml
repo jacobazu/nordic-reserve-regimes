@@ -1,0 +1,41 @@
+# once a month: the raw tso data as published, kept as a release raw-YYYY-MM-DD.
+# day-ahead prices (nord pool) stay out.
+
+name: Copy
+
+on:
+  schedule:
+    - cron: "37 5 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: copy
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-live.txt
+      - run: pip install -r requirements-live.txt
+      - name: Data
+        env:
+          FINGRID_API_KEY: ${{ secrets.FINGRID_API_KEY }}
+        run: python src/snapshot.py
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          d=$(date -u +%F)
+          ls -la data/copy
+          gh release create "raw-$d" data/copy/* --title "Raw data, $d" \
+            --notes "Raw TSO data as published on $d: Energi Data Service (Energinet), Fingrid, Svenska kraftnät. Day-ahead prices are left out."
