@@ -236,3 +236,18 @@ gives the backtest's numbers when it is fed the backtest's forecasts.
   three products. So Q7 does not show an effect of batteries.
 - Every model without look-ahead is rerun on GitHub (`backtest.yml`, results/all_nla), the PyTorch networks, TabPFN and
   Timestral for the first time. The window is known by now, so this is not a blind test. The live test is.
+
+## Live test, changed 4 Dec 2026: a check on the aFRR data
+
+On 2 or 3 December 2026 Energinet changed its aFRR history (AfrrReservesNordic) from late July 2025 to 16 January
+2026. In the new numbers the volume bought over all areas is 5 to 9 times the need, and the Finnish prices no longer
+match Fingrid's own (before the change they did, in 99.9% of hours). The live run downloads fresh data each day, so
+the refit on 1 January 2027 would learn from those hours. No live forecast so far used them: the models in use were
+fitted on 1 December 2026, from data downloaded before the change, and a forecast looks back at most about 90 days.
+
+Changed: `src/panel.py`, which builds the table every run reads, leaves out the aFRR prices and volumes bought, in all
+areas, in any hour where the volume bought over all areas is more than twice the need, up or down (need above 0). In
+the data downloaded on 26 November 2026 no hour is left out this way, so the backtest is unchanged. The need is
+published from 21 August 2025, so earlier hours are not checked. Each run prints the hours it leaves out.
+
+Models, series, questions, scoring and the judging day (1 Jun 2027) are as before.
