@@ -55,9 +55,9 @@ def mname(m):
 
 # small parts
 
-def style(fig, height, legend=True, legend_y=-0.3, **kw):
+def style(fig, height, legend=True, legend_y=-0.3, mt=34, **kw):
     fig.update_layout(
-        height=height, margin=dict(l=10, r=16, t=34, b=10), font=dict(family=FONT, color=GREY, size=12.5),
+        height=height, margin=dict(l=10, r=16, t=mt, b=10), font=dict(family=FONT, color=GREY, size=12.5),
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", showlegend=legend, bargap=0.35,
         legend=dict(orientation="h", x=0, y=legend_y, font=dict(color=INK)),
         hoverlabel=dict(bgcolor="#ffffff", bordercolor=LINE, font=dict(color=INK, family=FONT)), **kw)
@@ -158,15 +158,20 @@ def edge(fig, x, text):
     fig.add_annotation(x=x, y=1, yref="paper", yanchor="bottom", xanchor="right", xshift=-4, text=text, showarrow=False)
 
 
-def bars(items, title, height, top=100, suffix="%"):
-    """horizontal bars, (label, value, colour), the value written at the end"""
+def bars(items, title, height, top=100, suffix="%", mt=34, mark=None):
+    """horizontal bars, (label, value, colour), the value at the end; mark = (x, text) draws a line, values left of it
+    go inside their bar"""
+    pos = ["inside" if mark and v < mark[0] else "outside" for _, v, _ in items]
     fig = go.Figure(go.Bar(x=[v for _, v, _ in items], y=[n for n, _, _ in items], orientation="h",
                            marker=dict(color=[c for *_, c in items], cornerradius=4), cliponaxis=False,
-                           text=[f"{v:.0f}{suffix}" for _, v, _ in items], textposition="outside", textfont=dict(color=INK),
+                           text=[f"{v:.0f}{suffix}" for _, v, _ in items], textposition=pos,
+                           insidetextanchor="end", textfont=dict(color=INK),
                            hovertemplate="%{y}: %{x:.1f}" + suffix + "<extra></extra>"))
     fig.update_yaxes(categoryorder="array", categoryarray=[n for n, _, _ in items][::-1], showgrid=False)
-    fig.update_xaxes(range=[0, top * 1.08], title=title, ticksuffix=suffix)
-    return style(fig, height, legend=False)
+    fig.update_xaxes(range=[0, top * 1.08], title=title or None, ticksuffix=suffix)
+    if mark:
+        edge(fig, *mark)
+    return style(fig, height, legend=False, mt=mt)
 
 
 def series_name(product, area):
@@ -269,7 +274,8 @@ def fig_newer():
                            textposition="outside", textfont=dict(color=INK), hovertemplate="%{y}: %{x} series<extra></extra>"))
     fig.update_yaxes(categoryorder="array", categoryarray=[x[0] for x in b][::-1], showgrid=False)
     fig.update_xaxes(range=[0, len(p) * 1.45], title="series where its CRPS is below LEAR's")
-    return dict(chart=style(fig, 330, legend=False), bmt=row(c, a="BMT-X"), xgb=row(c, a="XGBoost-X"), ch=row(c, a="Chronos-2"),
+    return dict(chart=style(fig, 330, legend=False), best=c.loc[c["a / b"].idxmin()],
+                bmt=row(c, a="BMT-X"), xgb=row(c, a="XGBoost-X"), ch=row(c, a="Chronos-2"),
                 nets=c[c.a.str.contains("network|PyTorch")], blown=(p["Chronos-2"] / p["LEAR"]).sort_values(), n=len(p),
                 ck_r=ck_r, ck_mse=pooled("mse")[ck].mean(), tp=row(res("tabpfn_drop.csv"), loss="crps"),
                 tim=row(q, question="check", a="Timestral", loss="crps")["a / b"],
@@ -289,7 +295,7 @@ def fig_battery():
                   ("with reserves, on LEAR", lear * 100, BLUE), ("with reserves, on the average", s["combination"] * 100, AMBER),
                   ("perfect foresight", s["perfect foresight"] * 100, INK)], "share of what perfect foresight earns", 250)
     areas = list(share.index)
-    return dict(chart=chart, q6=row(res("questions_round1_drop.csv"), question="Q6"), dao=s["day-ahead only"], lear=lear,
+    return dict(chart=chart, q6=row(res("questions_round1_drop.csv"), question="Q6"), s=s, dao=s["day-ahead only"], lear=lear,
                 dao_area=(share["day-ahead only"].min(), share["day-ahead only"].max()), lear_area=(share["LEAR"].min(), share["LEAR"].max()),
                 vs=(eur["LEAR"] / eur["yesterday"]).sort_values(), avg=b.loc["combination", "vs LEAR"],
                 avg_p=b.loc["combination", "p (earns more than LEAR)"], areas=areas,
@@ -383,6 +389,38 @@ def tsee(i):
     return f"<a href='#tab{i}'>Table {i}</a>"
 
 
+def paths(c, W):
+    """each clear fall: its weekly price over the level before, by weeks from the break, -26 to 52"""
+    out = {}
+    for _, s in c.iterrows():
+        y = (W[s.series].clip(lower=.1) / s.before).dropna()
+        x = (y.index - s["break"]).days // 7
+        keep = (x >= -26) & (x <= 52)
+        out[s.series] = pd.Series(y[keep].to_numpy(), index=x[keep])
+    return out
+
+
+def mini_falls(c, W):
+    """for the abstract: every clear fall and their median"""
+    rel = paths(c, W)
+    fig = go.Figure()
+    for s, r in rel.items():
+        fig.add_trace(go.Scatter(x=r.index, y=r * 100, mode="lines", line=dict(color=PALE, width=1), showlegend=False,
+                                 hovertemplate=f"{s}, week %{{x}}: %{{y:.0f}}%<extra></extra>"))
+    R = pd.DataFrame(rel).sort_index()
+    med = R.median(axis=1)[R.notna().sum(axis=1) >= len(rel) / 2]
+    fig.add_trace(go.Scatter(x=med.index, y=med * 100, mode="lines", line=dict(color=INK, width=2), showlegend=False,
+                             hovertemplate="median, week %{x}: %{y:.0f}%<extra></extra>"))
+    fig.add_annotation(x=med.index[-1], y=np.log10(med.iloc[-1] * 100), text="median", showarrow=False, xanchor="right",
+                       yanchor="bottom", yshift=4)
+    fig.add_vline(x=0, line=dict(color=INK, width=1))
+    fig.add_hline(y=100, line=dict(color=BEIGE, width=1))
+    fig.update_yaxes(type="log", tickvals=[10, 30, 100, 300], ticktext=["10%", "30%", "100%", "300%"],
+                     range=[np.log10(5), np.log10(400)])
+    fig.update_xaxes(tickvals=[-26, 0, 26, 52], range=[-26, 52])
+    return style(fig, 175, legend=False, mt=8)
+
+
 def fig_falls():
     F, W = falls(), cl("weekly.csv", index_col=0, parse_dates=True)
     c = F[F.clear]
@@ -390,14 +428,10 @@ def fig_falls():
                         subplot_titles=[f"{t} ({(c.group == g).sum()})" for g, t in GROUPS.items()])
     for k, g in enumerate(GROUPS):
         at = dict(row=k // 2 + 1, col=k % 2 + 1)
-        rel = {}
-        for _, s in c[c.group == g].iterrows():
-            y = (W[s.series].clip(lower=.1) / s.before).dropna()
-            x = (y.index - s["break"]).days // 7
-            keep = (x >= -26) & (x <= 52)
-            rel[s.series] = pd.Series(y[keep].to_numpy(), index=x[keep])
-            fig.add_trace(go.Scatter(x=x[keep], y=y[keep] * 100, mode="lines", line=dict(color=PALE, width=1.2), showlegend=False,
-                                     name=s.series, hovertemplate=f"{s.series}, week %{{x}}: %{{y:.0f}}%<extra></extra>"), **at)
+        rel = paths(c[c.group == g], W)
+        for s, r in rel.items():
+            fig.add_trace(go.Scatter(x=r.index, y=r * 100, mode="lines", line=dict(color=PALE, width=1.2), showlegend=False,
+                                     name=s, hovertemplate=f"{s}, week %{{x}}: %{{y:.0f}}%<extra></extra>"), **at)
         R = pd.DataFrame(rel).sort_index()
         med = R.median(axis=1)[R.notna().sum(axis=1) >= len(rel) / 2]
         fig.add_trace(go.Scatter(x=med.index, y=med * 100, mode="lines", line=dict(color=BLUE, width=2.5), name="median of the series",
@@ -864,14 +898,34 @@ def article(built):
     main_table = numbered(1, main, "The main results. Day ahead: pooled over the series, tested in section 4. The falls: "
                                    "section 5.", cls="wrap main")
 
-    abstract = (f"Batteries in the Nordics sell reserve capacity to the grid operators in daily auctions. This article looks at "
-                f"those prices a day ahead and over the years. A day ahead, on {len(SERIES)} series and {nd} days in 2026, a "
-                "lasso per hour (LEAR) beats yesterday's price on every series. Regime-switching models, boosting, neural "
-                "networks and pretrained models do not beat it, a plain average of three models does a little better, and for "
-                "a battery the better forecast changes little. Over the years the picture is different: from 2023 to 2026 the "
-                f"price fell by half or more in {n_half} of {n_s} series, most of them within weeks: Swedish FCR in 2024, "
-                "Finnish FCR and most of aFRR in 2025. When a drop starts, a drop that lasts looks like one that passes, so the "
-                "falls cannot be read from the prices.")
+    # the abstract: four small charts, few words
+    yl, share, best_r = a["a / b"], bt["s"], min(r3, lr, *f2["other"])
+    p1 = bars([("yesterday's price", 100, BEIGE), ("LEAR", yl * 100, BLUE), ("best regime model", yl * best_r * 100, PALE),
+               ("best newer model", yl * n["best"]["a / b"] * 100, PALE), ("the average of three", yl * avg["a / b"] * 100, AMBER)],
+              "", 170, suffix="", mt=8)
+    p2 = bars([("day-ahead trading only", share["day-ahead only"] * 100, PALE),
+               ("reserves, yesterday's price", share["yesterday"] * 100, BEIGE), ("reserves, LEAR", bt["lear"] * 100, BLUE),
+               ("reserves, the average", share["combination"] * 100, AMBER)], "", 170, mt=8)
+    p4 = bars([("best sign when it starts", spot.max() * 100, VIOLET), ("all signs in one model", allm.auc * 100, VIOLET),
+               ("the price 8 weeks later", tl["8 weeks on"] * 100, VIOLET)], "", 155, mt=24, mark=(50, "a coin"))
+    va = [("A day ahead", f"{nd} days in 2026", [
+              (holds(best_r > 1 and n["best"]["p holm"] >= .05,
+                     f"A simple model (LEAR) beats yesterday's price by {pct(1 - yl)}. Only an average of three does better."), p1,
+               "Error (CRPS), yesterday's price = 100."),
+              (holds(bt["dao"] < .5 < bt["lear"] and abs(bt["q6"]["a / b"] - 1) < .02,
+                     f"For a battery, being in the reserves matters; the forecast adds about {chg(bt['q6']['a / b'])}."), p2,
+               "Share of what perfect foresight earns, with the reserves planned on each forecast.")]),
+          ("Over the years", f"{W.index[0]:%Y} to {W.index[-1]:%Y}", [
+              (f"Prices fell by half or more in {n_half} of {n_s} series, most within weeks.", mini_falls(c, W),
+               "Each series' price against its level before the fall, by weeks from the fall."),
+              ("When a drop starts, a lasting one looks like a passing one.", p4,
+               "How often a drop that lasted is told from one that came back.")])]
+    grid = "".join(f"<div class='vrow'>{t}<span>{sub}</span></div>"
+                   + "".join(f"<div class='vp'><div class='vh'>{h}</div>{ch}<div class='vc'>{cp}</div></div>"
+                             for h, ch, cp in panels) for t, sub, panels in va)
+    abstract = ("<p>Batteries in the Nordics earn most of their money selling reserve capacity in daily auctions.</p>"
+                f"<div class='va'>{grid}</div><p>So the day-ahead forecast is the easy part. The falls decide what a battery "
+                "earns, and the prices give no warning of them.</p>")
     intro = ["A battery in the Nordics earns most of its money by selling capacity to the grid operators as reserves: FCR, "
              "aFRR and mFRR. The auctions for a day close the day before, so the owner needs a forecast of each hour's price. "
              "Over the years the bigger question is whether these prices hold up as more batteries join. Published work "
@@ -958,7 +1012,7 @@ def article(built):
                         "published demand; the run without it is the one that counts.")
                 + f"<details><summary>Every question with its p-value</summary>{questions_table()}</details>")
     body = (f"<h1>{TITLE}</h1><div class='byline'>{AUTHOR}<span>·</span>{built:%B %Y}<span class='wip'>WIP</span></div>"
-            f"<div class='abstract'><div class='label'>Abstract</div><p>{abstract}</p></div>"
+            f"<div class='abstract'><div class='label'>Abstract</div>{abstract}</div>"
             "<h2>1. Introduction</h2>" + paras(*intro) + main_table
             + "<h2>2. Markets and data</h2>" + paras(*markets)
             + "<h2>3. Forecasting a day ahead</h2>"
@@ -999,6 +1053,12 @@ CSS = f"""
   .wip {{ background: #fdf6e8; border: 1px solid #f0dcb4; color: #7a4a00; border-radius: 99px; padding: 0 9px; font-size: 12px; font-weight: 600; }}
   .abstract {{ margin: 28px 0 0; padding: 16px 0 4px; border-top: 1px solid {LINE}; border-bottom: 1px solid {LINE}; }}
   .label {{ font: 600 12px {FONT}; letter-spacing: .08em; text-transform: uppercase; color: {GREY}; margin-bottom: 6px; }}
+  .va {{ display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; margin: 0 0 8px; }}
+  .vrow {{ grid-column: 1 / -1; font: 600 12px {FONT}; letter-spacing: .08em; text-transform: uppercase; margin: 12px 0 6px; padding-top: 10px; border-top: 1px solid {LINE}; }}
+  .vrow span {{ color: {GREY}; font-weight: 500; letter-spacing: 0; text-transform: none; margin-left: 8px; }}
+  .vp {{ display: grid; grid-row: span 3; grid-template-rows: subgrid; min-width: 0; }}
+  .vh {{ font: 600 14.5px/1.4 {FONT}; }}
+  .vc {{ font: 12.5px/1.45 {FONT}; color: {GREY}; }}
   figure {{ margin: 22px 0 32px; scroll-margin-top: 12px; }}
   figcaption, caption {{ font: 13.5px/1.5 {FONT}; color: {GREY}; text-align: left; }}
   figcaption {{ margin-top: 4px; }}
@@ -1041,6 +1101,7 @@ CSS = f"""
   .refs a {{ white-space: nowrap; }}
   footer {{ font: 12px {FONT}; color: {GREY}; text-align: center; padding: 0 16px 24px; }}
   @media (max-width: 700px) {{ body {{ font-size: 16px; }} h1 {{ font-size: 27px; }} article {{ padding-top: 24px; }} .models td:first-child {{ width: auto; }} }}
+  @media (max-width: 620px) {{ .va {{ grid-template-columns: 1fr; row-gap: 4px; }} .vp + .vp {{ margin-top: 8px; }} }}
 """
 
 
