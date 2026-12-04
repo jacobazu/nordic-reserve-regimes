@@ -31,6 +31,28 @@ SETS = {
 }
 LIVE = ["AfrrReservesNordic", "mFRRCapacityMarket", "FcrDK1", "FcrNdDK2", "Elspotprices", "DayAheadPrices"]
 
+# energinet changed its afrr history for these hours between 26 nov and 3 dec 2026 (prices and bought, all areas).
+# the copy downloaded on 26 nov matches fingrid, svenska kraftnät, statnett and entso-e there: put it back
+AFRR_FIX = os.environ.get("AFRR_FIX", "https://github.com/jacobazu/nordic-reserve-regimes/releases/download/"
+                                      "afrr-2026-11-26/afrr_2025-07-04_2026-01-16.csv.gz")
+AFRR_FROM, AFRR_TO = "2025-07-04T22:00:00", "2026-01-16T22:00:00"
+
+
+def fix_afrr(d):
+    t = d["TimeUTC"].str[:19]
+    lo, hi = max(t.min(), AFRR_FROM), min(t.max(), AFRR_TO)
+    if lo > hi:
+        return d
+    f = pd.read_csv(AFRR_FIX)
+    f = f[(f.TimeUTC >= lo) & (f.TimeUTC <= hi)]
+    key = ["TimeUTC", "PriceArea"]
+    cols = ["UpProcuredMW", "UpPriceEUR", "DownProcuredMW", "DownPriceEUR"]
+    m = d.assign(TimeUTC=t).merge(f, on=key, suffixes=("", "_f"))
+    changed = int(sum((m[c] - m[c + "_f"]).abs().gt(1e-6) for c in cols).gt(0).sum())
+    print(f"afrr: {len(f)} rows put back from the 26 nov copy, {changed} differ from energinet's", flush=True)
+    out = pd.concat([d[(t < lo) | (t > hi)], f], ignore_index=True)
+    return out.sort_values("TimeUTC", kind="stable", ignore_index=True)
+
 
 def get(name, time_col, start):
     params = {"start": start, "end": END, "limit": 0, "sort": f"{time_col} ASC"}
@@ -65,6 +87,8 @@ def main():
         if (f.exists() and "--fresh" not in sys.argv) or ("--live" in sys.argv and name not in LIVE):
             continue
         d = get(name, time_col, start)
+        if name == "AfrrReservesNordic":
+            d = fix_afrr(d)
         d.to_csv(f, index=False)
         areas = sorted(d["PriceArea"].dropna().unique()) if "PriceArea" in d else "-"
         print(f"{name}: {len(d)} rows, columns {list(d.columns)}, areas {areas}", flush=True)
