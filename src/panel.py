@@ -1,6 +1,7 @@
 """One long table of hourly capacity prices: area, product, price, demand, bought. To data/panel.csv.gz
     python src/panel.py
 """
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -15,10 +16,23 @@ def hourly(d, time_col):
     return d.assign(time=t)
 
 
+def afrr_broken(a):
+    """hours where the afrr volume bought over all areas is more than twice the need, up or down (RULES.md, live test
+    changed 4 dec 2026): energinet's changed history for jul 2025 - jan 2026, not a market. the need starts 21 aug 2025"""
+    g = a.groupby("time")[["UpDemandMW", "UpProcuredMW", "DownDemandMW", "DownProcuredMW"]].sum(min_count=1).dropna()
+    g = g[(g.UpDemandMW > 0) & (g.DownDemandMW > 0)]
+    return g.index[(g.UpProcuredMW > 2 * g.UpDemandMW) | (g.DownProcuredMW > 2 * g.DownDemandMW)]
+
+
 def main():
     out = []
 
     a = hourly(pd.read_csv(RAW / "AfrrReservesNordic.csv.gz"), "TimeUTC")
+    bad = afrr_broken(a)
+    if len(bad):   # to stderr: the live run hides stdout
+        print(f"afrr left out, bought over twice the need: {len(bad)} hours, {bad.min():%d %b %Y} to {bad.max():%d %b %Y}",
+              file=sys.stderr)
+    a.loc[a.time.isin(bad), ["UpPriceEUR", "DownPriceEUR", "UpProcuredMW", "DownProcuredMW"]] = np.nan
     for side in ["Up", "Down"]:
         out.append(pd.DataFrame({"time": a.time, "area": a.PriceArea, "product": f"aFRR {side.lower()}",
                                  "price": a[f"{side}PriceEUR"], "demand": a[f"{side}DemandMW"],
