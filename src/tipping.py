@@ -2,19 +2,21 @@
 gives up by not trading day-ahead: a 1 MW, 2 MWh battery, one cycle a day, buys the 2 cheapest hours and sells the 2
 dearest at a 90% round trip, spread over 24 hours.
 Sweden and Finland (results/cliffs, Svenska kraftnät, Fingrid), Britain (NESO auctions, planning database), the Baltic
-states (their transparency dashboard), Germany (regelleistung.net, the market register). Day-ahead prices from
+states (their reports to ENTSO-E), Germany (regelleistung.net, the market register). Day-ahead prices from
 ENTSO-E and Elexon. Raw data into data/raw/tipping/, results into results/tipping/. Runs after cliffs.py.
 Needs ENTSOE_TOKEN and FINGRID_API_KEY.
     python src/tipping.py
 """
 import io
 import json
+import zipfile
 import os
 import re
 import sys
 import time
 import warnings
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -42,7 +44,6 @@ NESO = {"gb_dc_2020.csv": "https://api.neso.energy/dataset/aca07dcb-f807-409c-a4
         "gb_eac_fy2025.csv": "https://api.neso.energy/dataset/291e3c28-75f2-4a8f-b5f5-008bebaac368/resource/be55ee51-b79e-47da-b71e-a0f8865d9d66/download/neso-response-reserve-results-summary-fy2025-archive.csv",
         "gb_eac_now.csv": "https://api.neso.energy/datastore/dump/596f29ac-0387-4ba4-a6d3-95c243140707"}
 REPD = "https://assets.publishing.service.gov.uk/media/6af42ff0a4004bdbe54e54a5/REPD_Publication_Q3_2026.csv"   # oct 2026 extract
-BALTIC = "https://api-baltic.transparency-dashboard.eu/api/v1/export"
 RL = "https://www.regelleistung.net/apps/cpp-publisher/api/v1/download/tenders"
 MASTR = ("https://www.marktstammdatenregister.de/MaStR/Einheit/EinheitJson/GetErweiterteOeffentlicheEinheitStromerzeugung"
          "?sort=&page=1&pageSize=5000&group=&filter=Energietr%C3%A4ger~eq~2496~and~Bruttoleistung%20der%20Einheit~gt~1000")
@@ -55,7 +56,7 @@ ZONES = {"DE": "10Y1001A1001A82H", "DK1": "10YDK-1--------W", "DK2": "10YDK-2---
 
 # downloads, each kept in data/raw/tipping
 
-def fetch(name, url, params=None):
+def fetch(name, url, params=None, empty=(404,)):
     p = RAW / name
     if p.exists():
         return p
@@ -65,8 +66,10 @@ def fetch(name, url, params=None):
             if r.status_code == 200 and r.content:
                 p.write_bytes(r.content)
                 return p
-            if r.status_code == 404:
+            if r.status_code in empty:   # nothing for that date
                 return None
+            if r.status_code == 429:
+                time.sleep(30)
         except requests.RequestException:
             pass
         time.sleep(10 * (k + 1))
@@ -172,36 +175,62 @@ def britain():
     return pd.DataFrame(P), pd.DataFrame(V), fleet[~fleet.index.duplicated(keep="last")]
 
 
-# baltic states
+# baltic states: their balancing capacity market as reported to entso-e (A81 contracted reserves, B95 procured).
+# the transparency dashboard has the same numbers but turns github's servers away
 
-def baltic_report(rid, start, end):
+BALTIC = {"EE": "10Y1001A1001A39I", "LV": "10YLV-1001A00074", "LT": "10YLT-1001A0008Q"}
+PROC = {"FCR": "A52", "aFRR": "A51", "mFRR": "A47"}
+FLOW = {"A01": " up", "A02": " down", "A03": ""}
+
+
+def tag(e):
+    return e.tag.split("}")[-1]
+
+
+def a81(content, name):
+    """15-minute MW and price per direction; a missing position repeats the last (curve a03)"""
     rows = []
-    for a in pd.date_range(start, end, freq="MS"):
-        b = a + pd.offsets.MonthBegin(1)
-        f = fetch(f"baltic_{rid}_{a:%Y-%m}.json", BALTIC, {"id": rid, "start_date": f"{a:%Y-%m-%dT%H:%M}", "end_date": f"{b:%Y-%m-%dT%H:%M}",
-                                                          "output_time_zone": "UTC", "output_format": "json"})
-        d = json.loads(f.read_text(encoding="utf-8"))["data"]
-        cols = [(c["group_level_0"], c["group_level_1"], c["label"]) for c in d["columns"]]
-        for t in d["timeseries"]:
-            rows += [(t["from"], *c, v) for c, v in zip(cols, t["values"]) if v is not None]
-    x = pd.DataFrame(rows, columns=["t", "area", "group", "dir", "v"])
-    x["t"] = pd.to_datetime(x.t, utc=True).dt.tz_convert(None)
-    area = x.area.map({"Estonia": "EE", "Latvia": "LV", "Lithuania": "LT"})
-    d = x.dir.map({"Symetric": "", "Upward": " up", "Downward": " down"})
-    x["name"] = x.group.str.replace(" reserves", "") + d + " " + area
-    return x[["t", "name", "v"]]
+    z = zipfile.ZipFile(io.BytesIO(content))
+    for n in z.namelist():
+        root = ET.fromstring(z.read(n))
+        for ts in (e for e in root.iter() if tag(e) == "TimeSeries"):
+            d = next((c.text for c in ts if tag(c) == "flowDirection.direction"), "A03")
+            for per in (c for c in ts if tag(c) == "Period"):
+                start = pd.Timestamp(next(c.text for c in per.iter() if tag(c) == "start"))
+                end = pd.Timestamp(next(c.text for c in per.iter() if tag(c) == "end"))
+                step = {"PT15M": 15, "PT30M": 30, "PT60M": 60}[next(c.text for c in per if tag(c) == "resolution")]
+                pts = {}
+                for pt in (c for c in per if tag(c) == "Point"):
+                    x = {tag(c): c.text for c in pt}
+                    pts[int(x["position"])] = (float(x.get("quantity", "nan")), float(x.get("procurement_Price.amount", "nan")))
+                last = None
+                for k in range(1, int((end - start) / pd.Timedelta(minutes=step)) + 1):
+                    last = pts.get(k, last)
+                    if last is not None:
+                        rows.append((start + pd.Timedelta(minutes=step * (k - 1)), name(d), *last))
+    return rows
 
 
 def baltic():
-    old_end, new_start = "2025-09-01", "2025-10-01"   # hourly reports to sep 2025, then 15 minutes
-    p = pd.concat([baltic_report("price_procured_reserves_legacy", "2025-02-01", old_end),
-                   baltic_report("price_procured_reserves", new_start, END)])
-    q = pd.concat([baltic_report("procured_reserves_legacy", "2025-02-01", old_end),
-                   baltic_report("procured_reserves", new_start, END)])
-    m = p.merge(q, on=["t", "name"], suffixes=("_p", "_q")).drop_duplicates(["t", "name"])
+    def month(job):
+        area, proc, a = job
+        f = fetch(f"baltic_{area}_{proc}_{a:%Y-%m}.zip", ENTSOE,
+                  {"securityToken": os.environ["ENTSOE_TOKEN"], "documentType": "A81", "businessType": "B95",
+                   "processType": PROC[proc], "Type_MarketAgreement.Type": "A01", "controlArea_Domain": BALTIC[area],
+                   "periodStart": f"{a:%Y%m%d}0000", "periodEnd": f"{a + pd.offsets.MonthBegin(1):%Y%m%d}0000"}, empty=(400, 404))
+        if f is None or f.read_bytes()[:2] != b"PK":   # no data that month
+            return []
+        return a81(f.read_bytes(), lambda d: f"{proc}{FLOW[d]} {area}")
+
+    jobs = [(area, proc, a) for area in BALTIC for proc in PROC for a in pd.date_range("2025-02-01", END, freq="MS")]
+    with ThreadPoolExecutor(6) as ex:
+        rows = [r for got in ex.map(month, jobs) for r in got]
+    x = pd.DataFrame(rows, columns=["t", "name", "mw", "price"])
+    x["t"] = x.t.dt.tz_convert(None)
+    x = x.drop_duplicates(["t", "name"])
     P, V = {}, {}
-    for n, g in m.groupby("name"):
-        P[n], V[n] = weekly(g.t, g.v_p, g.v_q)
+    for n, g in x.groupby("name"):
+        P[n], V[n] = weekly(g.t, g.price, g.mw)
     return pd.DataFrame(P), pd.DataFrame(V)
 
 
@@ -381,9 +410,35 @@ def region(s):
             "DK1": "Denmark", "DK2": "Denmark"}.get(a, "Norway" if a.startswith("NO") else "Sweden")
 
 
+def reach():
+    """one small request to every source first: a refused one stops the run in a minute, not half an hour in"""
+    day = {"periodStart": "202611010000", "periodEnd": "202611020000"}
+    checks = {"svk": (SVK_XLSX, None), "svk open data": (SVK_MFRR, None), "neso": (NESO["gb_dyn_2021.csv"], None),
+              "planning database": (REPD, None), "regelleistung": (f"{RL}/resultsoverview", {"date": "2026-11-02", "exportFormat": "xlsx",
+                                                                                          "market": "CAPACITY", "productTypes": "FCR"}),
+              "market register": (MASTR, None), "elexon": ("https://data.elexon.co.uk/bmrs/api/v1/datasets/MID",
+                                                           {"from": "2026-11-01T00:00Z", "to": "2026-11-01T06:00Z", "format": "json"}),
+              "entso-e": (ENTSOE, {"securityToken": os.environ["ENTSOE_TOKEN"], "documentType": "A44", "in_Domain": ZONES["DE"],
+                                   "out_Domain": ZONES["DE"], **day}),
+              "fingrid": (fingrid.URL.format(329), {"pageSize": 1})}
+    bad = []
+    for name, (url, params) in checks.items():
+        try:
+            h = {"x-api-key": fingrid.key()} | UA if name == "fingrid" else UA
+            with requests.get(url, params=params, headers=h, timeout=60, stream=True) as r:
+                if r.status_code != 200:
+                    bad.append(f"{name} {r.status_code}")
+        except requests.RequestException as e:
+            bad.append(f"{name} {type(e).__name__}")
+    if bad:
+        raise SystemExit("cannot reach: " + ", ".join(bad))
+    print("every source answers", flush=True)
+
+
 def main():
     RAW.mkdir(parents=True, exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
+    reach()
     W = pd.read_csv(CL / "weekly.csv", index_col=0, parse_dates=True)
     Fn = pd.read_csv(CL / "falls.csv", parse_dates=["break"]).set_index("series")
     bought = pd.read_csv(CL / "bought.csv", index_col=0, parse_dates=True)
