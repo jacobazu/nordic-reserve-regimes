@@ -25,11 +25,11 @@ RUN = RES / "all_nla"   # every model without look-ahead, run on github
 
 AMBER, BLUE, VIOLET, RED, GREEN = "#c0800c", "#1c5cab", "#9085e9", "#b32640", "#15803d"
 INK, GREY, LINE, GRID, BEIGE, PALE = "#1c1917", "#78716c", "#ebe7e3", "#f0ece8", "#a8a29e", "#d6d3d1"
-FONT = "Instrument Sans, Segoe UI, Helvetica Neue, Arial, sans-serif"
+FONT = "system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
 PLOTLY_JS = "https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.1.1/plotly.min.js"
 GITHUB = "https://github.com/jacobazu/nordic-reserve-regimes"
 RULES = f"{GITHUB}/blob/master/RULES.md"
-SERIF = "'Source Serif 4', Georgia, Cambria, serif"
+SERIF = "Georgia, Cambria, 'Times New Roman', serif"
 TITLE = "Nordic reserve capacity prices: day-ahead forecasts and price falls"
 AUTHOR = "Jacob Qazizada"
 NUM = {0: "none", 1: "one", 2: "two", 3: "three", 4: "four", 5: "five"}
@@ -1213,7 +1213,7 @@ def article(built):
                 + paras(f"The questions, scores and tests are in <a href='{RULES}'>RULES.md</a>. The first run used each day's "
                         "published demand; the run without it is the one that counts.")
                 + f"<details><summary>Every question with its p-value</summary>{questions_table()}</details>")
-    body = (f"<h1>{TITLE}</h1><div class='byline'>{AUTHOR}<span>·</span>{built:%B %Y}<span class='wip'>WIP</span></div>"
+    body = (f"<h1>{TITLE}</h1><div class='byline'>{AUTHOR}, {built:%B %Y}, <span class='wip'>WIP</span></div>"
             f"<div class='abstract'><div class='label'>Abstract</div>{abstract}</div>"
             "<h2>1. Introduction</h2>" + paras(*intro) + main_table
             + "<h2>2. Markets and data</h2>" + paras(*markets)
@@ -1254,13 +1254,13 @@ CSS = f"""
   h3 {{ font: 600 17.5px/1.35 {FONT}; margin: 30px 0 8px; }}
   p {{ margin: 0 0 14px; }}
   a {{ color: #9a5b06; }}
-  .byline {{ font: 14px {FONT}; color: {GREY}; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }}
-  .wip {{ background: #fdf6e8; border: 1px solid #f0dcb4; color: #7a4a00; border-radius: 99px; padding: 0 9px; font-size: 12px; font-weight: 600; }}
+  .byline {{ font: 14px {FONT}; color: {GREY}; }}
+  .wip {{ color: #7a4a00; }}
   .abstract {{ margin: 28px 0 0; padding: 16px 0 4px; border-top: 1px solid {LINE}; border-bottom: 1px solid {LINE}; }}
-  .label {{ font: 600 12px {FONT}; letter-spacing: .08em; text-transform: uppercase; color: {GREY}; margin-bottom: 6px; }}
+  .label {{ font: 600 14px {FONT}; color: {INK}; margin-bottom: 6px; }}
   .va {{ display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; margin: 0 0 8px; }}
-  .vrow {{ grid-column: 1 / -1; font: 600 12px {FONT}; letter-spacing: .08em; text-transform: uppercase; margin: 12px 0 6px; padding-top: 10px; border-top: 1px solid {LINE}; }}
-  .vrow span {{ color: {GREY}; font-weight: 500; letter-spacing: 0; text-transform: none; margin-left: 8px; }}
+  .vrow {{ grid-column: 1 / -1; font: 600 14px {FONT}; margin: 12px 0 6px; padding-top: 10px; border-top: 1px solid {LINE}; }}
+  .vrow span {{ color: {GREY}; font-weight: 400; margin-left: 8px; }}
   .vp {{ display: grid; grid-row: span 3; grid-template-rows: subgrid; min-width: 0; }}
   .vh {{ font: 600 14.5px/1.4 {FONT}; }}
   .vc {{ font: 12.5px/1.45 {FONT}; color: {GREY}; }}
@@ -1294,10 +1294,10 @@ CSS = f"""
   .mrow button:hover {{ background: #e0dbd6; }}
   .mrow button.on {{ background: {INK}; }}
   .picked {{ font-weight: 500; margin: 10px 0 0; }}
-  .pick {{ display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }}
-  .pick button {{ font: 500 13px {FONT}; color: #57534e; background: #ffffff; border: 1px solid #e0dbd6; border-radius: 999px; padding: 4px 13px; cursor: pointer; }}
-  .pick button:hover {{ color: {INK}; border-color: {BEIGE}; }}
-  .pick button.active {{ color: #ffffff; background: {INK}; border-color: {INK}; }}
+  .pick {{ display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 0; }}
+  .pick button {{ font: 14px {FONT}; color: {GREY}; background: none; border: 0; padding: 2px 0; cursor: pointer; }}
+  .pick button:hover {{ color: {INK}; }}
+  .pick button.active {{ color: {INK}; text-decoration: underline; text-underline-offset: 4px; }}
   details {{ margin-top: 12px; font: 14px/1.5 {FONT}; }}
   summary {{ cursor: pointer; color: {GREY}; font-size: 13.5px; }}
   .refs {{ list-style: none; padding: 0; font-size: 15px; line-height: 1.5; }}
@@ -1318,8 +1318,6 @@ def render(body, built):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="built" content="{built:%Y-%m-%dT%H:%M:%SZ}">
 <title>{TITLE}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
 <script src="{PLOTLY_JS}"></script>
 <style>{CSS}</style>
 </head>
