@@ -513,6 +513,118 @@ def table_nordic(i):
     return tab(i, head + body, cap)
 
 
+# what times the falls (results/tipping, from src/tipping.py)
+
+TIP = RES / "tipping"
+PLACE = {"SE": "Sweden", "FI": "Finland", "EE": "Estonia", "LV": "Latvia", "LT": "Lithuania", "DE": "Germany", "GB": "Britain"}
+HYDRO = {"SE1", "SE2", "NO1", "NO2", "NO3", "NO4", "NO5"}   # day-ahead prices barely move there
+GB_NAME = {"DCL": "Dynamic Containment low", "DCH": "Dynamic Containment high", "DML": "Dynamic Moderation low",
+           "DMH": "Dynamic Moderation high", "DRL": "Dynamic Regulation low", "DRH": "Dynamic Regulation high"}
+
+
+def tp(f, **kw):
+    return pd.read_csv(TIP / f, **kw)
+
+
+def pretty(s):
+    *p, a = s.split()
+    p = " ".join(p)
+    return f"{GB_NAME[p]} in Britain" if a == "GB" else f"{p} in {PLACE.get(a, a)}"
+
+
+def cover_dots(C, A, height, mt=34, size=11, legend=True, ticks=(.05, .1, .2, .5, 1, 2, 5)):
+    names = [pretty(m) for m in dict.fromkeys(C.market)]
+    fig = go.Figure()
+    for fallen, n, col, fill in ((False, "not fallen yet", GREY, "#ffffff"), (True, "already fallen", INK, INK)):
+        x = C[C.fallen == fallen]
+        fig.add_trace(go.Scatter(x=x.cover, y=[pretty(m) for m in x.market], mode="markers", name=n,
+                                 marker=dict(size=size, color=fill, line=dict(color=col, width=2)),
+                                 customdata=x.date, hovertemplate="%{y}, %{customdata}: %{x:.2f}<extra></extra>"))
+    a = A.dropna(subset=["cover"])
+    fig.add_trace(go.Scatter(x=a.cover, y=[pretty(m) for m in a.market], mode="markers", name="when it fell",
+                             marker=dict(size=size, color=AMBER, symbol="diamond", line=dict(color="#ffffff", width=1.5)),
+                             customdata=a.fell, hovertemplate="%{y}, fell %{customdata}: %{x:.2f}<extra></extra>"))
+    edge(fig, 1, "batteries = MW bought")
+    fig.update_xaxes(type="log", tickvals=list(ticks), ticktext=[f"{t:g}" for t in ticks], range=[np.log10(.015), np.log10(6)])
+    fig.update_yaxes(categoryorder="array", categoryarray=names[::-1], showgrid=False)
+    return style(fig, height, legend=legend, legend_y=-0.22, mt=mt)
+
+
+def fig_cover():
+    C, A = tp("counts.csv"), tp("at_falls.csv")
+    A = A[A.region.isin(["Sweden", "Finland"])]
+    hit = (C.cover >= 1) == C.fallen
+    return dict(chart=cover_dots(C, A, 330), C=C, A=A, hit=int(hit.sum()), n=len(C), miss=C[~hit],
+                low=C[C.fallen].cover.min(), high=C[~C.fallen].cover.max(),
+                cap="Batteries that can deliver each product over the MW bought, at every count (log scale): Svenska kraftnät's "
+                    "counts each January, Finland's year ends. Filled: the market had already fallen. Diamond: when it fell, on a "
+                    "straight line between the counts.")
+
+
+def fig_give_up():
+    R = tp("ratio.csv")
+    f = R[R.clear]
+    h = f.zone.isin(HYDRO)
+    rows = [("26 weeks before the fall", f["ratio before"], f.series, BEIGE),
+            ("after, other zones", f[~h]["ratio after"], f[~h].series, BLUE),
+            ("after, northern hydro zones", f[h]["ratio after"], f[h].series, AMBER),
+            ("no clear fall, last 52 weeks", R[~R.clear]["ratio now"], R[~R.clear].series, VIOLET)]
+    fig = go.Figure()
+    rng = np.random.default_rng(3)
+    for k, (n, v, s, col) in enumerate(rows):
+        ok = v > 0
+        fig.add_trace(go.Scatter(x=v[ok], y=k + rng.uniform(-.22, .22, ok.sum()), mode="markers", customdata=[pretty(x) for x in s[ok]],
+                                 marker=dict(color=col, size=9, opacity=.85, line=dict(color="#ffffff", width=1)),
+                                 hovertemplate="%{customdata}: %{x:.2f}<extra></extra>"))
+        fig.add_trace(go.Scatter(x=[v[ok].median()] * 2, y=[k - .34, k + .34], mode="lines", line=dict(color=INK, width=2),
+                                 hoverinfo="skip"))
+    edge(fig, 1, "what a battery gives up")
+    fig.update_yaxes(tickvals=list(range(len(rows))), ticktext=[r[0] for r in rows], range=[len(rows) - .4, -.6], showgrid=False)
+    fig.update_xaxes(type="log", tickvals=[.1, .3, 1, 3, 10, 30], ticktext=["0.1", "0.3", "1", "3", "10", "30"],
+                     range=[np.log10(.08), np.log10(40)])
+    return dict(chart=style(fig, 330, legend=False), R=R, f=f,
+                cap="Each reserve price over what a 1 MW, 2 MWh battery gives up by not trading day-ahead that week (log scale), "
+                    "for every series with a clear fall: before it and after it, the hydro zones of northern Sweden and Norway "
+                    "(SE1, SE2, NO1 to NO5) apart, and the series with no clear fall over the last 52 weeks. Black: the median.")
+
+
+def fig_germany():
+    D = tp("germany.csv")
+    col = [BLUE if c >= 1 else BEIGE for c in D["FCR cover"]]
+    fig = go.Figure(go.Bar(x=D.year.astype(str), y=D["FCR ratio"], marker=dict(color=col, cornerradius=4), cliponaxis=False,
+                           text=[f"{v:.1f}" for v in D["FCR ratio"]], textposition="outside", textfont=dict(color=INK),
+                           customdata=np.c_[D["FCR price"], D["give-up"], D["FCR cover"]],
+                           hovertemplate="%{x}: %{y:.2f}<br>price %{customdata[0]:.1f}, gives up %{customdata[1]:.1f} EUR per MW "
+                                         "and hour<br>batteries over MW bought %{customdata[2]:.2f}<extra></extra>"))
+    fig.add_hline(y=1, line=dict(color=INK, width=1))
+    fig.update_yaxes(title="price over what a battery gives up", range=[0, D["FCR ratio"].max() * 1.18])
+    fig.update_xaxes(showgrid=False)
+    return dict(chart=style(fig, 260, legend=False), D=D,
+                cap="German FCR: the price over what a battery gives up in the German day-ahead market, by year (2019 from July). "
+                    "Blue: batteries of 1 MW or more above the MW Germany buys.")
+
+
+def table_tipping(i, f9, F):
+    A = tp("at_falls.csv")
+    D = tp("germany.csv")
+    rows = []
+    for _, r in A.iterrows():
+        c = (f"{r.cover:.2f}" if pd.notna(r.cover) else f"at least {r['cover last count']:.2f}, last count before")
+        if pd.notna(r.get("cover all dynamic services", np.nan)):
+            c = f"{r['cover all dynamic services']:.2f} of all six dynamic services ({r.cover:.1f} of this one)"
+        rows.append({"Market": pretty(r.market), "Fell": f"{pd.Timestamp(r.fell):%b %Y}", "Batteries counted": r.counted, "Batteries over MW bought": c})
+    cross = D[D["FCR cover"] >= 1].year.min()
+    rows.append({"Market": "FCR in Germany", "Fell": "no clear fall", "Batteries counted": "all of 1 MW or more, market register",
+                 "Batteries over MW bought": f"above 1 from {cross} ({D.loc[D.year == D.year.max(), 'FCR cover'].iloc[0]:.1f} in {D.year.max()})"})
+    b = F[F.region == "Baltic states"]
+    c = b[b.clear]
+    rows.append({"Market": "FCR, aFRR and mFRR in the Baltic states", "Fell": f"{len(c)} of {len(b)}, {months(c['break'])}",
+                 "Batteries counted": "no counts per product", "Batteries over MW bought": ""})
+    cap = ("When each market fell and the batteries against the MW bought then. Approved counts only count batteries that can "
+           "deliver the product; the totals for Britain and Germany count every battery, so their ratios run higher.")
+    return numbered(i, pd.DataFrame(rows), cap, cls="wrap")
+
+
 # any day of the backtest, under figure 3
 
 DAY_JS = """
@@ -872,6 +984,80 @@ def article(built):
                     f"data from before the change. In that data Energinet's Finnish aFRR prices match Fingrid's in "
                     f"{pct(agree, 1)} of hours.")
 
+    # what times the falls
+    f9, f10, f11 = fig_cover(), fig_give_up(), fig_germany()
+    TF = tp("falls.csv", parse_dates=["break"])
+    C9, A9 = f9["C"], f9["A"]
+    se9 = A9[A9.region == "Sweden"]
+    timing = ("Two things are set against each fall. The first is the batteries that can deliver the product, over the MW the "
+              "grid operator buys. Svenska kraftnät counts the batteries approved for each product every January, and Finland's "
+              "counts are year ends to 2024. Britain and Germany only count all batteries: Britain's planning database and "
+              "Germany's market register (units of 1 MW or more). The second is what a battery gives up by selling reserves "
+              "instead of trading the day-ahead market: a 1 MW, 2 MWh battery that buys the two cheapest hours of each day and "
+              "sells the two dearest at a 90% round trip, spread over the 24 hours. Falls in Britain, the Baltic states and "
+              "Germany are dated as in 5.1, from the grid operators' auction results.")
+    tipped = holds(f9["low"] > .3 and f9["high"] < 1.5 and f9["hit"] >= .85 * f9["n"] and se9.cover.between(.3, 1.5).all(),
+                   f"In Sweden and Finland, every count where batteries covered less than {f9['low']:.2f} of what was bought came "
+                   f"before that market's fall, and every count above {f9['high']:.2f} came after it ({see(9)}). Batteries "
+                   f"covering what is bought tells which side of the fall a count is on in {f9['hit']} of {f9['n']} counts. On a "
+                   f"straight line between the counts, they covered {se9.cover.min():.2f} to {se9.cover.max():.2f} of it when "
+                   f"each Swedish market fell ({tsee(5)}).")
+    dn = A9[A9.market == "mFRR down SE"].iloc[0]
+    cm = C9[C9.market == "mFRR down SE"].assign(date=lambda d: pd.to_datetime(d.date)).set_index("date")
+    m_lo, m_hi = cm[cm.index < pd.Timestamp(dn.fell)].iloc[-1], cm[cm.index > pd.Timestamp(dn.fell)].iloc[0]
+    sw_mfrr = holds(m_lo.cover < .5 < 1 < m_hi.cover,
+                    f"Sweden's mFRR markets are the newest case. Batteries approved for mFRR down went from {m_lo.batteries:,.0f} MW "
+                    f"in {m_lo.name:%B %Y} to {m_hi.batteries:,.0f} MW in {m_hi.name:%B %Y}, against about {m_hi.bought:,.0f} MW "
+                    f"bought, and the first Swedish zones fell in {pd.Timestamp(dn.fell):%B %Y}.")
+    gb = tp("at_falls.csv").set_index("market")
+    capw = tp("britain_cap.csv").iloc[0]
+    g6 = gb[gb.index.str.endswith(" GB")]
+    yr = g6.fell.map(pd.Timestamp).dt.year
+    britain = holds(capw["cover low"] > 1 and g6["cover all dynamic services"].between(.8, 1.3).all() and set(yr) == {2022, 2023},
+                    f"Britain's Dynamic Containment low stayed at its £17 cap for {capw['weeks at the cap']:.0f} weeks while all "
+                    f"British batteries already came to {capw['cover low']:.1f} to {capw['cover high']:.1f} times its volume: they "
+                    "were spread over several services. It fell in "
+                    f"{pd.Timestamp(gb.loc['DCL GB', 'fell']):%B %Y}"
+                    + "".join(f", with {GB_NAME[m.split()[0]]}" for m in g6.index[(yr == 2022) & (g6.index != 'DCL GB')])
+                    + f"; {words(GB_NAME[m.split()[0]] for m in g6.index[yr == 2023])} fell in {months(g6.fell[yr == 2023])}, as NESO "
+                    f"moved them to a new auction platform. At each of the {len(g6)} British falls the batteries came to "
+                    f"{g6['cover all dynamic services'].min():.2f} to {g6['cover all dynamic services'].max():.2f} times the six "
+                    "dynamic services together.")
+    R10, f10f = f10["R"], f10["f"]
+    rb, ra = f10f["ratio before"].median(), f10f["ratio after"].median()
+    both = f10f[f10f.kind == "both ways"]
+    one = f10f[f10f.kind == "one way"]
+    hy, ot = one[one.zone.isin(HYDRO)], one[~one.zone.isin(HYDRO)]
+    give = holds(rb > 2 * ra and .5 < ot["ratio after"].median() < 1.5 and hy["ratio after"].median() > 2 * ot["ratio after"].median()
+                 and (both["ratio after"] > ot["ratio after"].median()).all(),
+                 f"In the 26 weeks before each of the {len(f10f)} clear falls, the reserve price was a median {rb:.1f} times what a "
+                 f"battery gives up in the day-ahead market, and after the fall {ra:.1f} times ({see(10)}). Where day-ahead prices "
+                 f"swing, one-way products ended at a median {ot['ratio after'].median():.2f} times: close to what a battery gives "
+                 "up. In the hydro zones of northern Sweden and Norway, where day-ahead prices barely move and a battery gives up "
+                 f"only {hy['give-up after'].min():.0f} to {hy['give-up after'].max():.0f} EUR per MW and hour, they stay at "
+                 f"{hy['ratio after'].median():.1f} times; there something other than the battery's day-ahead trade sets the floor. "
+                 f"Products that need room both ways settle higher: "
+                 f"{words(f'{pretty(s)} at {v:.1f}' for s, v in zip(both.series, both['ratio after']))}.")
+    D11 = f11["D"]
+    pre, post = D11[D11.year <= 2021], D11[D11.year >= 2022]
+    cross = D11[D11["FCR cover"] >= 1].year.min()
+    fleet_de = tp("germany_batteries.csv", parse_dates=["month"]).set_index("month").mw
+    afrr_mw = D11["aFRR bought"].dropna().mean()
+    afrr_cross = fleet_de[fleet_de >= afrr_mw].index.min()
+    germany = holds(pre["FCR ratio"].min() > post["FCR ratio"].max() and cross <= 2022,
+                    "Germany shows how the euros can hide a fall. Its FCR price was "
+                    f"{pre['FCR ratio'].min():.1f} to {pre['FCR ratio'].max():.1f} times what a battery gives up from {pre.year.min()} "
+                    f"to {pre.year.max()}, and {post['FCR ratio'].min():.1f} to {post['FCR ratio'].max():.1f} times from "
+                    f"{post.year.min()}, after batteries of 1 MW or more passed the {D11['FCR bought'].mean():.0f} MW Germany buys in "
+                    f"{cross} ({see(11)}). In euros the price rose, because German day-ahead prices swing more: a battery gave up "
+                    f"{D11['give-up'].iloc[0]:.1f} EUR per MW and hour in {D11.year.iloc[0]} and {D11['give-up'].iloc[-1]:.1f} in "
+                    f"{D11.year.iloc[-1]}. German aFRR, where batteries passed the {afrr_mw:,.0f} MW bought in {afrr_cross:%B %Y}, "
+                    "has no clear fall yet.")
+    hi_now = R10[(~R10.clear) & (R10["ratio now"] >= 2.5)].sort_values("ratio now", ascending=False)
+    still = (f"Markets with no clear fall that still pay {hi_now['ratio now'].min():.1f} times or more what a battery gives up, "
+             f"over the last 52 weeks: {words(f'{pretty(s)} ({v:.1f})' for s, v in zip(hi_now.series, hi_now['ratio now']))}. "
+             "If batteries keep coming, these are the ones with room to fall.")
+
     # what goes up front
     lo_r, hi_r = min(r3, lr, *f2["other"]) - 1, max(r3, lr, *f2["other"]) - 1
     cb, ca = cov["cover before"], cov["cover after"]
@@ -894,9 +1080,16 @@ def article(built):
         ("", "The same, 8 weeks after it is spotted", pct(tl["8 weeks on"])),
         ("", "Swedish batteries approved, against what is bought",
          f"{span(cb.min(), cb.max())} the January before each fall, {span(ca.min(), ca.max())} the January after"),
+        ("What times them", "Batteries over MW bought, Swedish and Finnish counts",
+         f"every count under {f9['low']:.2f} before the fall, every count over {f9['high']:.2f} after it"),
+        ("", "Reserve price over what a battery gives up in the day-ahead market",
+         f"median {rb:.1f} before a fall, {ra:.1f} after ({len(f10f)} falls); {ot['ratio after'].median():.2f} where day-ahead "
+         f"prices swing, {hy['ratio after'].median():.1f} in the northern hydro zones"),
+        ("", "German FCR, the same", f"{pre['FCR ratio'].min():.1f} to {pre['FCR ratio'].max():.1f} until {pre.year.max()}, "
+                                     f"{post['FCR ratio'].min():.1f} to {post['FCR ratio'].max():.1f} from {post.year.min()}"),
     ], columns=["", "What", "Result"])
     main_table = numbered(1, main, "The main results. Day ahead: pooled over the series, tested in section 4. The falls: "
-                                   "section 5.", cls="wrap main")
+                                   "section 5; what times them: 5.6.", cls="wrap main")
 
     # the abstract: four small charts, few words
     yl, share, best_r = a["a / b"], bt["s"], min(r3, lr, *f2["other"])
@@ -906,8 +1099,6 @@ def article(built):
     p2 = bars([("day-ahead trading only", share["day-ahead only"] * 100, PALE),
                ("reserves, yesterday's price", share["yesterday"] * 100, BEIGE), ("reserves, LEAR", bt["lear"] * 100, BLUE),
                ("reserves, the average", share["combination"] * 100, AMBER)], "", 170, mt=8)
-    p4 = bars([("best sign when it starts", spot.max() * 100, VIOLET), ("all signs in one model", allm.auc * 100, VIOLET),
-               ("the price 8 weeks later", tl["8 weeks on"] * 100, VIOLET)], "", 155, mt=24, mark=(50, "a coin"))
     va = [("A day ahead", f"{nd} days in 2026", [
               (holds(best_r > 1 and n["best"]["p holm"] >= .05,
                      f"A simple model (LEAR) beats yesterday's price by {pct(1 - yl)}. Only an average of three does better."), p1,
@@ -918,14 +1109,15 @@ def article(built):
           ("Over the years", f"{W.index[0]:%Y} to {W.index[-1]:%Y}", [
               (f"Prices fell by half or more in {n_half} of {n_s} series, most within weeks.", mini_falls(c, W),
                "Each series' price against its level before the fall, by weeks from the fall."),
-              ("When a drop starts, a lasting one looks like a passing one.", p4,
-               "How often a drop that lasted is told from one that came back.")])]
+              (holds(f9["low"] > .3 and f9["high"] < 1.5, "They fell once batteries could cover about what each market buys."),
+               cover_dots(C9, A9, 230, mt=24, size=8, legend=False, ticks=(.1, .3, 1, 3)),
+               "Batteries over MW bought at each count, Sweden and Finland (log scale). Filled: already fallen. Diamond: the fall.")])]
     grid = "".join(f"<div class='vrow'>{t}<span>{sub}</span></div>"
                    + "".join(f"<div class='vp'><div class='vh'>{h}</div>{ch}<div class='vc'>{cp}</div></div>"
                              for h, ch, cp in panels) for t, sub, panels in va)
     abstract = ("<p>Batteries in the Nordics earn most of their money selling reserve capacity in daily auctions.</p>"
                 f"<div class='va'>{grid}</div><p>So the day-ahead forecast is the easy part. The falls decide what a battery "
-                "earns, and the prices give no warning of them.</p>")
+                "earns. The prices give no warning of them; the battery counts do.</p>")
     intro = ["A battery in the Nordics earns most of its money by selling capacity to the grid operators as reserves: FCR, "
              "aFRR and mFRR. The auctions for a day close the day before, so the owner needs a forecast of each hour's price. "
              "Over the years the bigger question is whether these prices hold up as more batteries join. Published work "
@@ -935,7 +1127,9 @@ def article(built):
              "The data are the hourly reserve capacity prices that Energinet, Svenska kraftnät and Fingrid publish: aFRR up "
              "and down in the Nordic bidding zones, mFRR up in DK1 and DK2, and FCR in Sweden, Finland and DK1. The day-ahead "
              f"part uses {len(SERIES)} series from 2022 to {long_day(t1)}. The part on the falls uses weekly means of {n_s} "
-             "series from 2023, with Svenska kraftnät's counts of the batteries approved for each FCR product.",
+             "series from 2023, with Svenska kraftnät's counts of the batteries approved for each product. To time the falls "
+             "they are set against battery counts and against what a battery gives up in the day-ahead market, with the "
+             "falls in Britain, the Baltic states and Germany beside them.",
              "A day ahead, the benchmark is LEAR, a lasso per hour that is the usual benchmark for day-ahead power prices "
              "(Lago et al., 2021). It is tested against yesterday's price and against regime-switching models, which are "
              "built for prices that jump between calm and stressed spells (Huisman and Mahieu, 2003; Mount et al., 2006) but "
@@ -946,10 +1140,14 @@ def article(built):
              "A day ahead, LEAR beats yesterday's price on every series and no other model beats it, except a plain average "
              "of three models by a little. A better forecast changes what a battery earns very little. Over the years, prices "
              "fell by half or more in most series, quickly and at different times: Swedish FCR in 2024, Finnish FCR and most "
-             f"of aFRR in 2025. When a drop starts, one that lasts looks like one that passes. {tsee(1)} has the numbers.",
+             f"of aFRR in 2025. When a drop starts, one that lasts looks like one that passes. The markets fell once the "
+             "batteries that can serve them could cover about what they buy, and after a fall the price drops close to what a "
+             "battery could earn trading day-ahead instead, wherever day-ahead prices swing. "
+             f"{tsee(1)} has the numbers.",
              "So the day-ahead price is the easy part, and a simple model does about as well as any. Next to the falls, the "
-             "gain from a better day-ahead forecast is small, and the prices give no warning of the falls. Dating them would "
-             "take counts of the batteries that can deliver each product, market by market and more often than once a year."]
+             "gain from a better day-ahead forecast is small. The prices give no warning of the falls, but the battery counts do: "
+             "a market tips when the batteries that can serve it reach about the volume it buys, and where day-ahead prices "
+             "swing a lot, as in Germany, it can tip without looking like it in euros."]
     markets = ["The Nordic grid operators buy reserve capacity in daily auctions for the next day. There has been a common Nordic "
                "aFRR market since December 2022, and DK1 has had its own daily aFRR market since October 2024. mFRR capacity has "
                "been bought in DK1 and DK2 since 2023 and in a common Nordic market since November 2024. FCR-N and FCR-D are "
@@ -960,7 +1158,9 @@ def article(built):
                f"FCR, {len(SERIES)} series in all. For the falls, Finland's FCR prices come from Fingrid's hourly FCR market "
                "(hours where nothing was bought are left out), with Fingrid's and Svenska kraftnät's offered and bought volumes. "
                "Battery capacity per product comes from Svenska kraftnät's counts of the batteries approved to deliver each "
-               "reserve.",
+               "reserve. For timing the falls: Svenska kraftnät's and Fingrid's mFRR capacity markets, NESO's dynamic response "
+               "auctions with Britain's planning database, the Baltic grid operators' reports to ENTSO-E, regelleistung.net with Germany's "
+               "market register, and day-ahead prices from ENTSO-E and Elexon.",
                f"One series, {series_name(*DROP)}, is left out of the pooled day-ahead tests. Its price averaged {x.real.mean():.2f} "
                f"EUR per MW and hour in the test and {pct((x.real == x.yesterday).mean())} of its hours equal the day before, so "
                "yesterday's error is close to 0 and every ratio to it explodes. In the part on the falls it stays: being near 0 "
@@ -989,17 +1189,19 @@ def article(built):
                   "The falls matter more. Next to a price that loses half its level in a few weeks, a day-ahead forecast that is "
                   "a few percent better is a detail. The falls cannot be read from the prices: when a drop starts, one that "
                   f"lasts looks like one that passes, and two months on the price still sorts them wrong "
-                  f"{pct(1 - tl['8 weeks on'])} of the time. The volume offered barely moved either. What could date them is the "
-                  "battery capacity that can "
-                  "deliver each product, market by market, as it grows. Sweden counts it about once a year; elsewhere the counts "
-                  "are patchy or missing. With monthly counts the question becomes one for forecasting: at what battery share "
-                  "does a market tip over, and is that share the same across products and countries?",
+                  f"{pct(1 - tl['8 weeks on'])} of the time. The volume offered barely moved either. The battery counts do date "
+                  "them. In Sweden and Finland each market fell once the batteries approved for it reached about what it buys, "
+                  "Swedish mFRR included, and in Britain and Germany the falls came after their batteries passed the volume "
+                  "too. After a fall the price drops close to what a battery could earn trading day-ahead instead, so where "
+                  "day-ahead prices swing a lot a fallen market still pays well in euros. Counts more often than once a year, "
+                  "per product and market, would turn this into a forecast.",
                   f"There are limits. The day-ahead test is one window of {nd} days in summer and autumn. The first run used each "
                   "day's published demand, which for mFRR, FCR-N and FCR-D is only out after the auctions; the numbers here are "
                   "from a rerun with the day before's demand, and the table at the end has both. The newer models were added "
                   "after the first results were in, on the same days. The battery is paid as cleared, always accepted and never "
                   f"activated. {steps} The {n_afrr} aFRR series trade in one Nordic market, so their falls are not independent, "
-                  f"and only the Swedish FCR falls can be set against battery counts. {revised}",
+                  "and the battery counts are yearly in Sweden, year ends up to 2024 in Finland and only totals in Britain and "
+                  f"Germany, which also count batteries that do not offer in the market. {revised}",
                   holds(mcs > .9,
                         "The inference is where I am least sure. The day-ahead series are pooled by scaling each series' loss by "
                         "yesterday's price's and averaging per day; a panel test may do better, and the scaling breaks when a "
@@ -1030,6 +1232,9 @@ def article(built):
             + "<h3>5.3 A drop that lasts looks like one that passes</h3>" + paras(blind, alike) + figure(7, f7)
             + "<h3>5.4 Batteries in Sweden</h3>" + paras(fell, cover, cause) + figure(8, f8)
             + "<h3>5.5 Sweden and Finland</h3>" + paras(same) + table_nordic(4)
+            + "<h3>5.6 What times the falls</h3>" + paras(timing, tipped) + figure(9, f9)
+            + paras(sw_mfrr, britain) + table_tipping(5, f9, TF)
+            + paras(give) + figure(10, f10) + paras(germany) + figure(11, f11) + paras(still)
             + "<h2>6. Discussion</h2>" + paras(*discussion)
             + appendix)
     return cite(body) + references()
@@ -1121,7 +1326,7 @@ def render(body, built):
 <body>
 <header><a href="https://jacobazu.github.io/">jacobazu.github.io</a><a href="{GITHUB}" aria-label="GitHub">{ICON}</a></header>
 <article>{body}</article>
-<footer>Updated {pd.Timestamp(built).tz_convert('Europe/Copenhagen'):%d %b %Y %H:%M} (Danish time). Data: Energi Data Service (Energinet), Svenska kraftnät, Fingrid (CC BY 4.0). <a href="{RULES}">Rules</a></footer>
+<footer>Updated {pd.Timestamp(built).tz_convert('Europe/Copenhagen'):%d %b %Y %H:%M} (Danish time). Data: Energi Data Service (Energinet), Svenska kraftnät, Fingrid (CC BY 4.0), NESO, DESNZ, the Baltic TSOs, regelleistung.net, Bundesnetzagentur, ENTSO-E, Elexon. <a href="{RULES}">Rules</a></footer>
 </body>
 </html>
 """
