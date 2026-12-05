@@ -1,0 +1,13 @@
+market,region,fell,counted,batteries,bought,cover,cover last count,cover next count,cover all dynamic services
+FCR-N SE,Sweden,2024-08-18,"approved for the product, yearly",85.41,205.035,0.417,0.049,0.634,
+FCR-D up SE,Sweden,2024-07-14,"approved for the product, yearly",362.377,487.364,0.744,0.164,1.252,
+FCR-D down SE,Sweden,2024-07-21,"approved for the product, yearly",341.475,342.7,0.996,0.175,1.663,
+mFRR up SE,Sweden,2026-03-01,"approved for the product, yearly",1312.106,1001.664,1.31,1.188,1.752,
+mFRR down SE,Sweden,2025-10-12,"approved for the product, yearly",905.863,1003.715,0.903,0.12,1.126,
+FCR-N FI,Finland,2025-03-23,"approved for the product, year end",,126.0,,0.841,,
+FCR-D up FI,Finland,2025-10-12,"approved for the product, year end",,295.0,,0.403,,
+DCL GB,Britain,2022-10-30,"all batteries, planning database",1674.59,769.207,2.177,,,1.115
+DCH GB,Britain,2023-10-22,"all batteries, planning database",2573.65,1169.612,2.2,,,0.993
+DMH GB,Britain,2023-11-12,"all batteries, planning database",2573.65,75.123,34.259,,,0.971
+DRL GB,Britain,2022-10-02,"all batteries, planning database",1644.59,19.904,82.628,,,1.157
+DRH GB,Britain,2023-11-05,"all batteries, planning database",2573.65,194.369,13.241,,,0.98
