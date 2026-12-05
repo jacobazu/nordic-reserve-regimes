@@ -227,6 +227,7 @@ def main():
     Y, O, B = load()
     assert Y.shape[1] == 33, Y.shape
     Y.round(4).to_csv(OUT / "weekly.csv", index_label="week")
+    B.round(1).to_csv(OUT / "bought.csv", index_label="week")   # fcr MW bought, for tipping.py
     L = np.log(Y.clip(lower=.1))   # below 0.1 EUR set to 0.1
     F = falls(L)
     D = drops(L)
