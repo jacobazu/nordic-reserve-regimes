@@ -1,0 +1,101 @@
+sample,scheme,model,against,log score difference,5%,95%,groups
+all markets,leave out region and family,M1 prices,M0 base rate,-0.01043,-0.02812,0.00789,16
+all markets,leave out region and family,M2 early warning,M0 base rate,0.00277,-0.00334,0.0076,16
+all markets,leave out region and family,M2 early warning,M1 prices,0.01319,-0.00539,0.02961,16
+all markets,leave out region and family,M3 headroom,M0 base rate,0.01014,-0.00811,0.02904,16
+all markets,leave out region and family,M3 headroom,M1 prices,0.02056,-0.00668,0.04438,16
+all markets,leave out region and family,one input: change 3m,M0 base rate,-0.00186,-0.00457,0.0007,16
+all markets,leave out region and family,one input: from 12m high,M0 base rate,0.0006,-0.0016,0.00314,16
+all markets,leave out region and family,one input: log variance,M0 base rate,-0.00824,-0.0229,0.00767,16
+all markets,leave out region and family,one input: variance trend,M0 base rate,-0.0009,-0.00645,0.00334,16
+all markets,leave out region and family,one input: autocorrelation trend,M0 base rate,0.00339,0.00094,0.00646,16
+all markets,leave out region,M1 prices,M0 base rate,-0.01464,-0.02805,-0.00472,7
+all markets,leave out region,M2 early warning,M0 base rate,0.00147,-0.00431,0.0087,7
+all markets,leave out region,M2 early warning,M1 prices,0.01611,0.00369,0.03331,7
+all markets,leave out region,M3 headroom,M0 base rate,0.01341,-0.00374,0.03473,7
+all markets,leave out region,M3 headroom,M1 prices,0.02805,0.00884,0.05413,7
+all markets,leave out region,one input: change 3m,M0 base rate,-0.00211,-0.00423,0.00059,7
+all markets,leave out region,one input: from 12m high,M0 base rate,-0.00052,-0.00172,0.001,7
+all markets,leave out region,one input: log variance,M0 base rate,-0.01068,-0.02212,-0.00301,7
+all markets,leave out region,one input: variance trend,M0 base rate,-0.00095,-0.0051,0.00437,7
+all markets,leave out region,one input: autocorrelation trend,M0 base rate,0.00107,0.00041,0.00208,7
+markets with a battery count,leave out region and family,M1 prices,M0 base rate,-0.06748,-0.0956,-0.02521,5
+markets with a battery count,leave out region and family,M2 early warning,M0 base rate,0.01463,-0.00517,0.03063,5
+markets with a battery count,leave out region and family,M2 early warning,M1 prices,0.0821,0.03304,0.10962,5
+markets with a battery count,leave out region and family,M3 headroom,M0 base rate,-0.06154,-0.10093,-0.02863,5
+markets with a battery count,leave out region and family,M3 headroom,M1 prices,0.00593,-0.03808,0.04207,5
+markets with a battery count,leave out region and family,M4 batteries,M0 base rate,-0.0332,-0.05392,-0.00164,5
+markets with a battery count,leave out region and family,M4 batteries,M1 prices,0.03427,0.01128,0.05595,5
+markets with a battery count,leave out region and family,M5 batteries and headroom,M0 base rate,-0.04728,-0.08791,-0.00477,5
+markets with a battery count,leave out region and family,M5 batteries and headroom,M1 prices,0.0202,-0.01715,0.05756,5
+markets with a battery count,leave out region and family,"M4 batteries, date counted",M0 base rate,-0.03221,-0.05521,0.0028,5
+markets with a battery count,leave out region and family,"M4 batteries, date counted",M1 prices,0.03527,0.01522,0.05413,5
+markets with a battery count,leave out region and family,"M5 batteries and headroom, date counted",M0 base rate,-0.0476,-0.08641,-0.00403,5
+markets with a battery count,leave out region and family,"M5 batteries and headroom, date counted",M1 prices,0.01987,-0.01627,0.05491,5
+markets with a battery count,leave out region and family,M4 placebo: a line in time,M0 base rate,-0.01852,-0.09595,0.02825,5
+markets with a battery count,leave out region and family,M4 placebo: a line in time,M1 prices,0.04896,-0.02107,0.08424,5
+markets with a battery count,leave out region,M1 prices,M0 base rate,-0.07916,-0.08284,-0.0758,4
+markets with a battery count,leave out region,M2 early warning,M0 base rate,0.00921,-0.01177,0.03578,4
+markets with a battery count,leave out region,M2 early warning,M1 prices,0.08837,0.0689,0.11213,4
+markets with a battery count,leave out region,M3 headroom,M0 base rate,-0.04297,-0.05255,-0.02372,4
+markets with a battery count,leave out region,M3 headroom,M1 prices,0.03619,0.02896,0.05167,4
+markets with a battery count,leave out region,M4 batteries,M0 base rate,0.38477,-0.04323,0.8473,4
+markets with a battery count,leave out region,M4 batteries,M1 prices,0.46393,0.03284,0.92971,4
+markets with a battery count,leave out region,M5 batteries and headroom,M0 base rate,0.5418,-0.02946,1.13604,4
+markets with a battery count,leave out region,M5 batteries and headroom,M1 prices,0.62096,0.04691,1.21835,4
+markets with a battery count,leave out region,"M4 batteries, date counted",M0 base rate,0.37864,-0.04414,0.83452,4
+markets with a battery count,leave out region,"M4 batteries, date counted",M1 prices,0.4578,0.03193,0.91693,4
+markets with a battery count,leave out region,"M5 batteries and headroom, date counted",M0 base rate,0.50279,-0.03064,1.05743,4
+markets with a battery count,leave out region,"M5 batteries and headroom, date counted",M1 prices,0.58195,0.04573,1.13975,4
+markets with a battery count,leave out region,M4 placebo: a line in time,M0 base rate,-0.03846,-0.1233,0.0159,4
+markets with a battery count,leave out region,M4 placebo: a line in time,M1 prices,0.0407,-0.04791,0.0918,4
+"all markets, flagged falls out",leave out region and family,M1 prices,M0 base rate,0.00869,0.00119,0.01862,15
+"all markets, flagged falls out",leave out region and family,M2 early warning,M0 base rate,0.01093,0.00605,0.01502,15
+"all markets, flagged falls out",leave out region and family,M2 early warning,M1 prices,0.00224,-0.00912,0.00998,15
+"all markets, flagged falls out",leave out region and family,M3 headroom,M0 base rate,0.00998,0.00487,0.01679,15
+"all markets, flagged falls out",leave out region and family,M3 headroom,M1 prices,0.00129,-0.00723,0.00937,15
+"all markets, flagged falls out",leave out region and family,one input: change 3m,M0 base rate,0.00045,-0.00048,0.00144,15
+"all markets, flagged falls out",leave out region and family,one input: from 12m high,M0 base rate,0.00364,0.00154,0.00635,15
+"all markets, flagged falls out",leave out region and family,one input: log variance,M0 base rate,0.00206,-0.00263,0.00796,15
+"all markets, flagged falls out",leave out region and family,one input: variance trend,M0 base rate,0.00646,0.00169,0.00993,15
+"all markets, flagged falls out",leave out region and family,one input: autocorrelation trend,M0 base rate,0.0048,0.00128,0.00936,15
+"all markets, flagged falls out",leave out region,M1 prices,M0 base rate,0.00388,-0.00194,0.00882,7
+"all markets, flagged falls out",leave out region,M2 early warning,M0 base rate,0.00742,0.00349,0.01097,7
+"all markets, flagged falls out",leave out region,M2 early warning,M1 prices,0.00353,-0.00304,0.0119,7
+"all markets, flagged falls out",leave out region,M3 headroom,M0 base rate,0.01141,0.0054,0.01634,7
+"all markets, flagged falls out",leave out region,M3 headroom,M1 prices,0.00752,0.00249,0.01368,7
+"all markets, flagged falls out",leave out region,one input: change 3m,M0 base rate,0.00048,-0.00036,0.00172,7
+"all markets, flagged falls out",leave out region,one input: from 12m high,M0 base rate,0.00141,0.00038,0.00314,7
+"all markets, flagged falls out",leave out region,one input: log variance,M0 base rate,0.00132,-0.0036,0.00546,7
+"all markets, flagged falls out",leave out region,one input: variance trend,M0 base rate,0.00607,0.00258,0.00905,7
+"all markets, flagged falls out",leave out region,one input: autocorrelation trend,M0 base rate,0.00087,-0.00018,0.00321,7
+"markets with a battery count, flagged falls out",leave out region and family,M1 prices,M0 base rate,0.01996,-0.01536,0.07519,4
+"markets with a battery count, flagged falls out",leave out region and family,M2 early warning,M0 base rate,0.04558,-0.01138,0.07799,4
+"markets with a battery count, flagged falls out",leave out region and family,M2 early warning,M1 prices,0.02562,-0.06353,0.0794,4
+"markets with a battery count, flagged falls out",leave out region and family,M3 headroom,M0 base rate,0.11632,0.05185,0.15703,4
+"markets with a battery count, flagged falls out",leave out region and family,M3 headroom,M1 prices,0.09635,0.01304,0.15929,4
+"markets with a battery count, flagged falls out",leave out region and family,M4 batteries,M0 base rate,0.03933,0.01524,0.08353,4
+"markets with a battery count, flagged falls out",leave out region and family,M4 batteries,M1 prices,0.01937,-0.00915,0.05624,4
+"markets with a battery count, flagged falls out",leave out region and family,M5 batteries and headroom,M0 base rate,0.10866,0.04548,0.1419,4
+"markets with a battery count, flagged falls out",leave out region and family,M5 batteries and headroom,M1 prices,0.0887,-0.00449,0.14072,4
+"markets with a battery count, flagged falls out",leave out region and family,"M4 batteries, date counted",M0 base rate,0.03625,0.01263,0.07601,4
+"markets with a battery count, flagged falls out",leave out region and family,"M4 batteries, date counted",M1 prices,0.01629,-0.02668,0.06168,4
+"markets with a battery count, flagged falls out",leave out region and family,"M5 batteries and headroom, date counted",M0 base rate,0.10739,0.06071,0.13997,4
+"markets with a battery count, flagged falls out",leave out region and family,"M5 batteries and headroom, date counted",M1 prices,0.08743,-0.00562,0.13917,4
+"markets with a battery count, flagged falls out",leave out region and family,M4 placebo: a line in time,M0 base rate,0.0043,-0.01274,0.02943,4
+"markets with a battery count, flagged falls out",leave out region and family,M4 placebo: a line in time,M1 prices,-0.01566,-0.04973,0.01699,4
+"markets with a battery count, flagged falls out",leave out region,M1 prices,M0 base rate,0.00577,-0.0007,0.01011,3
+"markets with a battery count, flagged falls out",leave out region,M2 early warning,M0 base rate,0.03649,0.00489,0.05422,3
+"markets with a battery count, flagged falls out",leave out region,M2 early warning,M1 prices,0.03072,0.00502,0.04513,3
+"markets with a battery count, flagged falls out",leave out region,M3 headroom,M0 base rate,0.08748,0.02876,0.12438,3
+"markets with a battery count, flagged falls out",leave out region,M3 headroom,M1 prices,0.08171,0.0289,0.11949,3
+"markets with a battery count, flagged falls out",leave out region,M4 batteries,M0 base rate,1.94265,0.00839,4.21778,3
+"markets with a battery count, flagged falls out",leave out region,M4 batteries,M1 prices,1.93688,0.00909,4.21098,3
+"markets with a battery count, flagged falls out",leave out region,M5 batteries and headroom,M0 base rate,2.06258,0.07411,4.36595,3
+"markets with a battery count, flagged falls out",leave out region,M5 batteries and headroom,M1 prices,2.05681,0.07481,4.35914,3
+"markets with a battery count, flagged falls out",leave out region,"M4 batteries, date counted",M0 base rate,1.49978,0.00801,3.25268,3
+"markets with a battery count, flagged falls out",leave out region,"M4 batteries, date counted",M1 prices,1.49401,0.00872,3.24587,3
+"markets with a battery count, flagged falls out",leave out region,"M5 batteries and headroom, date counted",M0 base rate,1.56788,0.07499,3.28591,3
+"markets with a battery count, flagged falls out",leave out region,"M5 batteries and headroom, date counted",M1 prices,1.56211,0.07569,3.2791,3
+"markets with a battery count, flagged falls out",leave out region,M4 placebo: a line in time,M0 base rate,0.00561,-0.01559,0.02479,3
+"markets with a battery count, flagged falls out",leave out region,M4 placebo: a line in time,M1 prices,-0.00016,-0.01552,0.01798,3

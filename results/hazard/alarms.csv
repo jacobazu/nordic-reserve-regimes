@@ -1,0 +1,19 @@
+sample,model,line,false alarms per market-year,falls warned,falls
+all markets,M0 base rate,0.4095,0.0,0,58
+all markets,M1 prices,0.4095,0.2067,9,58
+all markets,M2 early warning,0.4095,0.0,0,58
+all markets,M3 headroom,0.4095,0.0653,0,58
+all markets,one input: change 3m,0.4095,0.0,0,58
+all markets,one input: from 12m high,0.4095,0.0,0,58
+all markets,one input: log variance,0.4095,0.0326,2,58
+all markets,one input: variance trend,0.4095,0.0,0,58
+all markets,one input: autocorrelation trend,0.4095,0.0,0,58
+markets with a battery count,M0 base rate,0.4868,0.0,0,25
+markets with a battery count,M1 prices,0.4868,0.3861,4,25
+markets with a battery count,M2 early warning,0.4868,0.2574,2,25
+markets with a battery count,M3 headroom,0.4868,0.193,2,25
+markets with a battery count,M4 batteries,0.4868,0.2574,4,25
+markets with a battery count,M5 batteries and headroom,0.4868,0.2574,2,25
+markets with a battery count,"M4 batteries, date counted",0.4868,0.7399,4,25
+markets with a battery count,"M5 batteries and headroom, date counted",0.4868,0.2574,4,25
+markets with a battery count,M4 placebo: a line in time,0.4868,0.2574,2,25

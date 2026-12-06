@@ -1,0 +1,8 @@
+input,sample,skill over base rate,beats prices,interval against base rate,placebo p,beats a line in time,answer
+M4 batteries,markets with a battery count,0.0548,False,0.0016 to 0.0539,0.001,True,"points the right way, too few falls to tell"
+M5 batteries and headroom,markets with a battery count,0.078,False,0.0048 to 0.0879,,True,"points the right way, too few falls to tell"
+"M4 batteries, date counted",markets with a battery count,0.0531,False,-0.0028 to 0.0552,,True,"points the right way, too few falls to tell"
+"M5 batteries and headroom, date counted",markets with a battery count,0.0785,False,0.0040 to 0.0864,,True,"points the right way, too few falls to tell"
+M1 prices,all markets,0.0201,,-0.0079 to 0.0281,,,"points the right way, too few falls to tell"
+M2 early warning,all markets,-0.0053,,-0.0076 to 0.0033,,,no warning
+M3 headroom,all markets,-0.0196,,-0.0290 to 0.0081,,,no warning

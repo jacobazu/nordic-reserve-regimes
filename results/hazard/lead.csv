@@ -1,0 +1,748 @@
+series,wave,months ahead,sample,model
+DCL GB,Britain GB dynamic 2022-09,0,all markets,M0 base rate
+DCL GB,Britain GB dynamic 2025-12,0,all markets,M0 base rate
+DMH GB,Britain GB dynamic 2022-09,0,all markets,M0 base rate
+DMH GB,Britain GB dynamic 2023-11,0,all markets,M0 base rate
+DMH GB,Britain GB dynamic 2025-12,0,all markets,M0 base rate
+DRH GB,Britain GB dynamic 2023-11,0,all markets,M0 base rate
+DRL GB,Britain GB dynamic 2022-09,0,all markets,M0 base rate
+FCR LV,Baltic states FCR 2025-10,0,all markets,M0 base rate
+FCR-D down FI,Finland FCR 2024-05,0,all markets,M0 base rate
+FCR-D down FI,Finland FCR 2025-05,0,all markets,M0 base rate
+FCR-D down SE,Sweden FCR 2024-07,0,all markets,M0 base rate
+FCR-D up FI,Finland FCR 2023-11,0,all markets,M0 base rate
+FCR-D up FI,Finland FCR 2025-05,0,all markets,M0 base rate
+FCR-D up SE,Sweden FCR 2023-10,0,all markets,M0 base rate
+FCR-D up SE,Sweden FCR 2024-07,0,all markets,M0 base rate
+FCR-N FI,Finland FCR 2025-05,0,all markets,M0 base rate
+FCR-N SE,Sweden FCR 2024-07,0,all markets,M0 base rate
+aFRR down DK1,Denmark aFRR 2026-03,0,all markets,M0 base rate
+aFRR down DK2,Denmark aFRR 2023-10,0,all markets,M0 base rate
+aFRR down DK2,Denmark aFRR 2024-12,0,all markets,M0 base rate
+aFRR down DK2,Denmark aFRR 2025-07,0,all markets,M0 base rate
+aFRR down FI,Finland aFRR 2025-10,0,all markets,M0 base rate
+aFRR down NO1,Norway aFRR 2023-09,0,all markets,M0 base rate
+aFRR down NO2,Norway aFRR 2023-09,0,all markets,M0 base rate
+aFRR down NO5,Norway aFRR 2023-09,0,all markets,M0 base rate
+aFRR down SE1,Sweden aFRR 2023-10,0,all markets,M0 base rate
+aFRR down SE2,Sweden aFRR 2023-10,0,all markets,M0 base rate
+aFRR down SE3,Sweden aFRR 2023-10,0,all markets,M0 base rate
+aFRR down SE4,Sweden aFRR 2023-10,0,all markets,M0 base rate
+aFRR up DK1,Denmark aFRR 2025-07,0,all markets,M0 base rate
+aFRR up DK2,Denmark aFRR 2025-07,0,all markets,M0 base rate
+aFRR up FI,Finland aFRR 2024-07,0,all markets,M0 base rate
+aFRR up FI,Finland aFRR 2025-10,0,all markets,M0 base rate
+aFRR up LT,Baltic states aFRR 2025-08,0,all markets,M0 base rate
+aFRR up LV,Baltic states aFRR 2025-08,0,all markets,M0 base rate
+aFRR up NO1,Norway aFRR 2025-07,0,all markets,M0 base rate
+aFRR up NO2,Norway aFRR 2025-07,0,all markets,M0 base rate
+aFRR up NO5,Norway aFRR 2025-07,0,all markets,M0 base rate
+aFRR up SE1,Sweden aFRR 2025-11,0,all markets,M0 base rate
+aFRR up SE2,Sweden aFRR 2025-11,0,all markets,M0 base rate
+aFRR up SE3,Sweden aFRR 2025-11,0,all markets,M0 base rate
+aFRR up SE4,Sweden aFRR 2025-07,0,all markets,M0 base rate
+mFRR down FI,Finland mFRR 2025-10,0,all markets,M0 base rate
+mFRR down SE1,Sweden mFRR 2025-08,0,all markets,M0 base rate
+mFRR down SE2,Sweden mFRR 2024-06,0,all markets,M0 base rate
+mFRR down SE3,Sweden mFRR 2024-06,0,all markets,M0 base rate
+mFRR down SE3,Sweden mFRR 2025-08,0,all markets,M0 base rate
+mFRR down SE4,Sweden mFRR 2025-08,0,all markets,M0 base rate
+mFRR up DK2,Denmark mFRR 2026-01,0,all markets,M0 base rate
+mFRR up EE,Baltic states mFRR 2025-06,0,all markets,M0 base rate
+mFRR up FI,Finland mFRR 2025-10,0,all markets,M0 base rate
+mFRR up SE1,Sweden mFRR 2024-06,0,all markets,M0 base rate
+mFRR up SE1,Sweden mFRR 2025-08,0,all markets,M0 base rate
+mFRR up SE2,Sweden mFRR 2024-06,0,all markets,M0 base rate
+mFRR up SE2,Sweden mFRR 2025-08,0,all markets,M0 base rate
+mFRR up SE3,Sweden mFRR 2024-06,0,all markets,M0 base rate
+mFRR up SE3,Sweden mFRR 2025-08,0,all markets,M0 base rate
+mFRR up SE4,Sweden mFRR 2025-08,0,all markets,M0 base rate
+DCL GB,Britain GB dynamic 2022-09,0,all markets,M1 prices
+DCL GB,Britain GB dynamic 2025-12,0,all markets,M1 prices
+DMH GB,Britain GB dynamic 2022-09,0,all markets,M1 prices
+DMH GB,Britain GB dynamic 2023-11,0,all markets,M1 prices
+DMH GB,Britain GB dynamic 2025-12,13,all markets,M1 prices
+DRH GB,Britain GB dynamic 2023-11,0,all markets,M1 prices
+DRL GB,Britain GB dynamic 2022-09,1,all markets,M1 prices
+FCR LV,Baltic states FCR 2025-10,0,all markets,M1 prices
+FCR-D down FI,Finland FCR 2024-05,0,all markets,M1 prices
+FCR-D down FI,Finland FCR 2025-05,0,all markets,M1 prices
+FCR-D down SE,Sweden FCR 2024-07,23,all markets,M1 prices
+FCR-D up FI,Finland FCR 2023-11,0,all markets,M1 prices
+FCR-D up FI,Finland FCR 2025-05,0,all markets,M1 prices
+FCR-D up SE,Sweden FCR 2023-10,0,all markets,M1 prices
+FCR-D up SE,Sweden FCR 2024-07,0,all markets,M1 prices
+FCR-N FI,Finland FCR 2025-05,0,all markets,M1 prices
+FCR-N SE,Sweden FCR 2024-07,0,all markets,M1 prices
+aFRR down DK1,Denmark aFRR 2026-03,0,all markets,M1 prices
+aFRR down DK2,Denmark aFRR 2023-10,0,all markets,M1 prices
+aFRR down DK2,Denmark aFRR 2024-12,0,all markets,M1 prices
+aFRR down DK2,Denmark aFRR 2025-07,0,all markets,M1 prices
+aFRR down FI,Finland aFRR 2025-10,0,all markets,M1 prices
+aFRR down NO1,Norway aFRR 2023-09,0,all markets,M1 prices
+aFRR down NO2,Norway aFRR 2023-09,0,all markets,M1 prices
+aFRR down NO5,Norway aFRR 2023-09,0,all markets,M1 prices
+aFRR down SE1,Sweden aFRR 2023-10,0,all markets,M1 prices
+aFRR down SE2,Sweden aFRR 2023-10,0,all markets,M1 prices
+aFRR down SE3,Sweden aFRR 2023-10,0,all markets,M1 prices
+aFRR down SE4,Sweden aFRR 2023-10,0,all markets,M1 prices
+aFRR up DK1,Denmark aFRR 2025-07,0,all markets,M1 prices
+aFRR up DK2,Denmark aFRR 2025-07,0,all markets,M1 prices
+aFRR up FI,Finland aFRR 2024-07,0,all markets,M1 prices
+aFRR up FI,Finland aFRR 2025-10,0,all markets,M1 prices
+aFRR up LT,Baltic states aFRR 2025-08,1,all markets,M1 prices
+aFRR up LV,Baltic states aFRR 2025-08,1,all markets,M1 prices
+aFRR up NO1,Norway aFRR 2025-07,0,all markets,M1 prices
+aFRR up NO2,Norway aFRR 2025-07,0,all markets,M1 prices
+aFRR up NO5,Norway aFRR 2025-07,0,all markets,M1 prices
+aFRR up SE1,Sweden aFRR 2025-11,0,all markets,M1 prices
+aFRR up SE2,Sweden aFRR 2025-11,0,all markets,M1 prices
+aFRR up SE3,Sweden aFRR 2025-11,0,all markets,M1 prices
+aFRR up SE4,Sweden aFRR 2025-07,0,all markets,M1 prices
+mFRR down FI,Finland mFRR 2025-10,0,all markets,M1 prices
+mFRR down SE1,Sweden mFRR 2025-08,0,all markets,M1 prices
+mFRR down SE2,Sweden mFRR 2024-06,0,all markets,M1 prices
+mFRR down SE3,Sweden mFRR 2024-06,0,all markets,M1 prices
+mFRR down SE3,Sweden mFRR 2025-08,0,all markets,M1 prices
+mFRR down SE4,Sweden mFRR 2025-08,12,all markets,M1 prices
+mFRR up DK2,Denmark mFRR 2026-01,1,all markets,M1 prices
+mFRR up EE,Baltic states mFRR 2025-06,3,all markets,M1 prices
+mFRR up FI,Finland mFRR 2025-10,24,all markets,M1 prices
+mFRR up SE1,Sweden mFRR 2024-06,0,all markets,M1 prices
+mFRR up SE1,Sweden mFRR 2025-08,0,all markets,M1 prices
+mFRR up SE2,Sweden mFRR 2024-06,0,all markets,M1 prices
+mFRR up SE2,Sweden mFRR 2025-08,0,all markets,M1 prices
+mFRR up SE3,Sweden mFRR 2024-06,0,all markets,M1 prices
+mFRR up SE3,Sweden mFRR 2025-08,0,all markets,M1 prices
+mFRR up SE4,Sweden mFRR 2025-08,0,all markets,M1 prices
+DCL GB,Britain GB dynamic 2022-09,0,all markets,M2 early warning
+DCL GB,Britain GB dynamic 2025-12,0,all markets,M2 early warning
+DMH GB,Britain GB dynamic 2022-09,0,all markets,M2 early warning
+DMH GB,Britain GB dynamic 2023-11,0,all markets,M2 early warning
+DMH GB,Britain GB dynamic 2025-12,0,all markets,M2 early warning
+DRH GB,Britain GB dynamic 2023-11,0,all markets,M2 early warning
+DRL GB,Britain GB dynamic 2022-09,0,all markets,M2 early warning
+FCR LV,Baltic states FCR 2025-10,0,all markets,M2 early warning
+FCR-D down FI,Finland FCR 2024-05,0,all markets,M2 early warning
+FCR-D down FI,Finland FCR 2025-05,0,all markets,M2 early warning
+FCR-D down SE,Sweden FCR 2024-07,0,all markets,M2 early warning
+FCR-D up FI,Finland FCR 2023-11,0,all markets,M2 early warning
+FCR-D up FI,Finland FCR 2025-05,0,all markets,M2 early warning
+FCR-D up SE,Sweden FCR 2023-10,0,all markets,M2 early warning
+FCR-D up SE,Sweden FCR 2024-07,0,all markets,M2 early warning
+FCR-N FI,Finland FCR 2025-05,0,all markets,M2 early warning
+FCR-N SE,Sweden FCR 2024-07,0,all markets,M2 early warning
+aFRR down DK1,Denmark aFRR 2026-03,0,all markets,M2 early warning
+aFRR down DK2,Denmark aFRR 2023-10,0,all markets,M2 early warning
+aFRR down DK2,Denmark aFRR 2024-12,0,all markets,M2 early warning
+aFRR down DK2,Denmark aFRR 2025-07,0,all markets,M2 early warning
+aFRR down FI,Finland aFRR 2025-10,0,all markets,M2 early warning
+aFRR down NO1,Norway aFRR 2023-09,0,all markets,M2 early warning
+aFRR down NO2,Norway aFRR 2023-09,0,all markets,M2 early warning
+aFRR down NO5,Norway aFRR 2023-09,0,all markets,M2 early warning
+aFRR down SE1,Sweden aFRR 2023-10,0,all markets,M2 early warning
+aFRR down SE2,Sweden aFRR 2023-10,0,all markets,M2 early warning
+aFRR down SE3,Sweden aFRR 2023-10,0,all markets,M2 early warning
+aFRR down SE4,Sweden aFRR 2023-10,0,all markets,M2 early warning
+aFRR up DK1,Denmark aFRR 2025-07,0,all markets,M2 early warning
+aFRR up DK2,Denmark aFRR 2025-07,0,all markets,M2 early warning
+aFRR up FI,Finland aFRR 2024-07,0,all markets,M2 early warning
+aFRR up FI,Finland aFRR 2025-10,0,all markets,M2 early warning
+aFRR up LT,Baltic states aFRR 2025-08,0,all markets,M2 early warning
+aFRR up LV,Baltic states aFRR 2025-08,0,all markets,M2 early warning
+aFRR up NO1,Norway aFRR 2025-07,0,all markets,M2 early warning
+aFRR up NO2,Norway aFRR 2025-07,0,all markets,M2 early warning
+aFRR up NO5,Norway aFRR 2025-07,0,all markets,M2 early warning
+aFRR up SE1,Sweden aFRR 2025-11,0,all markets,M2 early warning
+aFRR up SE2,Sweden aFRR 2025-11,0,all markets,M2 early warning
+aFRR up SE3,Sweden aFRR 2025-11,0,all markets,M2 early warning
+aFRR up SE4,Sweden aFRR 2025-07,0,all markets,M2 early warning
+mFRR down FI,Finland mFRR 2025-10,0,all markets,M2 early warning
+mFRR down SE1,Sweden mFRR 2025-08,0,all markets,M2 early warning
+mFRR down SE2,Sweden mFRR 2024-06,0,all markets,M2 early warning
+mFRR down SE3,Sweden mFRR 2024-06,0,all markets,M2 early warning
+mFRR down SE3,Sweden mFRR 2025-08,0,all markets,M2 early warning
+mFRR down SE4,Sweden mFRR 2025-08,0,all markets,M2 early warning
+mFRR up DK2,Denmark mFRR 2026-01,0,all markets,M2 early warning
+mFRR up EE,Baltic states mFRR 2025-06,0,all markets,M2 early warning
+mFRR up FI,Finland mFRR 2025-10,0,all markets,M2 early warning
+mFRR up SE1,Sweden mFRR 2024-06,0,all markets,M2 early warning
+mFRR up SE1,Sweden mFRR 2025-08,0,all markets,M2 early warning
+mFRR up SE2,Sweden mFRR 2024-06,0,all markets,M2 early warning
+mFRR up SE2,Sweden mFRR 2025-08,0,all markets,M2 early warning
+mFRR up SE3,Sweden mFRR 2024-06,0,all markets,M2 early warning
+mFRR up SE3,Sweden mFRR 2025-08,0,all markets,M2 early warning
+mFRR up SE4,Sweden mFRR 2025-08,0,all markets,M2 early warning
+DCL GB,Britain GB dynamic 2022-09,0,all markets,M3 headroom
+DCL GB,Britain GB dynamic 2025-12,0,all markets,M3 headroom
+DMH GB,Britain GB dynamic 2022-09,0,all markets,M3 headroom
+DMH GB,Britain GB dynamic 2023-11,0,all markets,M3 headroom
+DMH GB,Britain GB dynamic 2025-12,0,all markets,M3 headroom
+DRH GB,Britain GB dynamic 2023-11,0,all markets,M3 headroom
+DRL GB,Britain GB dynamic 2022-09,0,all markets,M3 headroom
+FCR LV,Baltic states FCR 2025-10,0,all markets,M3 headroom
+FCR-D down FI,Finland FCR 2024-05,0,all markets,M3 headroom
+FCR-D down FI,Finland FCR 2025-05,0,all markets,M3 headroom
+FCR-D down SE,Sweden FCR 2024-07,0,all markets,M3 headroom
+FCR-D up FI,Finland FCR 2023-11,0,all markets,M3 headroom
+FCR-D up FI,Finland FCR 2025-05,0,all markets,M3 headroom
+FCR-D up SE,Sweden FCR 2023-10,0,all markets,M3 headroom
+FCR-D up SE,Sweden FCR 2024-07,0,all markets,M3 headroom
+FCR-N FI,Finland FCR 2025-05,0,all markets,M3 headroom
+FCR-N SE,Sweden FCR 2024-07,0,all markets,M3 headroom
+aFRR down DK1,Denmark aFRR 2026-03,0,all markets,M3 headroom
+aFRR down DK2,Denmark aFRR 2023-10,0,all markets,M3 headroom
+aFRR down DK2,Denmark aFRR 2024-12,0,all markets,M3 headroom
+aFRR down DK2,Denmark aFRR 2025-07,0,all markets,M3 headroom
+aFRR down FI,Finland aFRR 2025-10,0,all markets,M3 headroom
+aFRR down NO1,Norway aFRR 2023-09,0,all markets,M3 headroom
+aFRR down NO2,Norway aFRR 2023-09,0,all markets,M3 headroom
+aFRR down NO5,Norway aFRR 2023-09,0,all markets,M3 headroom
+aFRR down SE1,Sweden aFRR 2023-10,0,all markets,M3 headroom
+aFRR down SE2,Sweden aFRR 2023-10,0,all markets,M3 headroom
+aFRR down SE3,Sweden aFRR 2023-10,0,all markets,M3 headroom
+aFRR down SE4,Sweden aFRR 2023-10,0,all markets,M3 headroom
+aFRR up DK1,Denmark aFRR 2025-07,0,all markets,M3 headroom
+aFRR up DK2,Denmark aFRR 2025-07,0,all markets,M3 headroom
+aFRR up FI,Finland aFRR 2024-07,0,all markets,M3 headroom
+aFRR up FI,Finland aFRR 2025-10,0,all markets,M3 headroom
+aFRR up LT,Baltic states aFRR 2025-08,0,all markets,M3 headroom
+aFRR up LV,Baltic states aFRR 2025-08,0,all markets,M3 headroom
+aFRR up NO1,Norway aFRR 2025-07,0,all markets,M3 headroom
+aFRR up NO2,Norway aFRR 2025-07,0,all markets,M3 headroom
+aFRR up NO5,Norway aFRR 2025-07,0,all markets,M3 headroom
+aFRR up SE1,Sweden aFRR 2025-11,0,all markets,M3 headroom
+aFRR up SE2,Sweden aFRR 2025-11,0,all markets,M3 headroom
+aFRR up SE3,Sweden aFRR 2025-11,0,all markets,M3 headroom
+aFRR up SE4,Sweden aFRR 2025-07,0,all markets,M3 headroom
+mFRR down FI,Finland mFRR 2025-10,0,all markets,M3 headroom
+mFRR down SE1,Sweden mFRR 2025-08,0,all markets,M3 headroom
+mFRR down SE2,Sweden mFRR 2024-06,0,all markets,M3 headroom
+mFRR down SE3,Sweden mFRR 2024-06,0,all markets,M3 headroom
+mFRR down SE3,Sweden mFRR 2025-08,0,all markets,M3 headroom
+mFRR down SE4,Sweden mFRR 2025-08,0,all markets,M3 headroom
+mFRR up DK2,Denmark mFRR 2026-01,0,all markets,M3 headroom
+mFRR up EE,Baltic states mFRR 2025-06,0,all markets,M3 headroom
+mFRR up FI,Finland mFRR 2025-10,0,all markets,M3 headroom
+mFRR up SE1,Sweden mFRR 2024-06,0,all markets,M3 headroom
+mFRR up SE1,Sweden mFRR 2025-08,0,all markets,M3 headroom
+mFRR up SE2,Sweden mFRR 2024-06,0,all markets,M3 headroom
+mFRR up SE2,Sweden mFRR 2025-08,0,all markets,M3 headroom
+mFRR up SE3,Sweden mFRR 2024-06,0,all markets,M3 headroom
+mFRR up SE3,Sweden mFRR 2025-08,0,all markets,M3 headroom
+mFRR up SE4,Sweden mFRR 2025-08,0,all markets,M3 headroom
+DCL GB,Britain GB dynamic 2022-09,0,all markets,one input: change 3m
+DCL GB,Britain GB dynamic 2025-12,0,all markets,one input: change 3m
+DMH GB,Britain GB dynamic 2022-09,0,all markets,one input: change 3m
+DMH GB,Britain GB dynamic 2023-11,0,all markets,one input: change 3m
+DMH GB,Britain GB dynamic 2025-12,0,all markets,one input: change 3m
+DRH GB,Britain GB dynamic 2023-11,0,all markets,one input: change 3m
+DRL GB,Britain GB dynamic 2022-09,0,all markets,one input: change 3m
+FCR LV,Baltic states FCR 2025-10,0,all markets,one input: change 3m
+FCR-D down FI,Finland FCR 2024-05,0,all markets,one input: change 3m
+FCR-D down FI,Finland FCR 2025-05,0,all markets,one input: change 3m
+FCR-D down SE,Sweden FCR 2024-07,0,all markets,one input: change 3m
+FCR-D up FI,Finland FCR 2023-11,0,all markets,one input: change 3m
+FCR-D up FI,Finland FCR 2025-05,0,all markets,one input: change 3m
+FCR-D up SE,Sweden FCR 2023-10,0,all markets,one input: change 3m
+FCR-D up SE,Sweden FCR 2024-07,0,all markets,one input: change 3m
+FCR-N FI,Finland FCR 2025-05,0,all markets,one input: change 3m
+FCR-N SE,Sweden FCR 2024-07,0,all markets,one input: change 3m
+aFRR down DK1,Denmark aFRR 2026-03,0,all markets,one input: change 3m
+aFRR down DK2,Denmark aFRR 2023-10,0,all markets,one input: change 3m
+aFRR down DK2,Denmark aFRR 2024-12,0,all markets,one input: change 3m
+aFRR down DK2,Denmark aFRR 2025-07,0,all markets,one input: change 3m
+aFRR down FI,Finland aFRR 2025-10,0,all markets,one input: change 3m
+aFRR down NO1,Norway aFRR 2023-09,0,all markets,one input: change 3m
+aFRR down NO2,Norway aFRR 2023-09,0,all markets,one input: change 3m
+aFRR down NO5,Norway aFRR 2023-09,0,all markets,one input: change 3m
+aFRR down SE1,Sweden aFRR 2023-10,0,all markets,one input: change 3m
+aFRR down SE2,Sweden aFRR 2023-10,0,all markets,one input: change 3m
+aFRR down SE3,Sweden aFRR 2023-10,0,all markets,one input: change 3m
+aFRR down SE4,Sweden aFRR 2023-10,0,all markets,one input: change 3m
+aFRR up DK1,Denmark aFRR 2025-07,0,all markets,one input: change 3m
+aFRR up DK2,Denmark aFRR 2025-07,0,all markets,one input: change 3m
+aFRR up FI,Finland aFRR 2024-07,0,all markets,one input: change 3m
+aFRR up FI,Finland aFRR 2025-10,0,all markets,one input: change 3m
+aFRR up LT,Baltic states aFRR 2025-08,0,all markets,one input: change 3m
+aFRR up LV,Baltic states aFRR 2025-08,0,all markets,one input: change 3m
+aFRR up NO1,Norway aFRR 2025-07,0,all markets,one input: change 3m
+aFRR up NO2,Norway aFRR 2025-07,0,all markets,one input: change 3m
+aFRR up NO5,Norway aFRR 2025-07,0,all markets,one input: change 3m
+aFRR up SE1,Sweden aFRR 2025-11,0,all markets,one input: change 3m
+aFRR up SE2,Sweden aFRR 2025-11,0,all markets,one input: change 3m
+aFRR up SE3,Sweden aFRR 2025-11,0,all markets,one input: change 3m
+aFRR up SE4,Sweden aFRR 2025-07,0,all markets,one input: change 3m
+mFRR down FI,Finland mFRR 2025-10,0,all markets,one input: change 3m
+mFRR down SE1,Sweden mFRR 2025-08,0,all markets,one input: change 3m
+mFRR down SE2,Sweden mFRR 2024-06,0,all markets,one input: change 3m
+mFRR down SE3,Sweden mFRR 2024-06,0,all markets,one input: change 3m
+mFRR down SE3,Sweden mFRR 2025-08,0,all markets,one input: change 3m
+mFRR down SE4,Sweden mFRR 2025-08,0,all markets,one input: change 3m
+mFRR up DK2,Denmark mFRR 2026-01,0,all markets,one input: change 3m
+mFRR up EE,Baltic states mFRR 2025-06,0,all markets,one input: change 3m
+mFRR up FI,Finland mFRR 2025-10,0,all markets,one input: change 3m
+mFRR up SE1,Sweden mFRR 2024-06,0,all markets,one input: change 3m
+mFRR up SE1,Sweden mFRR 2025-08,0,all markets,one input: change 3m
+mFRR up SE2,Sweden mFRR 2024-06,0,all markets,one input: change 3m
+mFRR up SE2,Sweden mFRR 2025-08,0,all markets,one input: change 3m
+mFRR up SE3,Sweden mFRR 2024-06,0,all markets,one input: change 3m
+mFRR up SE3,Sweden mFRR 2025-08,0,all markets,one input: change 3m
+mFRR up SE4,Sweden mFRR 2025-08,0,all markets,one input: change 3m
+DCL GB,Britain GB dynamic 2022-09,0,all markets,one input: from 12m high
+DCL GB,Britain GB dynamic 2025-12,0,all markets,one input: from 12m high
+DMH GB,Britain GB dynamic 2022-09,0,all markets,one input: from 12m high
+DMH GB,Britain GB dynamic 2023-11,0,all markets,one input: from 12m high
+DMH GB,Britain GB dynamic 2025-12,0,all markets,one input: from 12m high
+DRH GB,Britain GB dynamic 2023-11,0,all markets,one input: from 12m high
+DRL GB,Britain GB dynamic 2022-09,0,all markets,one input: from 12m high
+FCR LV,Baltic states FCR 2025-10,0,all markets,one input: from 12m high
+FCR-D down FI,Finland FCR 2024-05,0,all markets,one input: from 12m high
+FCR-D down FI,Finland FCR 2025-05,0,all markets,one input: from 12m high
+FCR-D down SE,Sweden FCR 2024-07,0,all markets,one input: from 12m high
+FCR-D up FI,Finland FCR 2023-11,0,all markets,one input: from 12m high
+FCR-D up FI,Finland FCR 2025-05,0,all markets,one input: from 12m high
+FCR-D up SE,Sweden FCR 2023-10,0,all markets,one input: from 12m high
+FCR-D up SE,Sweden FCR 2024-07,0,all markets,one input: from 12m high
+FCR-N FI,Finland FCR 2025-05,0,all markets,one input: from 12m high
+FCR-N SE,Sweden FCR 2024-07,0,all markets,one input: from 12m high
+aFRR down DK1,Denmark aFRR 2026-03,0,all markets,one input: from 12m high
+aFRR down DK2,Denmark aFRR 2023-10,0,all markets,one input: from 12m high
+aFRR down DK2,Denmark aFRR 2024-12,0,all markets,one input: from 12m high
+aFRR down DK2,Denmark aFRR 2025-07,0,all markets,one input: from 12m high
+aFRR down FI,Finland aFRR 2025-10,0,all markets,one input: from 12m high
+aFRR down NO1,Norway aFRR 2023-09,0,all markets,one input: from 12m high
+aFRR down NO2,Norway aFRR 2023-09,0,all markets,one input: from 12m high
+aFRR down NO5,Norway aFRR 2023-09,0,all markets,one input: from 12m high
+aFRR down SE1,Sweden aFRR 2023-10,0,all markets,one input: from 12m high
+aFRR down SE2,Sweden aFRR 2023-10,0,all markets,one input: from 12m high
+aFRR down SE3,Sweden aFRR 2023-10,0,all markets,one input: from 12m high
+aFRR down SE4,Sweden aFRR 2023-10,0,all markets,one input: from 12m high
+aFRR up DK1,Denmark aFRR 2025-07,0,all markets,one input: from 12m high
+aFRR up DK2,Denmark aFRR 2025-07,0,all markets,one input: from 12m high
+aFRR up FI,Finland aFRR 2024-07,0,all markets,one input: from 12m high
+aFRR up FI,Finland aFRR 2025-10,0,all markets,one input: from 12m high
+aFRR up LT,Baltic states aFRR 2025-08,0,all markets,one input: from 12m high
+aFRR up LV,Baltic states aFRR 2025-08,0,all markets,one input: from 12m high
+aFRR up NO1,Norway aFRR 2025-07,0,all markets,one input: from 12m high
+aFRR up NO2,Norway aFRR 2025-07,0,all markets,one input: from 12m high
+aFRR up NO5,Norway aFRR 2025-07,0,all markets,one input: from 12m high
+aFRR up SE1,Sweden aFRR 2025-11,0,all markets,one input: from 12m high
+aFRR up SE2,Sweden aFRR 2025-11,0,all markets,one input: from 12m high
+aFRR up SE3,Sweden aFRR 2025-11,0,all markets,one input: from 12m high
+aFRR up SE4,Sweden aFRR 2025-07,0,all markets,one input: from 12m high
+mFRR down FI,Finland mFRR 2025-10,0,all markets,one input: from 12m high
+mFRR down SE1,Sweden mFRR 2025-08,0,all markets,one input: from 12m high
+mFRR down SE2,Sweden mFRR 2024-06,0,all markets,one input: from 12m high
+mFRR down SE3,Sweden mFRR 2024-06,0,all markets,one input: from 12m high
+mFRR down SE3,Sweden mFRR 2025-08,0,all markets,one input: from 12m high
+mFRR down SE4,Sweden mFRR 2025-08,0,all markets,one input: from 12m high
+mFRR up DK2,Denmark mFRR 2026-01,0,all markets,one input: from 12m high
+mFRR up EE,Baltic states mFRR 2025-06,0,all markets,one input: from 12m high
+mFRR up FI,Finland mFRR 2025-10,0,all markets,one input: from 12m high
+mFRR up SE1,Sweden mFRR 2024-06,0,all markets,one input: from 12m high
+mFRR up SE1,Sweden mFRR 2025-08,0,all markets,one input: from 12m high
+mFRR up SE2,Sweden mFRR 2024-06,0,all markets,one input: from 12m high
+mFRR up SE2,Sweden mFRR 2025-08,0,all markets,one input: from 12m high
+mFRR up SE3,Sweden mFRR 2024-06,0,all markets,one input: from 12m high
+mFRR up SE3,Sweden mFRR 2025-08,0,all markets,one input: from 12m high
+mFRR up SE4,Sweden mFRR 2025-08,0,all markets,one input: from 12m high
+DCL GB,Britain GB dynamic 2022-09,0,all markets,one input: log variance
+DCL GB,Britain GB dynamic 2025-12,0,all markets,one input: log variance
+DMH GB,Britain GB dynamic 2022-09,0,all markets,one input: log variance
+DMH GB,Britain GB dynamic 2023-11,0,all markets,one input: log variance
+DMH GB,Britain GB dynamic 2025-12,0,all markets,one input: log variance
+DRH GB,Britain GB dynamic 2023-11,0,all markets,one input: log variance
+DRL GB,Britain GB dynamic 2022-09,0,all markets,one input: log variance
+FCR LV,Baltic states FCR 2025-10,0,all markets,one input: log variance
+FCR-D down FI,Finland FCR 2024-05,0,all markets,one input: log variance
+FCR-D down FI,Finland FCR 2025-05,0,all markets,one input: log variance
+FCR-D down SE,Sweden FCR 2024-07,0,all markets,one input: log variance
+FCR-D up FI,Finland FCR 2023-11,0,all markets,one input: log variance
+FCR-D up FI,Finland FCR 2025-05,0,all markets,one input: log variance
+FCR-D up SE,Sweden FCR 2023-10,0,all markets,one input: log variance
+FCR-D up SE,Sweden FCR 2024-07,0,all markets,one input: log variance
+FCR-N FI,Finland FCR 2025-05,0,all markets,one input: log variance
+FCR-N SE,Sweden FCR 2024-07,0,all markets,one input: log variance
+aFRR down DK1,Denmark aFRR 2026-03,0,all markets,one input: log variance
+aFRR down DK2,Denmark aFRR 2023-10,0,all markets,one input: log variance
+aFRR down DK2,Denmark aFRR 2024-12,0,all markets,one input: log variance
+aFRR down DK2,Denmark aFRR 2025-07,0,all markets,one input: log variance
+aFRR down FI,Finland aFRR 2025-10,0,all markets,one input: log variance
+aFRR down NO1,Norway aFRR 2023-09,0,all markets,one input: log variance
+aFRR down NO2,Norway aFRR 2023-09,0,all markets,one input: log variance
+aFRR down NO5,Norway aFRR 2023-09,0,all markets,one input: log variance
+aFRR down SE1,Sweden aFRR 2023-10,0,all markets,one input: log variance
+aFRR down SE2,Sweden aFRR 2023-10,0,all markets,one input: log variance
+aFRR down SE3,Sweden aFRR 2023-10,0,all markets,one input: log variance
+aFRR down SE4,Sweden aFRR 2023-10,0,all markets,one input: log variance
+aFRR up DK1,Denmark aFRR 2025-07,0,all markets,one input: log variance
+aFRR up DK2,Denmark aFRR 2025-07,0,all markets,one input: log variance
+aFRR up FI,Finland aFRR 2024-07,0,all markets,one input: log variance
+aFRR up FI,Finland aFRR 2025-10,0,all markets,one input: log variance
+aFRR up LT,Baltic states aFRR 2025-08,1,all markets,one input: log variance
+aFRR up LV,Baltic states aFRR 2025-08,1,all markets,one input: log variance
+aFRR up NO1,Norway aFRR 2025-07,0,all markets,one input: log variance
+aFRR up NO2,Norway aFRR 2025-07,0,all markets,one input: log variance
+aFRR up NO5,Norway aFRR 2025-07,0,all markets,one input: log variance
+aFRR up SE1,Sweden aFRR 2025-11,0,all markets,one input: log variance
+aFRR up SE2,Sweden aFRR 2025-11,0,all markets,one input: log variance
+aFRR up SE3,Sweden aFRR 2025-11,0,all markets,one input: log variance
+aFRR up SE4,Sweden aFRR 2025-07,0,all markets,one input: log variance
+mFRR down FI,Finland mFRR 2025-10,0,all markets,one input: log variance
+mFRR down SE1,Sweden mFRR 2025-08,0,all markets,one input: log variance
+mFRR down SE2,Sweden mFRR 2024-06,0,all markets,one input: log variance
+mFRR down SE3,Sweden mFRR 2024-06,0,all markets,one input: log variance
+mFRR down SE3,Sweden mFRR 2025-08,0,all markets,one input: log variance
+mFRR down SE4,Sweden mFRR 2025-08,0,all markets,one input: log variance
+mFRR up DK2,Denmark mFRR 2026-01,0,all markets,one input: log variance
+mFRR up EE,Baltic states mFRR 2025-06,0,all markets,one input: log variance
+mFRR up FI,Finland mFRR 2025-10,0,all markets,one input: log variance
+mFRR up SE1,Sweden mFRR 2024-06,0,all markets,one input: log variance
+mFRR up SE1,Sweden mFRR 2025-08,0,all markets,one input: log variance
+mFRR up SE2,Sweden mFRR 2024-06,0,all markets,one input: log variance
+mFRR up SE2,Sweden mFRR 2025-08,0,all markets,one input: log variance
+mFRR up SE3,Sweden mFRR 2024-06,0,all markets,one input: log variance
+mFRR up SE3,Sweden mFRR 2025-08,0,all markets,one input: log variance
+mFRR up SE4,Sweden mFRR 2025-08,0,all markets,one input: log variance
+DCL GB,Britain GB dynamic 2022-09,0,all markets,one input: variance trend
+DCL GB,Britain GB dynamic 2025-12,0,all markets,one input: variance trend
+DMH GB,Britain GB dynamic 2022-09,0,all markets,one input: variance trend
+DMH GB,Britain GB dynamic 2023-11,0,all markets,one input: variance trend
+DMH GB,Britain GB dynamic 2025-12,0,all markets,one input: variance trend
+DRH GB,Britain GB dynamic 2023-11,0,all markets,one input: variance trend
+DRL GB,Britain GB dynamic 2022-09,0,all markets,one input: variance trend
+FCR LV,Baltic states FCR 2025-10,0,all markets,one input: variance trend
+FCR-D down FI,Finland FCR 2024-05,0,all markets,one input: variance trend
+FCR-D down FI,Finland FCR 2025-05,0,all markets,one input: variance trend
+FCR-D down SE,Sweden FCR 2024-07,0,all markets,one input: variance trend
+FCR-D up FI,Finland FCR 2023-11,0,all markets,one input: variance trend
+FCR-D up FI,Finland FCR 2025-05,0,all markets,one input: variance trend
+FCR-D up SE,Sweden FCR 2023-10,0,all markets,one input: variance trend
+FCR-D up SE,Sweden FCR 2024-07,0,all markets,one input: variance trend
+FCR-N FI,Finland FCR 2025-05,0,all markets,one input: variance trend
+FCR-N SE,Sweden FCR 2024-07,0,all markets,one input: variance trend
+aFRR down DK1,Denmark aFRR 2026-03,0,all markets,one input: variance trend
+aFRR down DK2,Denmark aFRR 2023-10,0,all markets,one input: variance trend
+aFRR down DK2,Denmark aFRR 2024-12,0,all markets,one input: variance trend
+aFRR down DK2,Denmark aFRR 2025-07,0,all markets,one input: variance trend
+aFRR down FI,Finland aFRR 2025-10,0,all markets,one input: variance trend
+aFRR down NO1,Norway aFRR 2023-09,0,all markets,one input: variance trend
+aFRR down NO2,Norway aFRR 2023-09,0,all markets,one input: variance trend
+aFRR down NO5,Norway aFRR 2023-09,0,all markets,one input: variance trend
+aFRR down SE1,Sweden aFRR 2023-10,0,all markets,one input: variance trend
+aFRR down SE2,Sweden aFRR 2023-10,0,all markets,one input: variance trend
+aFRR down SE3,Sweden aFRR 2023-10,0,all markets,one input: variance trend
+aFRR down SE4,Sweden aFRR 2023-10,0,all markets,one input: variance trend
+aFRR up DK1,Denmark aFRR 2025-07,0,all markets,one input: variance trend
+aFRR up DK2,Denmark aFRR 2025-07,0,all markets,one input: variance trend
+aFRR up FI,Finland aFRR 2024-07,0,all markets,one input: variance trend
+aFRR up FI,Finland aFRR 2025-10,0,all markets,one input: variance trend
+aFRR up LT,Baltic states aFRR 2025-08,0,all markets,one input: variance trend
+aFRR up LV,Baltic states aFRR 2025-08,0,all markets,one input: variance trend
+aFRR up NO1,Norway aFRR 2025-07,0,all markets,one input: variance trend
+aFRR up NO2,Norway aFRR 2025-07,0,all markets,one input: variance trend
+aFRR up NO5,Norway aFRR 2025-07,0,all markets,one input: variance trend
+aFRR up SE1,Sweden aFRR 2025-11,0,all markets,one input: variance trend
+aFRR up SE2,Sweden aFRR 2025-11,0,all markets,one input: variance trend
+aFRR up SE3,Sweden aFRR 2025-11,0,all markets,one input: variance trend
+aFRR up SE4,Sweden aFRR 2025-07,0,all markets,one input: variance trend
+mFRR down FI,Finland mFRR 2025-10,0,all markets,one input: variance trend
+mFRR down SE1,Sweden mFRR 2025-08,0,all markets,one input: variance trend
+mFRR down SE2,Sweden mFRR 2024-06,0,all markets,one input: variance trend
+mFRR down SE3,Sweden mFRR 2024-06,0,all markets,one input: variance trend
+mFRR down SE3,Sweden mFRR 2025-08,0,all markets,one input: variance trend
+mFRR down SE4,Sweden mFRR 2025-08,0,all markets,one input: variance trend
+mFRR up DK2,Denmark mFRR 2026-01,0,all markets,one input: variance trend
+mFRR up EE,Baltic states mFRR 2025-06,0,all markets,one input: variance trend
+mFRR up FI,Finland mFRR 2025-10,0,all markets,one input: variance trend
+mFRR up SE1,Sweden mFRR 2024-06,0,all markets,one input: variance trend
+mFRR up SE1,Sweden mFRR 2025-08,0,all markets,one input: variance trend
+mFRR up SE2,Sweden mFRR 2024-06,0,all markets,one input: variance trend
+mFRR up SE2,Sweden mFRR 2025-08,0,all markets,one input: variance trend
+mFRR up SE3,Sweden mFRR 2024-06,0,all markets,one input: variance trend
+mFRR up SE3,Sweden mFRR 2025-08,0,all markets,one input: variance trend
+mFRR up SE4,Sweden mFRR 2025-08,0,all markets,one input: variance trend
+DCL GB,Britain GB dynamic 2022-09,0,all markets,one input: autocorrelation trend
+DCL GB,Britain GB dynamic 2025-12,0,all markets,one input: autocorrelation trend
+DMH GB,Britain GB dynamic 2022-09,0,all markets,one input: autocorrelation trend
+DMH GB,Britain GB dynamic 2023-11,0,all markets,one input: autocorrelation trend
+DMH GB,Britain GB dynamic 2025-12,0,all markets,one input: autocorrelation trend
+DRH GB,Britain GB dynamic 2023-11,0,all markets,one input: autocorrelation trend
+DRL GB,Britain GB dynamic 2022-09,0,all markets,one input: autocorrelation trend
+FCR LV,Baltic states FCR 2025-10,0,all markets,one input: autocorrelation trend
+FCR-D down FI,Finland FCR 2024-05,0,all markets,one input: autocorrelation trend
+FCR-D down FI,Finland FCR 2025-05,0,all markets,one input: autocorrelation trend
+FCR-D down SE,Sweden FCR 2024-07,0,all markets,one input: autocorrelation trend
+FCR-D up FI,Finland FCR 2023-11,0,all markets,one input: autocorrelation trend
+FCR-D up FI,Finland FCR 2025-05,0,all markets,one input: autocorrelation trend
+FCR-D up SE,Sweden FCR 2023-10,0,all markets,one input: autocorrelation trend
+FCR-D up SE,Sweden FCR 2024-07,0,all markets,one input: autocorrelation trend
+FCR-N FI,Finland FCR 2025-05,0,all markets,one input: autocorrelation trend
+FCR-N SE,Sweden FCR 2024-07,0,all markets,one input: autocorrelation trend
+aFRR down DK1,Denmark aFRR 2026-03,0,all markets,one input: autocorrelation trend
+aFRR down DK2,Denmark aFRR 2023-10,0,all markets,one input: autocorrelation trend
+aFRR down DK2,Denmark aFRR 2024-12,0,all markets,one input: autocorrelation trend
+aFRR down DK2,Denmark aFRR 2025-07,0,all markets,one input: autocorrelation trend
+aFRR down FI,Finland aFRR 2025-10,0,all markets,one input: autocorrelation trend
+aFRR down NO1,Norway aFRR 2023-09,0,all markets,one input: autocorrelation trend
+aFRR down NO2,Norway aFRR 2023-09,0,all markets,one input: autocorrelation trend
+aFRR down NO5,Norway aFRR 2023-09,0,all markets,one input: autocorrelation trend
+aFRR down SE1,Sweden aFRR 2023-10,0,all markets,one input: autocorrelation trend
+aFRR down SE2,Sweden aFRR 2023-10,0,all markets,one input: autocorrelation trend
+aFRR down SE3,Sweden aFRR 2023-10,0,all markets,one input: autocorrelation trend
+aFRR down SE4,Sweden aFRR 2023-10,0,all markets,one input: autocorrelation trend
+aFRR up DK1,Denmark aFRR 2025-07,0,all markets,one input: autocorrelation trend
+aFRR up DK2,Denmark aFRR 2025-07,0,all markets,one input: autocorrelation trend
+aFRR up FI,Finland aFRR 2024-07,0,all markets,one input: autocorrelation trend
+aFRR up FI,Finland aFRR 2025-10,0,all markets,one input: autocorrelation trend
+aFRR up LT,Baltic states aFRR 2025-08,0,all markets,one input: autocorrelation trend
+aFRR up LV,Baltic states aFRR 2025-08,0,all markets,one input: autocorrelation trend
+aFRR up NO1,Norway aFRR 2025-07,0,all markets,one input: autocorrelation trend
+aFRR up NO2,Norway aFRR 2025-07,0,all markets,one input: autocorrelation trend
+aFRR up NO5,Norway aFRR 2025-07,0,all markets,one input: autocorrelation trend
+aFRR up SE1,Sweden aFRR 2025-11,0,all markets,one input: autocorrelation trend
+aFRR up SE2,Sweden aFRR 2025-11,0,all markets,one input: autocorrelation trend
+aFRR up SE3,Sweden aFRR 2025-11,0,all markets,one input: autocorrelation trend
+aFRR up SE4,Sweden aFRR 2025-07,0,all markets,one input: autocorrelation trend
+mFRR down FI,Finland mFRR 2025-10,0,all markets,one input: autocorrelation trend
+mFRR down SE1,Sweden mFRR 2025-08,0,all markets,one input: autocorrelation trend
+mFRR down SE2,Sweden mFRR 2024-06,0,all markets,one input: autocorrelation trend
+mFRR down SE3,Sweden mFRR 2024-06,0,all markets,one input: autocorrelation trend
+mFRR down SE3,Sweden mFRR 2025-08,0,all markets,one input: autocorrelation trend
+mFRR down SE4,Sweden mFRR 2025-08,0,all markets,one input: autocorrelation trend
+mFRR up DK2,Denmark mFRR 2026-01,0,all markets,one input: autocorrelation trend
+mFRR up EE,Baltic states mFRR 2025-06,0,all markets,one input: autocorrelation trend
+mFRR up FI,Finland mFRR 2025-10,0,all markets,one input: autocorrelation trend
+mFRR up SE1,Sweden mFRR 2024-06,0,all markets,one input: autocorrelation trend
+mFRR up SE1,Sweden mFRR 2025-08,0,all markets,one input: autocorrelation trend
+mFRR up SE2,Sweden mFRR 2024-06,0,all markets,one input: autocorrelation trend
+mFRR up SE2,Sweden mFRR 2025-08,0,all markets,one input: autocorrelation trend
+mFRR up SE3,Sweden mFRR 2024-06,0,all markets,one input: autocorrelation trend
+mFRR up SE3,Sweden mFRR 2025-08,0,all markets,one input: autocorrelation trend
+mFRR up SE4,Sweden mFRR 2025-08,0,all markets,one input: autocorrelation trend
+DCL GB,Britain GB dynamic 2022-09,0,markets with a battery count,M0 base rate
+DCL GB,Britain GB dynamic 2025-12,0,markets with a battery count,M0 base rate
+DMH GB,Britain GB dynamic 2022-09,0,markets with a battery count,M0 base rate
+DMH GB,Britain GB dynamic 2023-11,0,markets with a battery count,M0 base rate
+DMH GB,Britain GB dynamic 2025-12,0,markets with a battery count,M0 base rate
+DRH GB,Britain GB dynamic 2023-11,0,markets with a battery count,M0 base rate
+DRL GB,Britain GB dynamic 2022-09,0,markets with a battery count,M0 base rate
+FCR-D down SE,Sweden FCR 2024-07,0,markets with a battery count,M0 base rate
+FCR-D up FI,Finland FCR 2025-05,0,markets with a battery count,M0 base rate
+FCR-D up SE,Sweden FCR 2023-10,0,markets with a battery count,M0 base rate
+FCR-D up SE,Sweden FCR 2024-07,0,markets with a battery count,M0 base rate
+FCR-N FI,Finland FCR 2025-05,0,markets with a battery count,M0 base rate
+FCR-N SE,Sweden FCR 2024-07,0,markets with a battery count,M0 base rate
+mFRR down SE1,Sweden mFRR 2025-08,0,markets with a battery count,M0 base rate
+mFRR down SE2,Sweden mFRR 2024-06,0,markets with a battery count,M0 base rate
+mFRR down SE3,Sweden mFRR 2024-06,0,markets with a battery count,M0 base rate
+mFRR down SE3,Sweden mFRR 2025-08,0,markets with a battery count,M0 base rate
+mFRR down SE4,Sweden mFRR 2025-08,0,markets with a battery count,M0 base rate
+mFRR up SE1,Sweden mFRR 2024-06,0,markets with a battery count,M0 base rate
+mFRR up SE1,Sweden mFRR 2025-08,0,markets with a battery count,M0 base rate
+mFRR up SE2,Sweden mFRR 2024-06,0,markets with a battery count,M0 base rate
+mFRR up SE2,Sweden mFRR 2025-08,0,markets with a battery count,M0 base rate
+mFRR up SE3,Sweden mFRR 2024-06,0,markets with a battery count,M0 base rate
+mFRR up SE3,Sweden mFRR 2025-08,0,markets with a battery count,M0 base rate
+mFRR up SE4,Sweden mFRR 2025-08,0,markets with a battery count,M0 base rate
+DCL GB,Britain GB dynamic 2022-09,0,markets with a battery count,M1 prices
+DCL GB,Britain GB dynamic 2025-12,0,markets with a battery count,M1 prices
+DMH GB,Britain GB dynamic 2022-09,0,markets with a battery count,M1 prices
+DMH GB,Britain GB dynamic 2023-11,0,markets with a battery count,M1 prices
+DMH GB,Britain GB dynamic 2025-12,19,markets with a battery count,M1 prices
+DRH GB,Britain GB dynamic 2023-11,0,markets with a battery count,M1 prices
+DRL GB,Britain GB dynamic 2022-09,2,markets with a battery count,M1 prices
+FCR-D down SE,Sweden FCR 2024-07,18,markets with a battery count,M1 prices
+FCR-D up FI,Finland FCR 2025-05,0,markets with a battery count,M1 prices
+FCR-D up SE,Sweden FCR 2023-10,0,markets with a battery count,M1 prices
+FCR-D up SE,Sweden FCR 2024-07,0,markets with a battery count,M1 prices
+FCR-N FI,Finland FCR 2025-05,0,markets with a battery count,M1 prices
+FCR-N SE,Sweden FCR 2024-07,0,markets with a battery count,M1 prices
+mFRR down SE1,Sweden mFRR 2025-08,0,markets with a battery count,M1 prices
+mFRR down SE2,Sweden mFRR 2024-06,0,markets with a battery count,M1 prices
+mFRR down SE3,Sweden mFRR 2024-06,0,markets with a battery count,M1 prices
+mFRR down SE3,Sweden mFRR 2025-08,0,markets with a battery count,M1 prices
+mFRR down SE4,Sweden mFRR 2025-08,13,markets with a battery count,M1 prices
+mFRR up SE1,Sweden mFRR 2024-06,0,markets with a battery count,M1 prices
+mFRR up SE1,Sweden mFRR 2025-08,0,markets with a battery count,M1 prices
+mFRR up SE2,Sweden mFRR 2024-06,0,markets with a battery count,M1 prices
+mFRR up SE2,Sweden mFRR 2025-08,0,markets with a battery count,M1 prices
+mFRR up SE3,Sweden mFRR 2024-06,0,markets with a battery count,M1 prices
+mFRR up SE3,Sweden mFRR 2025-08,0,markets with a battery count,M1 prices
+mFRR up SE4,Sweden mFRR 2025-08,0,markets with a battery count,M1 prices
+DCL GB,Britain GB dynamic 2022-09,20,markets with a battery count,M2 early warning
+DCL GB,Britain GB dynamic 2025-12,0,markets with a battery count,M2 early warning
+DMH GB,Britain GB dynamic 2022-09,0,markets with a battery count,M2 early warning
+DMH GB,Britain GB dynamic 2023-11,0,markets with a battery count,M2 early warning
+DMH GB,Britain GB dynamic 2025-12,0,markets with a battery count,M2 early warning
+DRH GB,Britain GB dynamic 2023-11,1,markets with a battery count,M2 early warning
+DRL GB,Britain GB dynamic 2022-09,0,markets with a battery count,M2 early warning
+FCR-D down SE,Sweden FCR 2024-07,0,markets with a battery count,M2 early warning
+FCR-D up FI,Finland FCR 2025-05,0,markets with a battery count,M2 early warning
+FCR-D up SE,Sweden FCR 2023-10,0,markets with a battery count,M2 early warning
+FCR-D up SE,Sweden FCR 2024-07,0,markets with a battery count,M2 early warning
+FCR-N FI,Finland FCR 2025-05,0,markets with a battery count,M2 early warning
+FCR-N SE,Sweden FCR 2024-07,0,markets with a battery count,M2 early warning
+mFRR down SE1,Sweden mFRR 2025-08,0,markets with a battery count,M2 early warning
+mFRR down SE2,Sweden mFRR 2024-06,0,markets with a battery count,M2 early warning
+mFRR down SE3,Sweden mFRR 2024-06,0,markets with a battery count,M2 early warning
+mFRR down SE3,Sweden mFRR 2025-08,0,markets with a battery count,M2 early warning
+mFRR down SE4,Sweden mFRR 2025-08,0,markets with a battery count,M2 early warning
+mFRR up SE1,Sweden mFRR 2024-06,0,markets with a battery count,M2 early warning
+mFRR up SE1,Sweden mFRR 2025-08,0,markets with a battery count,M2 early warning
+mFRR up SE2,Sweden mFRR 2024-06,0,markets with a battery count,M2 early warning
+mFRR up SE2,Sweden mFRR 2025-08,0,markets with a battery count,M2 early warning
+mFRR up SE3,Sweden mFRR 2024-06,0,markets with a battery count,M2 early warning
+mFRR up SE3,Sweden mFRR 2025-08,0,markets with a battery count,M2 early warning
+mFRR up SE4,Sweden mFRR 2025-08,0,markets with a battery count,M2 early warning
+DCL GB,Britain GB dynamic 2022-09,0,markets with a battery count,M3 headroom
+DCL GB,Britain GB dynamic 2025-12,0,markets with a battery count,M3 headroom
+DMH GB,Britain GB dynamic 2022-09,0,markets with a battery count,M3 headroom
+DMH GB,Britain GB dynamic 2023-11,0,markets with a battery count,M3 headroom
+DMH GB,Britain GB dynamic 2025-12,0,markets with a battery count,M3 headroom
+DRH GB,Britain GB dynamic 2023-11,0,markets with a battery count,M3 headroom
+DRL GB,Britain GB dynamic 2022-09,0,markets with a battery count,M3 headroom
+FCR-D down SE,Sweden FCR 2024-07,12,markets with a battery count,M3 headroom
+FCR-D up FI,Finland FCR 2025-05,0,markets with a battery count,M3 headroom
+FCR-D up SE,Sweden FCR 2023-10,0,markets with a battery count,M3 headroom
+FCR-D up SE,Sweden FCR 2024-07,0,markets with a battery count,M3 headroom
+FCR-N FI,Finland FCR 2025-05,0,markets with a battery count,M3 headroom
+FCR-N SE,Sweden FCR 2024-07,14,markets with a battery count,M3 headroom
+mFRR down SE1,Sweden mFRR 2025-08,0,markets with a battery count,M3 headroom
+mFRR down SE2,Sweden mFRR 2024-06,0,markets with a battery count,M3 headroom
+mFRR down SE3,Sweden mFRR 2024-06,0,markets with a battery count,M3 headroom
+mFRR down SE3,Sweden mFRR 2025-08,0,markets with a battery count,M3 headroom
+mFRR down SE4,Sweden mFRR 2025-08,0,markets with a battery count,M3 headroom
+mFRR up SE1,Sweden mFRR 2024-06,0,markets with a battery count,M3 headroom
+mFRR up SE1,Sweden mFRR 2025-08,0,markets with a battery count,M3 headroom
+mFRR up SE2,Sweden mFRR 2024-06,0,markets with a battery count,M3 headroom
+mFRR up SE2,Sweden mFRR 2025-08,0,markets with a battery count,M3 headroom
+mFRR up SE3,Sweden mFRR 2024-06,0,markets with a battery count,M3 headroom
+mFRR up SE3,Sweden mFRR 2025-08,0,markets with a battery count,M3 headroom
+mFRR up SE4,Sweden mFRR 2025-08,0,markets with a battery count,M3 headroom
+DCL GB,Britain GB dynamic 2022-09,0,markets with a battery count,M4 batteries
+DCL GB,Britain GB dynamic 2025-12,0,markets with a battery count,M4 batteries
+DMH GB,Britain GB dynamic 2022-09,0,markets with a battery count,M4 batteries
+DMH GB,Britain GB dynamic 2023-11,0,markets with a battery count,M4 batteries
+DMH GB,Britain GB dynamic 2025-12,0,markets with a battery count,M4 batteries
+DRH GB,Britain GB dynamic 2023-11,0,markets with a battery count,M4 batteries
+DRL GB,Britain GB dynamic 2022-09,0,markets with a battery count,M4 batteries
+FCR-D down SE,Sweden FCR 2024-07,13,markets with a battery count,M4 batteries
+FCR-D up FI,Finland FCR 2025-05,0,markets with a battery count,M4 batteries
+FCR-D up SE,Sweden FCR 2023-10,7,markets with a battery count,M4 batteries
+FCR-D up SE,Sweden FCR 2024-07,16,markets with a battery count,M4 batteries
+FCR-N FI,Finland FCR 2025-05,0,markets with a battery count,M4 batteries
+FCR-N SE,Sweden FCR 2024-07,22,markets with a battery count,M4 batteries
+mFRR down SE1,Sweden mFRR 2025-08,0,markets with a battery count,M4 batteries
+mFRR down SE2,Sweden mFRR 2024-06,0,markets with a battery count,M4 batteries
+mFRR down SE3,Sweden mFRR 2024-06,0,markets with a battery count,M4 batteries
+mFRR down SE3,Sweden mFRR 2025-08,0,markets with a battery count,M4 batteries
+mFRR down SE4,Sweden mFRR 2025-08,0,markets with a battery count,M4 batteries
+mFRR up SE1,Sweden mFRR 2024-06,0,markets with a battery count,M4 batteries
+mFRR up SE1,Sweden mFRR 2025-08,0,markets with a battery count,M4 batteries
+mFRR up SE2,Sweden mFRR 2024-06,0,markets with a battery count,M4 batteries
+mFRR up SE2,Sweden mFRR 2025-08,0,markets with a battery count,M4 batteries
+mFRR up SE3,Sweden mFRR 2024-06,0,markets with a battery count,M4 batteries
+mFRR up SE3,Sweden mFRR 2025-08,0,markets with a battery count,M4 batteries
+mFRR up SE4,Sweden mFRR 2025-08,0,markets with a battery count,M4 batteries
+DCL GB,Britain GB dynamic 2022-09,0,markets with a battery count,M5 batteries and headroom
+DCL GB,Britain GB dynamic 2025-12,0,markets with a battery count,M5 batteries and headroom
+DMH GB,Britain GB dynamic 2022-09,0,markets with a battery count,M5 batteries and headroom
+DMH GB,Britain GB dynamic 2023-11,0,markets with a battery count,M5 batteries and headroom
+DMH GB,Britain GB dynamic 2025-12,0,markets with a battery count,M5 batteries and headroom
+DRH GB,Britain GB dynamic 2023-11,0,markets with a battery count,M5 batteries and headroom
+DRL GB,Britain GB dynamic 2022-09,0,markets with a battery count,M5 batteries and headroom
+FCR-D down SE,Sweden FCR 2024-07,13,markets with a battery count,M5 batteries and headroom
+FCR-D up FI,Finland FCR 2025-05,0,markets with a battery count,M5 batteries and headroom
+FCR-D up SE,Sweden FCR 2023-10,0,markets with a battery count,M5 batteries and headroom
+FCR-D up SE,Sweden FCR 2024-07,0,markets with a battery count,M5 batteries and headroom
+FCR-N FI,Finland FCR 2025-05,0,markets with a battery count,M5 batteries and headroom
+FCR-N SE,Sweden FCR 2024-07,15,markets with a battery count,M5 batteries and headroom
+mFRR down SE1,Sweden mFRR 2025-08,0,markets with a battery count,M5 batteries and headroom
+mFRR down SE2,Sweden mFRR 2024-06,0,markets with a battery count,M5 batteries and headroom
+mFRR down SE3,Sweden mFRR 2024-06,0,markets with a battery count,M5 batteries and headroom
+mFRR down SE3,Sweden mFRR 2025-08,0,markets with a battery count,M5 batteries and headroom
+mFRR down SE4,Sweden mFRR 2025-08,0,markets with a battery count,M5 batteries and headroom
+mFRR up SE1,Sweden mFRR 2024-06,0,markets with a battery count,M5 batteries and headroom
+mFRR up SE1,Sweden mFRR 2025-08,0,markets with a battery count,M5 batteries and headroom
+mFRR up SE2,Sweden mFRR 2024-06,0,markets with a battery count,M5 batteries and headroom
+mFRR up SE2,Sweden mFRR 2025-08,0,markets with a battery count,M5 batteries and headroom
+mFRR up SE3,Sweden mFRR 2024-06,0,markets with a battery count,M5 batteries and headroom
+mFRR up SE3,Sweden mFRR 2025-08,0,markets with a battery count,M5 batteries and headroom
+mFRR up SE4,Sweden mFRR 2025-08,0,markets with a battery count,M5 batteries and headroom
+DCL GB,Britain GB dynamic 2022-09,0,markets with a battery count,"M4 batteries, date counted"
+DCL GB,Britain GB dynamic 2025-12,0,markets with a battery count,"M4 batteries, date counted"
+DMH GB,Britain GB dynamic 2022-09,0,markets with a battery count,"M4 batteries, date counted"
+DMH GB,Britain GB dynamic 2023-11,0,markets with a battery count,"M4 batteries, date counted"
+DMH GB,Britain GB dynamic 2025-12,0,markets with a battery count,"M4 batteries, date counted"
+DRH GB,Britain GB dynamic 2023-11,0,markets with a battery count,"M4 batteries, date counted"
+DRL GB,Britain GB dynamic 2022-09,0,markets with a battery count,"M4 batteries, date counted"
+FCR-D down SE,Sweden FCR 2024-07,19,markets with a battery count,"M4 batteries, date counted"
+FCR-D up FI,Finland FCR 2025-05,0,markets with a battery count,"M4 batteries, date counted"
+FCR-D up SE,Sweden FCR 2023-10,11,markets with a battery count,"M4 batteries, date counted"
+FCR-D up SE,Sweden FCR 2024-07,20,markets with a battery count,"M4 batteries, date counted"
+FCR-N FI,Finland FCR 2025-05,0,markets with a battery count,"M4 batteries, date counted"
+FCR-N SE,Sweden FCR 2024-07,22,markets with a battery count,"M4 batteries, date counted"
+mFRR down SE1,Sweden mFRR 2025-08,0,markets with a battery count,"M4 batteries, date counted"
+mFRR down SE2,Sweden mFRR 2024-06,0,markets with a battery count,"M4 batteries, date counted"
+mFRR down SE3,Sweden mFRR 2024-06,0,markets with a battery count,"M4 batteries, date counted"
+mFRR down SE3,Sweden mFRR 2025-08,0,markets with a battery count,"M4 batteries, date counted"
+mFRR down SE4,Sweden mFRR 2025-08,0,markets with a battery count,"M4 batteries, date counted"
+mFRR up SE1,Sweden mFRR 2024-06,0,markets with a battery count,"M4 batteries, date counted"
+mFRR up SE1,Sweden mFRR 2025-08,0,markets with a battery count,"M4 batteries, date counted"
+mFRR up SE2,Sweden mFRR 2024-06,0,markets with a battery count,"M4 batteries, date counted"
+mFRR up SE2,Sweden mFRR 2025-08,0,markets with a battery count,"M4 batteries, date counted"
+mFRR up SE3,Sweden mFRR 2024-06,0,markets with a battery count,"M4 batteries, date counted"
+mFRR up SE3,Sweden mFRR 2025-08,0,markets with a battery count,"M4 batteries, date counted"
+mFRR up SE4,Sweden mFRR 2025-08,0,markets with a battery count,"M4 batteries, date counted"
+DCL GB,Britain GB dynamic 2022-09,0,markets with a battery count,"M5 batteries and headroom, date counted"
+DCL GB,Britain GB dynamic 2025-12,0,markets with a battery count,"M5 batteries and headroom, date counted"
+DMH GB,Britain GB dynamic 2022-09,0,markets with a battery count,"M5 batteries and headroom, date counted"
+DMH GB,Britain GB dynamic 2023-11,0,markets with a battery count,"M5 batteries and headroom, date counted"
+DMH GB,Britain GB dynamic 2025-12,0,markets with a battery count,"M5 batteries and headroom, date counted"
+DRH GB,Britain GB dynamic 2023-11,0,markets with a battery count,"M5 batteries and headroom, date counted"
+DRL GB,Britain GB dynamic 2022-09,0,markets with a battery count,"M5 batteries and headroom, date counted"
+FCR-D down SE,Sweden FCR 2024-07,13,markets with a battery count,"M5 batteries and headroom, date counted"
+FCR-D up FI,Finland FCR 2025-05,0,markets with a battery count,"M5 batteries and headroom, date counted"
+FCR-D up SE,Sweden FCR 2023-10,4,markets with a battery count,"M5 batteries and headroom, date counted"
+FCR-D up SE,Sweden FCR 2024-07,13,markets with a battery count,"M5 batteries and headroom, date counted"
+FCR-N FI,Finland FCR 2025-05,0,markets with a battery count,"M5 batteries and headroom, date counted"
+FCR-N SE,Sweden FCR 2024-07,15,markets with a battery count,"M5 batteries and headroom, date counted"
+mFRR down SE1,Sweden mFRR 2025-08,0,markets with a battery count,"M5 batteries and headroom, date counted"
+mFRR down SE2,Sweden mFRR 2024-06,0,markets with a battery count,"M5 batteries and headroom, date counted"
+mFRR down SE3,Sweden mFRR 2024-06,0,markets with a battery count,"M5 batteries and headroom, date counted"
+mFRR down SE3,Sweden mFRR 2025-08,0,markets with a battery count,"M5 batteries and headroom, date counted"
+mFRR down SE4,Sweden mFRR 2025-08,0,markets with a battery count,"M5 batteries and headroom, date counted"
+mFRR up SE1,Sweden mFRR 2024-06,0,markets with a battery count,"M5 batteries and headroom, date counted"
+mFRR up SE1,Sweden mFRR 2025-08,0,markets with a battery count,"M5 batteries and headroom, date counted"
+mFRR up SE2,Sweden mFRR 2024-06,0,markets with a battery count,"M5 batteries and headroom, date counted"
+mFRR up SE2,Sweden mFRR 2025-08,0,markets with a battery count,"M5 batteries and headroom, date counted"
+mFRR up SE3,Sweden mFRR 2024-06,0,markets with a battery count,"M5 batteries and headroom, date counted"
+mFRR up SE3,Sweden mFRR 2025-08,0,markets with a battery count,"M5 batteries and headroom, date counted"
+mFRR up SE4,Sweden mFRR 2025-08,0,markets with a battery count,"M5 batteries and headroom, date counted"
+DCL GB,Britain GB dynamic 2022-09,0,markets with a battery count,M4 placebo: a line in time
+DCL GB,Britain GB dynamic 2025-12,3,markets with a battery count,M4 placebo: a line in time
+DMH GB,Britain GB dynamic 2022-09,0,markets with a battery count,M4 placebo: a line in time
+DMH GB,Britain GB dynamic 2023-11,0,markets with a battery count,M4 placebo: a line in time
+DMH GB,Britain GB dynamic 2025-12,3,markets with a battery count,M4 placebo: a line in time
+DRH GB,Britain GB dynamic 2023-11,0,markets with a battery count,M4 placebo: a line in time
+DRL GB,Britain GB dynamic 2022-09,0,markets with a battery count,M4 placebo: a line in time
+FCR-D down SE,Sweden FCR 2024-07,0,markets with a battery count,M4 placebo: a line in time
+FCR-D up FI,Finland FCR 2025-05,0,markets with a battery count,M4 placebo: a line in time
+FCR-D up SE,Sweden FCR 2023-10,0,markets with a battery count,M4 placebo: a line in time
+FCR-D up SE,Sweden FCR 2024-07,0,markets with a battery count,M4 placebo: a line in time
+FCR-N FI,Finland FCR 2025-05,0,markets with a battery count,M4 placebo: a line in time
+FCR-N SE,Sweden FCR 2024-07,0,markets with a battery count,M4 placebo: a line in time
+mFRR down SE1,Sweden mFRR 2025-08,0,markets with a battery count,M4 placebo: a line in time
+mFRR down SE2,Sweden mFRR 2024-06,0,markets with a battery count,M4 placebo: a line in time
+mFRR down SE3,Sweden mFRR 2024-06,0,markets with a battery count,M4 placebo: a line in time
+mFRR down SE3,Sweden mFRR 2025-08,0,markets with a battery count,M4 placebo: a line in time
+mFRR down SE4,Sweden mFRR 2025-08,0,markets with a battery count,M4 placebo: a line in time
+mFRR up SE1,Sweden mFRR 2024-06,0,markets with a battery count,M4 placebo: a line in time
+mFRR up SE1,Sweden mFRR 2025-08,0,markets with a battery count,M4 placebo: a line in time
+mFRR up SE2,Sweden mFRR 2024-06,0,markets with a battery count,M4 placebo: a line in time
+mFRR up SE2,Sweden mFRR 2025-08,0,markets with a battery count,M4 placebo: a line in time
+mFRR up SE3,Sweden mFRR 2024-06,0,markets with a battery count,M4 placebo: a line in time
+mFRR up SE3,Sweden mFRR 2025-08,0,markets with a battery count,M4 placebo: a line in time
+mFRR up SE4,Sweden mFRR 2025-08,0,markets with a battery count,M4 placebo: a line in time

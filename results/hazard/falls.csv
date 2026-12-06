@@ -1,0 +1,88 @@
+series,region,family,first month,fall,fell,reference,price then,new market,market change,break,is the break,wave
+FCR-N SE,Sweden,FCR,2022-01,1,2024-09,50.7303,21.3163,False,False,2024-08,True,Sweden FCR 2024-07
+FCR-D up SE,Sweden,FCR,2022-01,1,2023-10,46.6625,16.3576,False,True,2024-07,False,Sweden FCR 2023-10
+FCR-D up SE,Sweden,FCR,2022-01,2,2024-07,16.9201,6.2328,False,False,2024-07,True,Sweden FCR 2024-07
+FCR-D down SE,Sweden,FCR,2022-01,1,2024-07,33.4478,8.7933,False,False,2024-07,True,Sweden FCR 2024-07
+FCR-N FI,Finland,FCR,2023-01,1,2025-07,30.6149,14.6762,False,False,2025-03,False,Finland FCR 2025-05
+FCR-D up FI,Finland,FCR,2023-01,1,2023-11,33.0019,7.3535,False,True,2025-10,False,Finland FCR 2023-11
+FCR-D up FI,Finland,FCR,2023-01,2,2025-10,16.0139,7.3932,False,True,2025-10,True,Finland FCR 2025-05
+FCR-D down FI,Finland,FCR,2023-01,1,2024-05,25.3994,8.3331,False,False,2025-10,False,Finland FCR 2024-05
+FCR-D down FI,Finland,FCR,2023-01,2,2025-05,17.1359,5.4727,False,True,2025-10,False,Finland FCR 2025-05
+FCR-D down FI,Finland,FCR,2023-01,3,2025-12,6.1411,2.1612,False,True,2025-10,True,Finland FCR 2025-05
+FCR DK1,Denmark,FCR,2023-01,0,,,,,,,False,
+aFRR up DK1,Denmark,aFRR,2024-10,1,2025-09,46.0732,22.0006,False,True,2025-09,True,Denmark aFRR 2025-07
+aFRR up DK2,Denmark,aFRR,2023-01,1,2025-07,35.9749,10.0614,False,False,2025-07,True,Denmark aFRR 2025-07
+aFRR up FI,Finland,aFRR,2023-01,1,2024-07,36.5255,14.5906,False,False,2025-10,False,Finland aFRR 2024-07
+aFRR up FI,Finland,aFRR,2023-01,2,2025-12,14.948,5.8842,False,True,2025-10,True,Finland aFRR 2025-10
+aFRR up NO1,Norway,aFRR,2023-01,1,2025-10,20.4857,7.884,False,True,2025-09,True,Norway aFRR 2025-07
+aFRR up NO2,Norway,aFRR,2023-01,1,2025-10,22.1263,10.9858,False,True,2025-09,True,Norway aFRR 2025-07
+aFRR up NO3,Norway,aFRR,2023-01,0,,,,,,2025-07,False,
+aFRR up NO4,Norway,aFRR,2023-01,0,,,,,,2025-07,False,
+aFRR up NO5,Norway,aFRR,2023-01,1,2025-07,12.9927,5.0371,False,False,2025-06,True,Norway aFRR 2025-07
+aFRR up SE1,Sweden,aFRR,2023-01,1,2025-12,12.7632,5.882,False,True,2025-10,True,Sweden aFRR 2025-11
+aFRR up SE2,Sweden,aFRR,2023-01,1,2025-12,12.5858,6.0395,False,True,2025-09,False,Sweden aFRR 2025-11
+aFRR up SE3,Sweden,aFRR,2023-01,1,2025-11,26.0955,12.9396,False,True,2025-09,True,Sweden aFRR 2025-11
+aFRR up SE4,Sweden,aFRR,2023-01,1,2025-07,31.9292,14.7057,False,False,2025-07,True,Sweden aFRR 2025-07
+aFRR down DK1,Denmark,aFRR,2024-10,1,2025-02,2.6289,0.9165,True,True,2026-03,False,Denmark aFRR 2024-12
+aFRR down DK1,Denmark,aFRR,2024-10,2,2026-03,0.611,0.2319,False,False,2026-03,True,Denmark aFRR 2026-03
+aFRR down DK2,Denmark,aFRR,2023-01,1,2023-10,41.3585,19.7694,False,False,2025-07,False,Denmark aFRR 2023-10
+aFRR down DK2,Denmark,aFRR,2023-01,2,2024-12,25.4894,11.686,False,True,2025-07,False,Denmark aFRR 2024-12
+aFRR down DK2,Denmark,aFRR,2023-01,3,2025-07,14.4312,5.6356,False,False,2025-07,True,Denmark aFRR 2025-07
+aFRR down FI,Finland,aFRR,2023-01,1,2025-10,13.9454,6.8088,False,True,2025-10,True,Finland aFRR 2025-10
+aFRR down NO1,Norway,aFRR,2023-01,1,2023-11,26.9347,11.266,False,False,2025-09,False,Norway aFRR 2023-09
+aFRR down NO2,Norway,aFRR,2023-01,1,2023-09,22.0232,10.0486,False,False,2025-10,False,Norway aFRR 2023-09
+aFRR down NO3,Norway,aFRR,2023-01,0,,,,,,2024-11,False,
+aFRR down NO4,Norway,aFRR,2023-01,0,,,,,,2024-09,False,
+aFRR down NO5,Norway,aFRR,2023-01,1,2023-09,18.7772,8.9993,False,False,2023-09,True,Norway aFRR 2023-09
+aFRR down SE1,Sweden,aFRR,2023-01,1,2023-10,41.2388,19.9316,False,False,2024-09,False,Sweden aFRR 2023-10
+aFRR down SE2,Sweden,aFRR,2023-01,1,2023-10,41.3525,20.1223,False,False,2023-09,True,Sweden aFRR 2023-10
+aFRR down SE3,Sweden,aFRR,2023-01,1,2023-10,41.3585,19.7694,False,False,2024-11,False,Sweden aFRR 2023-10
+aFRR down SE4,Sweden,aFRR,2023-01,1,2023-10,41.3585,19.7694,False,False,2025-08,False,Sweden aFRR 2023-10
+mFRR up DK1,Denmark,mFRR,2023-06,0,,,,,,,False,
+mFRR up DK2,Denmark,mFRR,2023-06,1,2026-01,39.7718,16.1348,False,False,,False,Denmark mFRR 2026-01
+mFRR down SE1,Sweden,mFRR,2023-10,1,2025-11,34.2931,16.2454,False,True,,False,Sweden mFRR 2025-08
+mFRR up SE1,Sweden,mFRR,2023-10,1,2024-06,32.3814,9.482,False,False,2026-03,False,Sweden mFRR 2024-06
+mFRR up SE1,Sweden,mFRR,2023-10,2,2026-03,21.4945,3.5067,False,False,2026-03,True,Sweden mFRR 2025-08
+mFRR down SE2,Sweden,mFRR,2023-10,1,2024-09,24.9492,11.3255,False,True,,False,Sweden mFRR 2024-06
+mFRR up SE2,Sweden,mFRR,2023-10,1,2024-06,31.5553,8.8427,False,False,2026-03,False,Sweden mFRR 2024-06
+mFRR up SE2,Sweden,mFRR,2023-10,2,2025-12,26.5668,9.4085,False,True,2026-03,False,Sweden mFRR 2025-08
+mFRR down SE3,Sweden,mFRR,2023-10,1,2024-09,26.3503,9.1923,False,True,2025-10,False,Sweden mFRR 2024-06
+mFRR down SE3,Sweden,mFRR,2023-10,2,2025-11,12.3747,5.3289,False,True,2025-10,True,Sweden mFRR 2025-08
+mFRR up SE3,Sweden,mFRR,2023-10,1,2024-06,34.6544,9.4499,False,False,2026-03,False,Sweden mFRR 2024-06
+mFRR up SE3,Sweden,mFRR,2023-10,2,2025-12,40.1027,13.7181,False,True,2026-03,False,Sweden mFRR 2025-08
+mFRR down SE4,Sweden,mFRR,2023-10,1,2025-08,28.2038,11.6172,False,True,2025-10,True,Sweden mFRR 2025-08
+mFRR down SE4,Sweden,mFRR,2023-10,2,2026-01,6.3841,2.3694,False,False,2025-10,False,Sweden mFRR 2025-08
+mFRR up SE4,Sweden,mFRR,2023-12,1,2025-12,46.7909,23.221,False,True,,False,Sweden mFRR 2025-08
+mFRR up FI,Finland,mFRR,2023-01,1,2025-12,7.1372,2.9479,False,True,2025-11,True,Finland mFRR 2025-10
+mFRR down FI,Finland,mFRR,2023-01,1,2025-10,13.1912,5.1476,False,True,2025-10,True,Finland mFRR 2025-10
+DCL GB,Britain,GB dynamic,2020-10,1,2022-11,19.003,6.1758,False,False,2022-10,True,Britain GB dynamic 2022-09
+DCL GB,Britain,GB dynamic,2020-10,2,2023-04,4.3054,2.0785,False,False,2022-10,False,Britain GB dynamic 2022-09
+DCL GB,Britain,GB dynamic,2020-10,3,2025-12,4.2095,1.9767,False,False,2022-10,False,Britain GB dynamic 2025-12
+DCH GB,Britain,GB dynamic,2021-11,0,,,,,,2023-10,False,
+DML GB,Britain,GB dynamic,2022-05,0,,,,,,,False,
+DMH GB,Britain,GB dynamic,2022-05,1,2023-02,7.962,1.9633,False,False,2023-11,False,Britain GB dynamic 2022-09
+DMH GB,Britain,GB dynamic,2022-05,2,2023-11,3.3415,0.7855,False,False,2023-11,True,Britain GB dynamic 2023-11
+DMH GB,Britain,GB dynamic,2022-05,3,2025-12,2.1199,0.6018,False,False,2023-11,False,Britain GB dynamic 2025-12
+DRL GB,Britain,GB dynamic,2022-04,1,2022-12,27.6159,11.1167,False,False,2022-10,True,Britain GB dynamic 2022-09
+DRH GB,Britain,GB dynamic,2022-04,1,2022-09,25.7738,7.5158,True,False,2023-11,False,Britain GB dynamic 2022-09
+DRH GB,Britain,GB dynamic,2022-04,2,2023-02,4.3602,1.3322,False,False,2023-11,False,Britain GB dynamic 2022-09
+DRH GB,Britain,GB dynamic,2022-04,3,2023-11,1.3355,0.1,False,False,2023-11,True,Britain GB dynamic 2023-11
+FCR EE,Baltic states,FCR,2025-02,0,,,,,,2026-07,False,
+FCR LT,Baltic states,FCR,2025-02,1,2025-06,163.0885,63.3091,True,False,,False,Baltic states FCR 2025-06
+FCR LV,Baltic states,FCR,2025-02,1,2025-10,96.1287,37.9077,False,False,,False,Baltic states FCR 2025-10
+aFRR down EE,Baltic states,aFRR,2025-04,1,2025-08,142.569,52.4608,True,False,2025-09,True,Baltic states aFRR 2025-08
+aFRR down LT,Baltic states,aFRR,2025-02,1,2025-08,220.767,53.7149,False,False,2025-09,True,Baltic states aFRR 2025-08
+aFRR down LV,Baltic states,aFRR,2025-04,1,2025-08,243.0944,59.0454,True,False,2025-09,True,Baltic states aFRR 2025-08
+aFRR up EE,Baltic states,aFRR,2025-04,1,2025-10,68.1907,20.0434,False,False,2025-11,True,Baltic states aFRR 2025-08
+aFRR up EE,Baltic states,aFRR,2025-04,2,2026-03,22.0174,10.036,False,False,2025-11,False,Baltic states aFRR 2026-03
+aFRR up LT,Baltic states,aFRR,2025-02,1,2025-10,112.0845,54.2197,False,False,,False,Baltic states aFRR 2025-08
+aFRR up LV,Baltic states,aFRR,2025-04,1,2025-11,90.1725,11.639,False,False,,False,Baltic states aFRR 2025-08
+mFRR down EE,Baltic states,mFRR,2025-02,1,2025-06,74.2844,15.983,True,False,2025-05,True,Baltic states mFRR 2025-06
+mFRR down LT,Baltic states,mFRR,2025-02,0,,,,,,2026-08,False,
+mFRR down LV,Baltic states,mFRR,2025-02,1,2025-07,132.512,14.08,True,False,2025-10,False,Baltic states mFRR 2025-06
+mFRR up EE,Baltic states,mFRR,2025-02,1,2025-10,52.1364,20.3774,False,False,2026-07,False,Baltic states mFRR 2025-06
+mFRR up LT,Baltic states,mFRR,2025-02,0,,,,,,,False,
+mFRR up LV,Baltic states,mFRR,2025-02,0,,,,,,,False,
+FCR DE,Germany,FCR,2019-07,0,,,,,,,False,
+aFRR up DE,Germany,aFRR,2021-12,0,,,,,,,False,
+aFRR down DE,Germany,aFRR,2021-12,0,,,,,,,False,
