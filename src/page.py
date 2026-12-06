@@ -707,6 +707,103 @@ def day_chart():
 
 # every question with its test, folded at the end
 
+# can a fall be predicted (results/hazard, from src/hazard.py and src/hazard_fit.py)
+
+HZ = RES / "hazard"
+BAT, ALL = "markets with a battery count", "all markets"
+LOFO, LOR, FWD = "leave out region and family", "leave out region", "forward in time"
+SHORT = {"M1 prices": "prices", "M2 early warning": "early-warning signs", "M3 headroom": "headroom",
+         "M4 batteries": "battery share", "M5 batteries and headroom": "battery share and headroom",
+         "M4 placebo: a line in time": "a line in time (placebo)"}
+
+
+def hz(f, **kw):
+    return pd.read_csv(HZ / f, **kw)
+
+
+@cache
+def hscores():
+    return hz("scores.csv")
+
+
+def hskill(sample, scheme, model):
+    return row(hscores(), sample=sample, scheme=scheme, model=model).skill
+
+
+def fig_skill():
+    """skill over the base rate, with the group bootstrap's 90% interval"""
+    S, B = hscores(), hz("bootstrap.csv")
+    S, B = S[S.scheme == LOFO], B[(B.scheme == LOFO) & (B.against == "M0 base rate")]
+    parts = [(BAT, ["M4 batteries", "M5 batteries and headroom", "M1 prices", "M3 headroom", "M4 placebo: a line in time"]),
+             (ALL, ["M1 prices", "M2 early warning", "M3 headroom"])]
+    fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=.14, row_heights=[5, 3],
+                        subplot_titles=[f"{s.capitalize()} ({row(S, sample=s, model='M0 base rate').rows:,} months)"
+                                        for s, _ in parts])
+    for k, (s, ms) in enumerate(parts):
+        base = row(S, sample=s, model="M0 base rate")["log score"]
+        sk = [row(S, sample=s, model=m).skill * 100 for m in ms]
+        b = [row(B, sample=s, model=m) for m in ms]
+        lo = [-x["95%"] / base * 100 for x in b]
+        hi = [-x["5%"] / base * 100 for x in b]
+        col = [BLUE if m.startswith("M4 b") or m.startswith("M5") else PALE if "placebo" in m else BEIGE for m in ms]
+        names = [SHORT[m] for m in ms]
+        fig.add_trace(go.Scatter(x=sk, y=names, mode="markers", marker=dict(color=col, size=11), showlegend=False,
+                                 error_x=dict(type="data", symmetric=False, array=[h - v for h, v in zip(hi, sk)],
+                                              arrayminus=[v - l for v, l in zip(sk, lo)], color=GREY, thickness=1.2, width=0),
+                                 customdata=list(zip(lo, hi)),
+                                 hovertemplate="%{y}: %{x:.1f}% (%{customdata[0]:.1f} to %{customdata[1]:.1f})<extra></extra>"),
+                      row=k + 1, col=1)
+        fig.update_yaxes(categoryorder="array", categoryarray=names[::-1], showgrid=False, row=k + 1, col=1)
+    fig.add_vline(x=0, line=dict(color=INK, width=1))
+    fig.update_xaxes(ticksuffix="%", title_text="better than the base rate (log score)", row=2, col=1)
+    return dict(chart=style(fig, 380, legend=False),
+                cap="How much better each model's chances are than the share of months with a fall ahead, on the log score. "
+                    "Each region and product family is left out of the fit in turn and scored. Lines: 90% intervals from "
+                    "resampling those groups. Blue: battery share in the model.")
+
+
+def fig_now():
+    """battery markets: the chance of a fall in the next six months, by prices and by battery share"""
+    N = hz("now.csv")
+    N = N[N["M4 batteries"].notna()].sort_values("M4 batteries")
+    base = row(hscores(), sample=BAT, scheme=LOFO, model="M0 base rate")
+    rate = base["falls ahead"] / base.rows
+    fig = go.Figure()
+    for m, c, s in (("M1 prices", BEIGE, 9), ("M4 batteries", BLUE, 11)):
+        fig.add_trace(go.Scatter(x=N[m] * 100, y=N.series, mode="markers", name=SHORT[m], marker=dict(color=c, size=s),
+                                 customdata=N.share, hovertemplate="%{y}: %{x:.0f}%, batteries %{customdata:.2f} "
+                                                                   "of what is bought<extra></extra>"))
+    edge(fig, rate * 100, "base rate")
+    fig.update_yaxes(categoryorder="array", categoryarray=list(N.series), showgrid=False)
+    fig.update_xaxes(ticksuffix="%", range=[0, 40], title="chance of a fall in the next six months")
+    return dict(chart=style(fig, 520, legend_y=-.12), N=N, rate=rate, month=pd.Timestamp(N.month.iloc[0]),
+                cap=f"Markets with a battery count, at the end of {pd.Timestamp(N.month.iloc[0]):%B %Y}: the chance of a fall "
+                    "within six months from prices alone and from the battery share alone, each fitted on every month "
+                    "that can be labelled.")
+
+
+def table_hazard(i):
+    S = hscores()
+    ms = ["M1 prices", "M3 headroom", "M4 batteries", "M5 batteries and headroom", "M4 batteries, date counted",
+          "M4 placebo: a line in time"]
+    cols = {LOFO: "Region and family left out", LOR: "Region left out", FWD: "Forward in time"}
+    rows = []
+    for m in ms:
+        r = {"Model": SHORT.get(m, "battery share, by the date counted")}
+        for sc, t in cols.items():
+            v = row(S, sample=BAT, scheme=sc, model=m).skill
+            r[t] = f"{v * 100:.0f}%" if v > -1 else f"{v * 100:,.0f}%"
+        v = row(S, sample=BAT + ", flagged falls out", scheme=LOFO, model=m).skill
+        r["New markets and changes out"] = f"{v * 100:.0f}%"
+        rows.append(r)
+    df = pd.DataFrame(rows)
+    cap = ("Markets with a battery count: how much better than the base rate each model scores (log score) in four "
+           "checks. Region left out: Sweden, Finland, Britain or Germany in turn. Forward in time: fitted on the past "
+           "only. Last column: falls in a market's first six months or within two months of a change in how it works "
+           "taken out.")
+    return numbered(i, df, cap, list(df.columns[1:]), cls="wrap")
+
+
 def holm_p(x):
     return next(x[c] for c in ("p holm (within question and loss)", "p holm", "p (a better)") if c in x)
 
@@ -756,6 +853,8 @@ REFS = [  # (how the text cites it, the entry, doi)
      "prices. Energy Economics 35, 88-103.", "10.1016/j.eneco.2011.12.001"),
     ("Diebold and Mariano, 1995", "Diebold and Mariano (1995). Comparing predictive accuracy. Journal of Business and Economic "
      "Statistics 13(3), 253-263.", "10.1080/07350015.1995.10524599"),
+    ("Firth, 1993", "Firth (1993). Bias reduction of maximum likelihood estimates. Biometrika 80(1), 27-38.",
+     "10.1093/biomet/80.1.27"),
     ("Giovanelli et al., 2018", "Giovanelli, Sierla, Ichise and Vyatkin (2018). Exploiting artificial neural networks for the "
      "prediction of ancillary energy market prices. Energies 11(7), 1906.", "10.3390/en11071906"),
     ("Hameed et al., 2022", "Hameed, Pollitt, Kattuman and Træholt (2022). Frequency markets and the problem of "
@@ -782,7 +881,13 @@ REFS = [  # (how the text cites it, the entry, doi)
     ("Newey and West, 1987", "Newey and West (1987). A simple, positive semi-definite, heteroskedasticity and autocorrelation "
      "consistent covariance matrix. Econometrica 55(3), 703-708.", "10.2307/1913610"),
     ("Nowotarski and Weron, 2018", "Nowotarski and Weron (2018). Recent advances in electricity price forecasting: a review of "
-     "probabilistic forecasting. Renewable and Sustainable Energy Reviews 81, 1548-1568.", "10.1016/j.rser.2017.05.234")]
+     "probabilistic forecasting. Renewable and Sustainable Energy Reviews 81, 1548-1568.", "10.1016/j.rser.2017.05.234"),
+    ("Roberts et al., 2017", "Roberts et al. (2017). Cross-validation strategies for data with temporal, spatial, "
+     "hierarchical, or phylogenetic structure. Ecography 40(8), 913-929.", "10.1111/ecog.02881"),
+    ("Scheffer et al., 2009", "Scheffer et al. (2009). Early-warning signals for critical transitions. Nature 461, 53-59.",
+     "10.1038/nature08227"),
+    ("Shumway, 2001", "Shumway (2001). Forecasting bankruptcy more accurately: a simple hazard model. Journal of Business "
+     "74(1), 101-124.", "10.1086/209665")]
 
 
 def cite(html):
@@ -1057,6 +1162,95 @@ def article(built):
              f"over the last 52 weeks, are {words(f'{pretty(s)} ({v:.1f})' for s, v in zip(hi_now.series, hi_now['ratio now']))}. "
              "If more batteries come, these have the most room to fall.")
 
+    # can a fall be predicted
+    f12, f13 = fig_skill(), fig_now()
+    N13 = f13["N"]
+    HF = hz("falls.csv")
+    fl = HF[HF.fell.notna()]
+    n_f, n_w, n_m, N_m = len(fl), fl.wave.nunique(), fl.series.nunique(), HF.series.nunique()
+    one = HF.drop_duplicates("series")
+    n_bp, n_hit = one["break"].notna().sum(), HF["is the break"].sum()
+    n_new, n_chg = fl["new market"].sum(), fl["market change"].sum()
+    S = hscores()
+    b0, a0 = row(S, sample=BAT, scheme=LOFO, model="M0 base rate"), row(S, sample=ALL, scheme=LOFO, model="M0 base rate")
+    sk = {m: hskill(BAT, LOFO, m) for m in ["M1 prices", "M3 headroom", "M4 batteries", "M5 batteries and headroom",
+                                             "M4 placebo: a line in time"]}
+    ska = {m: hskill(ALL, LOFO, m) for m in ["M1 prices", "M2 early warning", "M3 headroom"]}
+    HB = hz("bootstrap.csv")
+    HB = HB[(HB["sample"] == BAT) & (HB.scheme == LOFO)]
+    v0, v1 = row(HB, model="M4 batteries", against="M0 base rate"), row(HB, model="M4 batteries", against="M1 prices")
+    plc = hz("placebo.csv").iloc[0]
+    lor4, fwd4 = hskill(BAT, LOR, "M4 batteries"), hskill(BAT, FWD, "M4 batteries")
+    flag = S[(S["sample"].str.endswith("flagged falls out")) & (S.scheme == LOFO) & (S.model != "M0 base rate")]
+    bw = fl[fl.series.isin(hz("now.csv").dropna(subset=["M4 batteries"]).series)]
+    monthly = (f"Section 5 found one break per series. To ask whether a fall could have been seen coming, each fall is "
+               f"dated to a month here, and a market can fall more than once. Let p<sub>t</sub> be a market's price in month "
+               f"t, the volume-weighted mean of its weeks, and R<sub>t</sub> the median of up to 12 months before t (at least "
+               f"4), counted from the start of the data or from the month after the market's last fall. A fall starts in "
+               f"month t if p<sub>t</sub> &le; R<sub>t</sub>/2 and the mean of p<sub>t+1</sub>, ..., p<sub>t+6</sub> is at "
+               f"most 0.6 R<sub>t</sub>: the price halves and stays down. Falls in the same region and product family that "
+               f"start at most three months apart are one wave, since they are one event seen in several markets. This gives "
+               f"{n_f} falls in {n_w} waves, in {n_m} of the {N_m} markets. {n_hit} of the {n_bp} breaks of section 5 are "
+               f"within two months of one of them; most of the rest are in markets that fell more than once.")
+    flags = (f"{n_new} falls came in a market's first six months and {n_chg} within two months of a change in how a Nordic "
+             f"market is run, such as Sweden's move from pay-as-bid to one price for FCR in February 2024. They stay in; "
+             f"the last column of {tsee(6)} has the results without them.")
+    model = ("For a market in month t, the outcome is whether a fall starts in months t+1 to t+6, about the time it takes "
+             "to decide on a battery and have it running. Months inside a fall's six months are not counted. The chance is "
+             "h<sub>t</sub> = &Lambda;(&alpha; + &beta;'x<sub>t</sub>), a logit on market-months (Shumway, 2001), fitted with "
+             "Firth's penalty because some groups have few falls (Firth, 1993). The inputs x<sub>t</sub> are only what was "
+             "public at the end of month t. Prices: the change over 3 months, the fall from the 12-month high and the "
+             "variance of the weekly log price over 26 weeks. Early-warning signs: the trend in that variance and in the "
+             "lag-1 autocorrelation over 26 weeks (Scheffer et al., 2009). Headroom: the log of the price over what a "
+             "battery gives up in the day-ahead market, both over 13 weeks. Battery share: the log of the last battery "
+             "count public by then over the MW bought in the last 13 weeks.")
+    scoring = (f"Battery counts exist for {len(N13)} markets, in Sweden, Finland, Britain and Germany. Each Swedish count is "
+               "used from the day the Wayback Machine first saw it on Svenska kraftnät's page, and Finland's from April 2025, "
+               "when they were published. Britain's and Germany's registers are taken as public three months after a battery "
+               "started; that is an assumption. Each model is fitted with one region and product family left out and scored "
+               "on it, in turn (Roberts et al., 2017), so a wave is never scored by a model that saw it. The score is the log "
+               f"score against the base rate, the share of months with a fall ahead: {pct(a0['falls ahead'] / a0.rows)} over "
+               f"all {a0.rows:,} market-months, {pct(b0['falls ahead'] / b0.rows)} over the {b0.rows:,} where batteries are "
+               "counted.")
+    points = holds(sk["M4 batteries"] > sk["M4 placebo: a line in time"] > 0 and v0["95%"] < 0 and v1["5%"] > 0
+                   and plc["placebos as good"] == 0 and sk["M1 prices"] > sk["M5 batteries and headroom"] > sk["M4 batteries"],
+                   f"The battery share points the right way, but prices alone do better ({see(12)}). With the battery share "
+                   f"the chances are {pct(sk['M4 batteries'], 1)} better than the base rate where batteries are counted. The "
+                   f"90% interval stays above zero, none of {plc.placebos:,} runs with the shares shuffled among markets in "
+                   f"the same month did as well, and it beats a straight line in time "
+                   f"({pct(sk['M4 placebo: a line in time'], 1)}). But prices alone are {pct(sk['M1 prices'], 1)} better on "
+                   f"the same months and beat the battery share across the whole 90% interval. Adding headroom to the "
+                   f"battery share gives {pct(sk['M5 batteries and headroom'], 1)}.")
+    signs = holds(ska["M2 early warning"] < 0 and ska["M3 headroom"] < 0 < ska["M1 prices"],
+                  f"Over all {N_m} markets, prices give {pct(ska['M1 prices'], 1)}, and the early-warning signs and headroom "
+                  f"do worse than the base rate. Rising variance and autocorrelation, the usual signs before a tipping "
+                  f"point, do not show up before these falls.")
+    thin = holds(lor4 < -.3 and fwd4 < 0 and (flag.skill < 0).all(),
+                 f"The result is thin. Where batteries are counted there are falls in {bw.wave.nunique()} waves. Leave a "
+                 f"whole region out and the battery share fails badly ({pct(-lor4)} worse than the base rate): Sweden and "
+                 f"Finland count batteries per product, Britain and Germany only in total, so a line fitted on one does not "
+                 f"carry to the other. Fitted only on the past it loses to the base rate, and without the falls in new "
+                 f"markets or after a change in how a market is run, so does every model ({tsee(6)}).")
+    AL = hz("alarms.csv")
+    al4, al1 = row(AL, sample=BAT, model="M4 batteries"), row(AL, sample=BAT, model="M1 prices")
+    warn = (f"With a warning whenever the chance passes twice the base rate, the battery share warned ahead of "
+            f"{al4['falls warned']} of the {al4.falls} falls in these markets, with "
+            f"{al4['false alarms per market-year']:.2f} false alarms per market-year; prices warned of "
+            f"{al1['falls warned']}, with {al1['false alarms per market-year']:.2f}.")
+    top = N13.tail(2)
+    tops = [f"{s} ({pct(c)})" for s, c in zip(top.series, top["M4 batteries"])]
+    fell_before = [HF[(HF.series == s) & HF.fell.notna()].fell.max() for s in top.series]
+    high = N13[N13.share > 3]
+    now = holds(N13.share.corr(N13["M4 batteries"], method="spearman") < -.9 and (top.share < 1).all() and len(high)
+                and (high["M4 batteries"] < f13["rate"]).all() and all(isinstance(d, str) for d in fell_before),
+                f"At the end of {f13['month']:%B %Y}, the battery share gives the highest chances where batteries cover "
+                f"least of what is bought: {words(tops)}, where they cover {words(f'{s:.2f}' for s in top.share)} of it. "
+                f"They last fell in {words(f'{pd.Timestamp(d):%B %Y}' for d in fell_before)}, so this is the chance of a "
+                f"further fall. Where batteries cover three "
+                f"times or more what is bought, in {words(sorted(high.series))}, the chance is under the base rate "
+                f"({see(13)}). Prices alone point elsewhere, to {N13.sort_values('M1 prices').series.iloc[-1]} "
+                f"({pct(N13['M1 prices'].max())}).")
+
     # what goes up front
     lo_r, hi_r = min(r3, lr, *f2["other"]) - 1, max(r3, lr, *f2["other"]) - 1
     cb, ca = cov["cover before"], cov["cover after"]
@@ -1086,9 +1280,14 @@ def article(built):
          f"prices swing, {hy['ratio after'].median():.1f} in the northern hydro zones"),
         ("", "German FCR, price over what a battery gives up", f"{pre['FCR ratio'].min():.1f} to {pre['FCR ratio'].max():.1f} until {pre.year.max()}, "
                                      f"{post['FCR ratio'].min():.1f} to {post['FCR ratio'].max():.1f} from {post.year.min()}"),
+        ("Can it be predicted", "Falls of half or more that lasted six months", f"{n_f} in {n_w} waves, in {n_m} of {N_m} markets"),
+        ("", "Chance of a fall from the battery share, against the base rate",
+         f"{pct(sk['M4 batteries'], 1)} better; prices alone {pct(sk['M1 prices'], 1)} better"),
+        ("", "The same with a whole region left out", f"{pct(-lor4)} worse"),
     ], columns=["", "What", "Result"])
     main_table = numbered(1, main, "The main results. Day ahead: pooled over the series, tested in section 4. The falls: "
-                                   "section 5; what times them: 5.6.", cls="wrap main")
+                                   "section 5; what times them: 5.6; whether a fall can be predicted: section 6.",
+                     cls="wrap main")
 
     # the abstract: four small charts, few words
     yl, share, best_r = a["a / b"], bt["s"], min(r3, lr, *f2["other"])
@@ -1234,7 +1433,13 @@ def article(built):
             + "<h3>5.6 What times the falls</h3>" + paras(timing, tipped) + figure(9, f9)
             + paras(sw_mfrr, britain) + table_tipping(5, f9, TF)
             + paras(give) + figure(10, f10) + paras(germany) + figure(11, f11) + paras(still)
-            + "<h2>6. Discussion</h2>" + paras(*discussion)
+            + "<h2>6. Can a fall be predicted?</h2>"
+            + "<h3>6.1 Falls month by month</h3>" + paras(monthly, flags)
+            + "<h3>6.2 The chance of a fall</h3>" + paras(model, scoring)
+            + "<h3>6.3 What it found</h3>" + paras(points) + figure(12, f12) + paras(signs, thin) + table_hazard(6)
+            + paras(warn)
+            + "<h3>6.4 Where the markets stand now</h3>" + paras(now) + figure(13, f13)
+            + "<h2>7. Discussion</h2>" + paras(*discussion)
             + appendix)
     return cite(body) + references()
 
