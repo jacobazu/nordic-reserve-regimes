@@ -27,6 +27,7 @@ AMBER, BLUE, VIOLET, RED, GREEN = "#c0800c", "#1c5cab", "#9085e9", "#b32640", "#
 INK, GREY, LINE, GRID, BEIGE, PALE = "#1c1917", "#78716c", "#ebe7e3", "#f0ece8", "#a8a29e", "#d6d3d1"
 FONT = "system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
 PLOTLY_JS = "https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.1.1/plotly.min.js"
+KATEX = "https://cdn.jsdelivr.net/npm/katex@0.16.22/dist"
 GITHUB = "https://github.com/jacobazu/nordic-reserve-regimes"
 RULES = f"{GITHUB}/blob/master/RULES.md"
 SERIF = "Georgia, Cambria, 'Times New Roman', serif"
@@ -805,6 +806,50 @@ def table_hazard(i):
     return numbered(i, df, cap, list(df.columns[1:]), cls="wrap")
 
 
+# why the price falls: the model against the data (results/hazard)
+
+REGION_COL = {"Sweden": BLUE, "Finland": VIOLET, "Britain": AMBER, "Germany": GREEN}
+
+
+@cache
+def share_rows():
+    """market-months with a battery count: share, price over what a battery gives up"""
+    r = hz("rows.csv")
+    r = r[r.share.notna()].copy()
+    r["ratio"] = np.exp(r.headroom)
+    return r
+
+
+def share_at_falls():
+    """the battery share at the end of the month before each fall"""
+    r, f = share_rows(), hz("falls.csv")
+    f = f[f.fell.notna()].copy()
+    f["before"] = (pd.PeriodIndex(f.fell, freq="M") - 1).astype(str)
+    r = r.assign(m=pd.PeriodIndex(r.month, freq="M").astype(str))
+    return f.merge(r[["series", "m", "share"]], left_on=["series", "before"], right_on=["series", "m"])
+
+
+def fig_share():
+    r = share_rows()
+    fig = go.Figure()
+    for g, col in REGION_COL.items():
+        x = r[(r.region == g) & (r.ratio > 0)]
+        fig.add_trace(go.Scatter(x=x.share, y=x.ratio, mode="markers", name=g, customdata=list(zip(x.series, x.month)),
+                                 marker=dict(color=col, size=7, opacity=.7, line=dict(color="#ffffff", width=.5)),
+                                 hovertemplate="%{customdata[0]}, %{customdata[1]}: share %{x:.2f}, %{y:.2f}<extra></extra>"))
+    fig.add_vline(x=1, line=dict(color=INK, width=1))
+    fig.add_hline(y=1, line=dict(color=BEIGE, width=1, dash="dot"))
+    fig.add_annotation(x=0, xanchor="left", y=1, yanchor="bottom", text="s = 1", showarrow=False, xref="x", yref="paper")
+    fig.update_xaxes(type="log", tickvals=[.01, .03, .1, .3, 1, 3, 10], ticktext=["0.01", "0.03", "0.1", "0.3", "1", "3", "10"],
+                     title="battery share s, batteries over MW bought")
+    fig.update_yaxes(type="log", tickvals=[.03, .1, .3, 1, 3, 10, 30], ticktext=["0.03", "0.1", "0.3", "1", "3", "10", "30"],
+                     title="price over what a battery gives up")
+    return dict(chart=style(fig, 420, legend_y=-.22), r=r,
+                cap="Every month of every market with a battery count: the battery share, by the count public at the end of "
+                    "the month, against the reserve price over what a 1 MW, 2 MWh battery gives up in the day-ahead market, "
+                    "both over 13 weeks (log scales). Black line: batteries could cover all that is bought.")
+
+
 def holm_p(x):
     return next(x[c] for c in ("p holm (within question and loss)", "p holm", "p (a better)") if c in x)
 
@@ -1163,6 +1208,77 @@ def article(built):
              f"over the last 52 weeks, are {words(f'{pretty(s)} ({v:.1f})' for s, v in zip(hi_now.series, hi_now['ratio now']))}. "
              "If more batteries come, these have the most room to fall.")
 
+    # why the price falls: a small model
+    f12m = fig_share()
+    MR, SF = f12m["r"], share_at_falls()
+    near = SF[SF.share.between(.6, 1.4)]
+    early = SF[SF.share < .4]
+    se_fcr = early[early.series.str.startswith("FCR") & (early.region == "Sweden")]
+    mfrr0 = early[early.series.str.startswith("mFRR")]
+    lo_r, hi_r = MR[MR.share < .75].ratio.median(), MR[MR.share >= .75].ratio.median()
+    after = MR[MR.share >= 1]
+    slopes = after.groupby("series").apply(lambda d: np.polyfit(np.log(d.share), d.headroom, 1)[0] if len(d) >= 6
+                                            and d.share.nunique() > 1 else np.nan).dropna()
+    setting = (r"Take one auction. The grid operator buys \(Q>0\) MW and pays every accepted MW the highest accepted offer. "
+               r"Three assumptions. <b>A1</b> (demand): \(Q\) does not depend on the price. <b>A2</b> (batteries): there are "
+               r"\(B = sQ\) MW of batteries, and each offers at its own cost, what it gives up in the day-ahead market plus "
+               r"wear; the share of battery MW with cost at most \(p\) is \(F(p)\), a distribution function, and "
+               r"\(\underline c = \inf\{p : F(p) > 0\} > 0\). <b>A3</b> (other units): other units offer \(S(p)\) MW at "
+               r"prices up to \(p\), with \(S\) nondecreasing and right-continuous, \(S(p) = 0\) below "
+               r"\(\bar c = \inf\{p : S(p) > 0\}\), \(F(\bar c) = 1\) and \(S(p) \ge Q\) for \(p\) large enough. So every "
+               r"battery is cheaper than every other unit. The price clears where offers first cover \(Q\):")
+    clear = r"\[ p^*(s) = \inf\{p : sQ\,F(p) + S(p) \ge Q\}. \qquad (1) \]"
+    inverse = r"For a nondecreasing \(G\), write \(G^{-1}(u) = \inf\{p : G(p) \ge u\}\)."
+    prop1 = (r"<b>Proposition 1</b> (the fall). <i>Under A1 to A3, \(p^*(s)\) is nonincreasing in \(s\), and</i>"
+             r"\[ p^*(s) = \begin{cases} S^{-1}\big((1-s)Q\big) \ge \bar c, & s < 1,\\ F^{-1}(1/s) \le \bar c, & s \ge 1. "
+             r"\end{cases} \qquad (2) \]"
+             r"<i>The price is set by other units as long as batteries cannot cover \(Q\), and by a battery from the moment "
+             r"they can.</i>")
+    prop1c = (r"So the fall comes at \(s = 1\) and nowhere else. How far it falls depends on the gap between the cheapest "
+              r"other unit and the batteries: if \(F^{-1}(1) \le \tfrac12 \bar c\), the price at least halves as \(s\) "
+              r"passes 1, which is a fall in the sense of section 7.1.")
+    prop2 = (r"<b>Proposition 2</b> (after the fall). <i>For \(s \ge 1\), \(p^*(s) = F^{-1}(1/s)\) is nonincreasing in "
+             r"\(s\) and tends to \(\underline c\) as \(s \to \infty\). Every battery added after the fall pushes the price "
+             r"toward the cost of the cheapest battery.</i>")
+    remark = (r"<b>Remark.</b> Sweden paid FCR as bid until February 2024. With full information, an accepted unit in a "
+              r"pay-as-bid auction bids just under the first rejected offer, so the price paid is again close to (2). The proofs are "
+              r"in Appendix A. The model leaves out that batteries sell several products at once and that \(F\) moves with "
+              r"day-ahead prices; both shift where the fall comes but not that it comes at a cliff.")
+    m_data = holds(len(near) > len(SF) / 2 and len(se_fcr) and len(mfrr0) and lo_r > 3 * hi_r and hi_r > 1,
+                   f"The data agree on the cliff ({see(12)}). The price over what a battery gives up has a median of "
+                   f"{lo_r:.1f} in months when batteries cover less than 0.75 of what is bought, and {hi_r:.1f} in months "
+                   f"above that. Of the {len(SF)} falls in markets with a battery count, {len(near)} came with the share "
+                   f"between 0.6 and 1.4 the month before, in {words(sorted(near.region.unique()))}. The rest came earlier. "
+                   f"The Swedish FCR falls came with shares of {se_fcr.share.min():.2f} to {se_fcr.share.max():.2f} by the "
+                   f"counts public then, but Svenska kraftnät counts once a year and publishes later; on a line between its "
+                   f"counts the share was higher when the prices fell (section 5.6). The first Swedish mFRR falls, "
+                   f"{months(mfrr0.fell)}, came with almost no batteries ({mfrr0.share.min():.2f} to "
+                   f"{mfrr0.share.max():.2f}), so the model does not explain them.")
+    m_after = holds((slopes < 0).sum() < .75 * len(slopes) and after.ratio.median() > 1,
+                    f"After the fall, the price over what a battery gives up falls as the share grows in only "
+                    f"{(slopes < 0).sum()} of the {len(slopes)} markets with six months or more above \\(s = 1\\), so the "
+                    f"data say little either way about Proposition 2 yet. The price stays above what a battery gives up "
+                    f"(median {after.ratio.median():.1f} times): a battery's cost "
+                    f"\\(\\underline c\\) is more than the day-ahead money it gives up, as wear and the energy it must hold "
+                    f"back are not in that number.")
+    proofs = ("<h2>Appendix A: proofs</h2>"
+              + paras(r"<b>Proof of Proposition 1.</b> Let \(T_s(p) = sQ\,F(p) + S(p)\), the MW offered at prices up to "
+                      r"\(p\). It is nondecreasing in \(p\) and, since \(F \ge 0\), in \(s\). If \(s' \ge s\), then "
+                      r"\(T_{s'} \ge T_s\), so \(\{p : T_{s'}(p) \ge Q\} \supseteq \{p : T_s(p) \ge Q\}\) and "
+                      r"\(p^*(s') \le p^*(s)\).",
+                      r"Let \(s < 1\). For \(p < \bar c\), \(S(p) = 0\) and \(T_s(p) \le sQ < Q\), so \(p^*(s) \ge \bar c\). "
+                      r"For \(p \ge \bar c\), \(F(p) = 1\) and \(T_s(p) \ge Q\) exactly when \(S(p) \ge (1-s)Q\), so "
+                      r"\(p^*(s) = S^{-1}\big((1-s)Q\big)\).",
+                      r"Let \(s \ge 1\) and \(q = F^{-1}(1/s)\). As \(F(\bar c) = 1\), \(q \le \bar c\). By right-continuity "
+                      r"\(F(q) \ge 1/s\), so \(T_s(q) \ge Q\). For \(p < q\), \(F(p) < 1/s\) and \(p < \bar c\), so "
+                      r"\(T_s(p) = sQ\,F(p) < Q\). Hence \(p^*(s) = q\). \(\square\)",
+                      r"<b>Proof of Proposition 2.</b> For \(s \ge 1\), \(p^*(s) = F^{-1}(1/s)\) by Proposition 1. As \(1/s\) "
+                      r"falls in \(s\) and \(F^{-1}\) is nondecreasing, so does \(p^*\). For \(u > 0\), "
+                      r"\(F^{-1}(u) \ge \underline c\). For \(\varepsilon > 0\), \(F(\underline c + \varepsilon) > 0\) by the "
+                      r"definition of \(\underline c\), so \(F^{-1}(u) \le \underline c + \varepsilon\) once "
+                      r"\(u \le F(\underline c + \varepsilon)\). So \(F^{-1}(1/s) \to \underline c\) as \(s \to \infty\). "
+                      r"\(\square\)"))
+
     # can a fall be predicted
     f12, f13 = fig_skill(), fig_now()
     N13 = f13["N"]
@@ -1215,7 +1331,7 @@ def article(built):
                "counted.")
     points = holds(sk["M4 batteries"] > sk["M4 placebo: a line in time"] > 0 and v0["95%"] < 0 and v1["5%"] > 0
                    and plc["placebos as good"] == 0 and sk["M1 prices"] > sk["M5 batteries and headroom"] > sk["M4 batteries"],
-                   f"The battery share points the right way, but prices alone do better ({see(12)}). With the battery share "
+                   f"The battery share points the right way, but prices alone do better ({see(13)}). With the battery share "
                    f"the chances are {pct(sk['M4 batteries'], 1)} better than the base rate where batteries are counted. The "
                    f"90% interval stays above zero, none of {plc.placebos:,} runs with the shares shuffled among markets in "
                    f"the same month did as well, and it beats a straight line in time "
@@ -1249,7 +1365,7 @@ def article(built):
                 f"They last fell in {words(f'{pd.Timestamp(d):%B %Y}' for d in fell_before)}, so this is the chance of a "
                 f"further fall. Where batteries cover three "
                 f"times or more what is bought, in {words(sorted(high.series))}, the chance is under the base rate "
-                f"({see(13)}). Prices alone point elsewhere, to {N13.sort_values('M1 prices').series.iloc[-1]} "
+                f"({see(14)}). Prices alone point elsewhere, to {N13.sort_values('M1 prices').series.iloc[-1]} "
                 f"({pct(N13['M1 prices'].max())}).")
 
     # what goes up front
@@ -1287,7 +1403,7 @@ def article(built):
         ("", "The same with a whole region left out", f"{pct(-lor4)} worse"),
     ], columns=["", "What", "Result"])
     main_table = numbered(1, main, "The main results. Day ahead: pooled over the series, tested in section 4. The falls: "
-                                   "section 5; what times them: 5.6; whether a fall can be predicted: section 6.",
+                                   "section 5; what times them: 5.6; why they fall: section 6; whether a fall can be predicted: section 7.",
                      cls="wrap main")
 
     # the abstract: four small charts, few words
@@ -1408,7 +1524,7 @@ def article(built):
                         f"{pct(mcs)} of the models across the product groups, which I think comes from the very heavy tails of "
                         "some losses. And with many models against one benchmark, Holm's correction may be weaker than a test of "
                         "superior predictive ability.")]
-    appendix = ("<h2>Appendix: every day-ahead question</h2>"
+    appendix = (proofs + "<h2>Appendix B: every day-ahead question</h2>"
                 + paras(f"The questions, scores and tests are in <a href='{RULES}'>RULES.md</a>. The first run used each day's "
                         "published demand; the run without it is the one that counts.")
                 + f"<details><summary>Every question with its p-value</summary>{questions_table()}</details>")
@@ -1434,13 +1550,17 @@ def article(built):
             + "<h3>5.6 What times the falls</h3>" + paras(timing, tipped) + figure(9, f9)
             + paras(sw_mfrr, britain) + table_tipping(5, f9, TF)
             + paras(give) + figure(10, f10) + paras(germany) + figure(11, f11) + paras(still)
-            + "<h2>6. Can a fall be predicted?</h2>"
-            + "<h3>6.1 Falls month by month</h3>" + paras(monthly, flags)
-            + "<h3>6.2 The chance of a fall</h3>" + paras(model, scoring)
-            + "<h3>6.3 What it found</h3>" + paras(points) + figure(12, f12) + paras(signs, thin) + table_hazard(6)
+            + "<h2>6. Why the price falls: a small model</h2>"
+            + "<h3>6.1 Setting</h3>" + paras(setting) + clear + paras(inverse)
+            + "<h3>6.2 Results</h3>" + paras(prop1, prop1c, prop2, remark)
+            + "<h3>6.3 Against the data</h3>" + paras(m_data) + figure(12, f12m) + paras(m_after)
+            + "<h2>7. Can a fall be predicted?</h2>"
+            + "<h3>7.1 Falls month by month</h3>" + paras(monthly, flags)
+            + "<h3>7.2 The chance of a fall</h3>" + paras(model, scoring)
+            + "<h3>7.3 What it found</h3>" + paras(points) + figure(13, f12) + paras(signs, thin) + table_hazard(6)
             + paras(warn)
-            + "<h3>6.4 Where the markets stand now</h3>" + paras(now) + figure(13, f13)
-            + "<h2>7. Discussion</h2>" + paras(*discussion)
+            + "<h3>7.4 Where the markets stand now</h3>" + paras(now) + figure(14, f13)
+            + "<h2>8. Discussion</h2>" + paras(*discussion)
             + appendix)
     return cite(body) + references()
 
@@ -1524,6 +1644,9 @@ def render(body, built):
 <meta name="built" content="{built:%Y-%m-%dT%H:%M:%SZ}">
 <title>{TITLE}</title>
 <script src="{PLOTLY_JS}"></script>
+<link rel="stylesheet" href="{KATEX}/katex.min.css">
+<script defer src="{KATEX}/katex.min.js"></script>
+<script defer src="{KATEX}/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {{delimiters: [{{left: '\\\\[', right: '\\\\]', display: true}}, {{left: '\\\\(', right: '\\\\)', display: false}}]}})"></script>
 <style>{CSS}</style>
 </head>
 <body>
