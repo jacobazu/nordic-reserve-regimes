@@ -1,9 +1,10 @@
 """The page: _site/index.html, the backtest and the price falls written up as an article, every number and chart read
 from results/.
-The live forecasts' record so far is in section 8.3.
+The live forecasts' record so far is in section 6.10.
     python src/page.py
 """
 import json
+import re
 import sys
 from datetime import datetime, timezone
 from functools import cache
@@ -1053,6 +1054,17 @@ def references():
     return f"<h2>References</h2><ol class='refs'>{items}</ol>"
 
 
+def renumber(html):
+    """figures and tables numbered in the order they appear"""
+    for kind, word in (("fig", "Figure"), ("tab", "Table")):
+        new = {o: str(i + 1) for i, o in enumerate(dict.fromkeys(re.findall(rf"id='{kind}(\d+)'", html)))}
+        html = re.sub(rf"#{kind}(\d+)'>{word} \1<", lambda m: f"#{kind}@{new[m[1]]}'>{word} @{new[m[1]]}<", html)
+        html = re.sub(rf"id='{kind}(\d+)'", lambda m: f"id='{kind}@{new[m[1]]}'", html)
+        html = re.sub(rf"'fn'>{word} (\d+)\.<", lambda m: f"'fn'>{word} @{new[m[1]]}.<", html)
+        html = html.replace(f"{kind}@", kind).replace(f"{word} @", f"{word} ")
+    return html
+
+
 def paras(*xs):
     return "".join(f"<p>{x}</p>" for x in xs)
 
@@ -1249,7 +1261,7 @@ def article(built):
               "market register (units of 1 MW or more). Each fall is also set against what a battery gives up when it sells "
               "reserves instead of trading in the day-ahead market. That is taken as a 1 MW, 2 MWh battery that buys the two "
               "cheapest hours of each day and sells the two dearest at a 90% round trip, spread over the 24 hours. Falls in "
-              "Britain, the Baltic states and Germany are dated as in 5.1, from the grid operators' auction results.")
+              "Britain, the Baltic states and Germany are dated as in 4.1, from the grid operators' auction results.")
     tipped = holds(f9["low"] > .3 and f9["high"] < 1.5 and f9["hit"] >= .85 * f9["n"] and se9.cover.between(.3, 1.5).all(),
                    f"In Sweden and Finland, every count where batteries covered less than {f9['low']:.2f} of what was bought came "
                    f"before that market's fall, and every count above {f9['high']:.2f} came after it ({see(9)}). Reading a market "
@@ -1339,7 +1351,7 @@ def article(built):
              r"they can.</i>")
     prop1c = (r"So the fall comes at \(s = 1\) and nowhere else. How far it falls depends on the gap between the cheapest "
               r"other unit and the batteries: if \(F^{-1}(1) \le \tfrac12 \bar c\), the price at least halves as \(s\) "
-              r"passes 1, which is a fall in the sense of section 7.1.")
+              r"passes 1, which is a fall in the sense of section 5.1.")
     prop2 = (r"<b>Proposition 2</b> (after the fall). <i>For \(s \ge 1\), \(p^*(s) = F^{-1}(1/s)\) is nonincreasing in "
              r"\(s\) and tends to \(\underline c\) as \(s \to \infty\). Every battery added after the fall pushes the price "
              r"toward the cost of the cheapest battery.</i>")
@@ -1348,13 +1360,13 @@ def article(built):
               r"in Appendix A. The model leaves out that batteries sell several products at once and that \(F\) moves with "
               r"day-ahead prices; both shift where the fall comes but not that it comes at a cliff.")
     m_data = holds(len(near) > len(SF) / 2 and len(se_fcr) and len(mfrr0) and lo_r > 3 * hi_r and hi_r > 1,
-                   f"The data agree on the cliff ({see(12)}). The price over what a battery gives up has a median of "
+                   f"The data agree with the cliff of Proposition 1 ({see(12)}). The price over what a battery gives up has a median of "
                    f"{lo_r:.1f} in months when batteries cover less than 0.75 of what is bought, and {hi_r:.1f} in months "
                    f"above that. Of the {len(SF)} falls in markets with a battery count, {len(near)} came with the share "
                    f"between 0.6 and 1.4 the month before, in {words(sorted(near.region.unique()))}. The rest came earlier. "
                    f"The Swedish FCR falls came with shares of {se_fcr.share.min():.2f} to {se_fcr.share.max():.2f} by the "
                    f"counts public then, but Svenska kraftnät counts once a year and publishes later; on a line between its "
-                   f"counts the share was higher when the prices fell (section 5.6). The first Swedish mFRR falls, "
+                   f"counts the share was higher when the prices fell (section 4.6). The first Swedish mFRR falls, "
                    f"{months(mfrr0.fell)}, came with almost no batteries ({mfrr0.share.min():.2f} to "
                    f"{mfrr0.share.max():.2f}), so the model does not explain them.")
     m_after = holds((slopes < 0).sum() < .75 * len(slopes) and after.ratio.median() > 1,
@@ -1403,14 +1415,14 @@ def article(built):
     lor4, fwd4 = hskill(BAT, LOR, "M4 batteries"), hskill(BAT, FWD, "M4 batteries")
     flag = S[(S["sample"].str.endswith("flagged falls out")) & (S.scheme == LOFO) & (S.model != "M0 base rate")]
     bw = fl[fl.series.isin(hz("now.csv").dropna(subset=["M4 batteries"]).series)]
-    monthly = (f"Section 5 found one break per series. To ask whether a fall could have been seen coming, each fall is "
+    monthly = (f"Section 4 found one break per series. To ask whether a fall could have been seen coming, each fall is "
                f"dated to a month here, and a market can fall more than once. Let p<sub>t</sub> be a market's price in month "
                f"t, the volume-weighted mean of its weeks, and R<sub>t</sub> the median of up to 12 months before t (at least "
                f"4), counted from the start of the data or from the month after the market's last fall. A fall starts in "
                f"month t if p<sub>t</sub> &le; R<sub>t</sub>/2 and the mean of p<sub>t+1</sub>, ..., p<sub>t+6</sub> is at "
                f"most 0.6 R<sub>t</sub>: the price halves and stays down. Falls in the same region and product family that "
                f"start at most three months apart are one wave, since they are one event seen in several markets. This gives "
-               f"{n_f} falls in {n_w} waves, in {n_m} of the {N_m} markets. {n_hit} of the {n_bp} breaks of section 5 are "
+               f"{n_f} falls in {n_w} waves, in {n_m} of the {N_m} markets. {n_hit} of the {n_bp} breaks of section 4 are "
                f"within two months of one of them; most of the rest are in markets that fell more than once.")
     flags = (f"{n_new} falls came in a market's first six months and {n_chg} within two months of a change in how a Nordic "
              f"market is run, such as Sweden's move from pay-as-bid to one price for FCR in February 2024. They stay in; "
@@ -1514,7 +1526,7 @@ def article(built):
     LS, LSH = f16["s"], f16["sh"]
     d0, d7 = LS.day.min(), LS.day.min() + pd.Timedelta(days=7)
     n_before = int(LS["before fcr"].astype(bool).sum())
-    live_rec = (f"The models of section 3 have made forecasts live since {d0.day} {d0:%B %Y}, each day's saved the evening "
+    live_rec = (f"The models of section 6.1 have made forecasts live since {d0.day} {d0:%B %Y}, each day's saved the evening "
                 f"two days before and never changed. Forecasts for {len(LS)} days are saved so far, "
                 f"{'all' if n_before == len(LS) else n_before} of them before the FCR auction closed ({see(16)}). Squared "
                 f"error and CRPS count only hours where every model has a range, and the point models take theirs from "
@@ -1530,16 +1542,6 @@ def article(built):
     lo_r, hi_r = min(r3, lr, *f2["other"]) - 1, max(r3, lr, *f2["other"]) - 1
     cb, ca = cov["cover before"], cov["cover after"]
     main = pd.DataFrame([
-        ("A day ahead", "LEAR against yesterday's price",
-         f"CRPS {pct(1 - a['a / b'])} lower, squared error {pct(1 - b['a / b'])} lower; CRPS lower on all {f1['n']} series"),
-        ("", "Regime-switching models against LEAR", f"CRPS {span(lo_r, hi_r)} higher"),
-        ("", "Outside inputs (LEAR-X) against LEAR", f"CRPS {chg(lx, 1)} higher"),
-        ("", "Boosting, networks and pretrained models against LEAR",
-         f"none significantly better; the closest, BMT-X, ties ({n['bmt']['a / b']:.2f})"),
-        ("", "The average of three against LEAR",
-         f"CRPS {pct(1 - avg['a / b'])} lower, squared error {pct(1 - avgm['a / b'])} lower"),
-        ("", "A battery's money, LEAR against yesterday's price",
-         f"{chg(bt['q6']['a / b'], 1)} more, not significant ({pp(bt['q6']['p holm'])})"),
         ("The falls", "Series that fell clearly", f"{n_c} of {n_s}; by half or more: {n_half}"),
         ("", "Weeks to get halfway down", f"median {wk.median():g}; all but {slow} within 8"),
         ("", "Drops of 40% or more that lasted", f"{n_st} of {n_d}"),
@@ -1559,9 +1561,19 @@ def article(built):
         ("", "Chance of a fall from the battery share, against the base rate",
          f"{pct(sk['M4 batteries'], 1)} better; prices alone {pct(sk['M1 prices'], 1)} better"),
         ("", "The same with a whole region left out", f"{pct(-lor4)} worse"),
+        ("A day ahead", "LEAR against yesterday's price",
+         f"CRPS {pct(1 - a['a / b'])} lower, squared error {pct(1 - b['a / b'])} lower; CRPS lower on all {f1['n']} series"),
+        ("", "Regime-switching models against LEAR", f"CRPS {span(lo_r, hi_r)} higher"),
+        ("", "Outside inputs (LEAR-X) against LEAR", f"CRPS {chg(lx, 1)} higher"),
+        ("", "Boosting, networks and pretrained models against LEAR",
+         f"none significantly better; the closest, BMT-X, ties ({n['bmt']['a / b']:.2f})"),
+        ("", "The average of three against LEAR",
+         f"CRPS {pct(1 - avg['a / b'])} lower, squared error {pct(1 - avgm['a / b'])} lower"),
+        ("", "A battery's money, LEAR against yesterday's price",
+         f"{chg(bt['q6']['a / b'], 1)} more, not significant ({pp(bt['q6']['p holm'])})"),
     ], columns=["", "What", "Result"])
-    main_table = numbered(1, main, "The main results. Day ahead: pooled over the series, tested in section 4. The falls: "
-                                   "section 5; what times them: 5.6; why they fall: section 6; whether a fall can be predicted: section 7.",
+    main_table = numbered(1, main, "The main results. Why they fall: section 3; the falls: section 4, what times them: "
+                                   "4.6; whether a fall can be predicted: section 5. Day ahead: pooled over the series, section 6.",
                      cls="wrap main")
 
     # the abstract: four small charts, few words
@@ -1690,41 +1702,39 @@ def article(built):
             f"<div class='abstract'><div class='label'>Abstract</div>{abstract}</div>"
             "<h2>1. Introduction</h2>" + paras(*intro) + main_table
             + "<h2>2. Markets and data</h2>" + paras(*markets)
-            + "<h2>3. Forecasting a day ahead</h2>"
-            + "<h3>3.1 Models</h3>" + paras(setup) + models
-            + "<h3>3.2 How the forecasts are judged</h3>" + paras(*judged)
-            + "<h2>4. Day-ahead results</h2>"
-            + "<h3>4.1 Against yesterday's price</h3>" + paras(yest) + figure(1, f1)
-            + "<h3>4.2 Regime switching and outside inputs</h3>" + paras(regime) + figure(2, f2)
-            + "<h3>4.3 The average</h3>" + paras(average, ranges, flat) + figure(3, f3)
-            + "<h3>4.4 Newer models</h3>" + paras(boost, chronos, every) + figure(4, f4)
-            + "<h3>4.5 What it is worth to a battery</h3>" + paras(money, worth) + figure(5, f5)
-            + "<h2>5. The falls</h2>"
-            + "<h3>5.1 Finding them</h3>" + paras(serieslist + " " + method)
-            + "<h3>5.2 How far and how fast</h3>" + paras(fast) + figure(6, f6) + table_falls(3) + paras(flood)
-            + "<h3>5.3 A drop that lasts looks like one that passes</h3>" + paras(blind, alike) + figure(7, f7)
-            + "<h3>5.4 Batteries in Sweden</h3>" + paras(fell, cover, cause) + figure(8, f8)
-            + "<h3>5.5 Sweden and Finland</h3>" + paras(same) + table_nordic(4)
-            + "<h3>5.6 What times the falls</h3>" + paras(timing, tipped) + figure(9, f9)
+            + "<h2>3. Why the price falls: a small model</h2>"
+            + "<h3>3.1 Setting</h3>" + paras(setting) + clear + paras(inverse)
+            + "<h3>3.2 Results</h3>" + paras(prop1, prop1c, prop2, remark)
+            + "<h2>4. The falls</h2>"
+            + "<h3>4.1 Finding them</h3>" + paras(serieslist + " " + method)
+            + "<h3>4.2 How far and how fast</h3>" + paras(fast) + figure(6, f6) + table_falls(3) + paras(flood)
+            + "<h3>4.3 A drop that lasts looks like one that passes</h3>" + paras(blind, alike) + figure(7, f7)
+            + "<h3>4.4 Batteries in Sweden</h3>" + paras(fell, cover, cause) + figure(8, f8)
+            + "<h3>4.5 Sweden and Finland</h3>" + paras(same) + table_nordic(4)
+            + "<h3>4.6 What times the falls</h3>" + paras(timing, tipped) + figure(9, f9)
             + paras(sw_mfrr, britain) + table_tipping(5, f9, TF)
             + paras(give) + figure(10, f10) + paras(germany) + figure(11, f11) + paras(still)
-            + "<h2>6. Why the price falls: a small model</h2>"
-            + "<h3>6.1 Setting</h3>" + paras(setting) + clear + paras(inverse)
-            + "<h3>6.2 Results</h3>" + paras(prop1, prop1c, prop2, remark)
-            + "<h3>6.3 Against the data</h3>" + paras(m_data) + figure(12, f12m) + paras(m_after)
-            + "<h2>7. Can a fall be predicted?</h2>"
-            + "<h3>7.1 Falls month by month</h3>" + paras(monthly, flags)
-            + "<h3>7.2 The chance of a fall</h3>" + paras(model, scoring)
-            + "<h3>7.3 What it found</h3>" + paras(points) + figure(13, f12) + paras(signs, thin) + table_hazard(6)
+            + "<h3>4.7 Against the model</h3>" + paras(m_data) + figure(12, f12m) + paras(m_after)
+            + "<h2>5. Can a fall be predicted?</h2>"
+            + "<h3>5.1 Falls month by month</h3>" + paras(monthly, flags)
+            + "<h3>5.2 The chance of a fall</h3>" + paras(model, scoring)
+            + "<h3>5.3 What it found</h3>" + paras(points) + figure(13, f12) + paras(signs, thin) + table_hazard(6)
             + paras(warn)
-            + "<h3>7.4 Where the markets stand now</h3>" + paras(now) + figure(14, f13)
-            + "<h2>8. Day-ahead forecasts and the battery fleet</h2>"
-            + "<h3>8.1 What a battery could earn</h3>" + paras(money_fleet) + figure(15, f15)
-            + "<h3>8.2 Forecast error and the battery share</h3>" + paras(err_share) + table7
-            + "<h3>8.3 The live forecasts so far</h3>" + paras(live_rec) + figure(16, f16)
-            + "<h2>9. Discussion</h2>" + paras(*discussion)
+            + "<h3>5.4 Where the markets stand now</h3>" + paras(now) + figure(14, f13)
+            + "<h2>6. Day-ahead forecasts and batteries</h2>"
+            + "<h3>6.1 Models</h3>" + paras(setup) + models
+            + "<h3>6.2 How the forecasts are judged</h3>" + paras(*judged)
+            + "<h3>6.3 Against yesterday's price</h3>" + paras(yest) + figure(1, f1)
+            + "<h3>6.4 Regime switching and outside inputs</h3>" + paras(regime) + figure(2, f2)
+            + "<h3>6.5 The average</h3>" + paras(average, ranges, flat) + figure(3, f3)
+            + "<h3>6.6 Newer models</h3>" + paras(boost, chronos, every) + figure(4, f4)
+            + "<h3>6.7 What it is worth to a battery</h3>" + paras(money, worth) + figure(5, f5)
+            + "<h3>6.8 What a battery could earn as the fleet grows</h3>" + paras(money_fleet) + figure(15, f15)
+            + "<h3>6.9 Forecast error and the battery share</h3>" + paras(err_share) + table7
+            + "<h3>6.10 The live forecasts so far</h3>" + paras(live_rec) + figure(16, f16)
+            + "<h2>7. Discussion</h2>" + paras(*discussion)
             + appendix)
-    return cite(body) + references()
+    return renumber(cite(body)) + references()
 
 
 # the page around it
