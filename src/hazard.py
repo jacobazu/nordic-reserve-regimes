@@ -201,8 +201,6 @@ def main():
                     ys[f"y{h}"] = 0
                 else:
                     ys[f"y{h}"] = np.nan
-            if all(pd.isna(v) for v in ys.values()):
-                continue
             e = t.to_timestamp(how="end").normalize()
             back = m.iloc[max(0, k - 11):k + 1]
             r = {"series": s, "region": reg, "family": fam, "month": str(t), "price": m.iloc[k],

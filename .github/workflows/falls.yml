@@ -2,8 +2,8 @@
 # svenska kraftnät, weeks up to END. the results are uploaded to compare; only with save they replace results/cliffs
 # (and the page rebuilds). cliffs.py stops if energinet's afrr prices for FI stop matching fingrid's (they did
 # for jul 2025 to jan 2026 from 3 dec 2026). then src/tipping.py: battery counts and what a battery gives up
-# day-ahead, with britain, the baltic states and germany (results/tipping). then src/hazard.py: can a fall be
-# forecast (results/hazard, RULES.md 6 Dec 2026).
+# day-ahead, with britain, the baltic states and germany (results/tipping). then src/hazard.py and src/hazard_fit.py: can a fall be
+# predicted (results/hazard).
 
 name: Falls
 
@@ -55,7 +55,9 @@ jobs:
           FINGRID_API_KEY: ${{ secrets.FINGRID_API_KEY }}
         run: python src/tipping.py
       - name: Forecast a fall
-        run: python src/hazard.py
+        run: |
+          python src/hazard.py
+          python src/hazard_fit.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
