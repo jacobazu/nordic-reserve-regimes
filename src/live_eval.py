@@ -124,6 +124,9 @@ def bands():
 def scores():
     sys.argv = ["", OUT.name]
     battery.main()
+    if E.losses([m for m in E.R1 + E.CANDIDATES + ["all models"] + E.CHECKS if m not in E.NOT_DAILY]).empty:
+        print("no hour with every model's ranges yet (point models need 7 days of their own errors)")
+        return
     sys.argv = ["", "score"]
     E.main()
     have = set(pd.read_csv(OUT / "scores_drop.csv").model)

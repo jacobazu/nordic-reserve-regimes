@@ -1,0 +1,44 @@
+# the live forecasts against the real prices, once a day. backfilled days are never scored.
+# writes results/live, then starts the page.
+
+name: Live score
+
+on:
+  schedule:
+    - cron: "37 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write   # starts the page
+
+concurrency:
+  group: score
+  cancel-in-progress: false
+
+jobs:
+  score:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: master }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install -r requirements-live.txt
+      - env: { START: "2026-11-01" }
+        run: |
+          python src/download.py --fresh --live
+          python src/panel.py > /dev/null
+          python src/live_eval.py
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          git add results/live
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "live scores"
+          ok=
+          for i in 1 2 3; do git pull --rebase && git push && ok=1 && break; sleep 10; done
+          [ -n "$ok" ] || exit 1
+          gh workflow run page.yml -R ${{ github.repository }}
