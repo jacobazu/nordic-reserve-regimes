@@ -30,7 +30,6 @@ FONT = "system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-
 PLOTLY_JS = "https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.1.1/plotly.min.js"
 KATEX = "https://cdn.jsdelivr.net/npm/katex@0.16.22/dist"
 GITHUB = "https://github.com/jacobazu/nordic-reserve-regimes"
-RULES = f"{GITHUB}/blob/master/RULES.md"
 SERIF = "Georgia, Cambria, 'Times New Roman', serif"
 TITLE = "When batteries kill their own market: Nordic reserve prices"
 AUTHOR = "Jacob Qazizada"
@@ -1660,12 +1659,12 @@ def article(built):
     models = ("<table class='models' id='tab2'>" + "".join(f"<tr><td>{m}</td><td>{t}</td></tr>" for m, t in MODELS)
               + "<caption><span class='fn'>Table 2.</span> The day-ahead models. All but two-part also give quantiles from 5% "
               "to 95%; models that only give a mean get them from their own errors of the last 28 days.</caption></table>")
-    judged = ["Each forecast is scored on CRPS, from its quantiles, and on the squared error of its mean, the number a battery "
+    scored = ["Each forecast is scored on CRPS, from its quantiles, and on the squared error of its mean, the number a battery "
               "plans on. The series are strongly correlated, so they are pooled: each series' daily loss is divided by "
               "yesterday's price's mean loss on that series and averaged over the series for each day. Two forecasts are "
               "compared with a one-sided Diebold-Mariano test on these daily values (Diebold and Mariano, 1995) with Newey-West "
               "errors and 7 lags (Newey and West, 1987), and with Holm's correction where several models face one benchmark "
-              f"(Holm, 1979). The questions and tests are in <a href='{RULES}'>RULES.md</a>.",
+              "(Holm, 1979).",
               f"The battery is 1 MW and 2 MWh with a 90% round trip, in {words(bt['areas'])}. The day before, it picks how much "
               "of each reserve to offer in every hour from the forecast, then trades day-ahead with what is left. It is paid as "
               "cleared, always accepted and never activated, so the euros are an upper bound, and what counts is how the "
@@ -1701,7 +1700,7 @@ def article(built):
                         "some losses. And with many models against one benchmark, Holm's correction may be weaker than a test of "
                         "superior predictive ability.")]
     appendix = (proofs + "<h2>Appendix B: every day-ahead question</h2>"
-                + paras(f"The questions, scores and tests are in <a href='{RULES}'>RULES.md</a>. The first run used each day's "
+                + paras("The first run used each day's "
                         "published demand; the run without it is the one that counts.")
                 + f"<details><summary>Every question with its p-value</summary>{questions_table()}</details>")
     body = (f"<h1>{TITLE}</h1><div class='byline'>{AUTHOR}, {built:%B %Y}, <span class='wip'>WIP</span></div>"
@@ -1732,7 +1731,7 @@ def article(built):
             + "<h3>5.4 Where the markets stand now</h3>" + paras(now) + figure(14, f13)
             + "<h2>6. Day-ahead forecasts and batteries</h2>"
             + "<h3>6.1 Models</h3>" + paras(setup) + models
-            + "<h3>6.2 How the forecasts are judged</h3>" + paras(*judged)
+            + "<h3>6.2 How the forecasts are scored</h3>" + paras(*scored)
             + "<h3>6.3 Against yesterday's price</h3>" + paras(yest) + figure(1, f1)
             + "<h3>6.4 Regime switching and outside inputs</h3>" + paras(regime) + figure(2, f2)
             + "<h3>6.5 The average</h3>" + paras(average, ranges, flat) + figure(3, f3)
@@ -1828,7 +1827,7 @@ def render(body, built):
 <body>
 <header><a href="https://jacobazu.github.io/">jacobazu.github.io</a><a href="{GITHUB}" aria-label="GitHub">{ICON}</a></header>
 <article>{body}</article>
-<footer>Updated {pd.Timestamp(built).tz_convert('Europe/Copenhagen'):%d %b %Y %H:%M} (Danish time). Data: Energi Data Service (Energinet), Svenska kraftnät, Fingrid (CC BY 4.0), NESO, DESNZ, the Baltic TSOs, regelleistung.net, Bundesnetzagentur, ENTSO-E, Elexon. <a href="{RULES}">Rules</a></footer>
+<footer>Updated {pd.Timestamp(built).tz_convert('Europe/Copenhagen'):%d %b %Y %H:%M} (Danish time). Data: Energi Data Service (Energinet), Svenska kraftnät, Fingrid (CC BY 4.0), NESO, DESNZ, the Baltic TSOs, regelleistung.net, Bundesnetzagentur, ENTSO-E, Elexon.</footer>
 </body>
 </html>
 """

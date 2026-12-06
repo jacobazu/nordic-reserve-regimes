@@ -1,13 +1,11 @@
-# Nordic reserve capacity prices: day-ahead forecasts and price falls (WIP)
+# When batteries kill their own market: Nordic reserve prices (WIP)
 
-Forecasts of 30 aFRR, mFRR and FCR capacity prices in the Nordic price areas, from yesterday's price to regime
-switching, a lasso benchmark and pretrained models. Judged on forecast scores and on what a forecast is worth to a
-battery. And the falls: when 33 weekly price series fell since 2023, how far and how fast, and whether a drop that
-lasts can be told from one that passes. What times them: battery counts against what is bought, and prices
-against what a battery gives up in the day-ahead market, with Britain, the Baltic states and Germany beside them.
+Batteries sell reserve capacity (FCR, aFRR, mFRR), and as more of them join, the prices fall. Can a fall be seen
+coming? A small auction model, every fall in the Nordic, British, Baltic and German reserve markets dated and set
+against the battery share, and a hazard model for the chance of a fall in the next six months. At the end: day-ahead
+forecasts of 30 Nordic reserve prices, what they are worth to a battery, and the live record so far.
 
-[Results](https://jacobazu.github.io/nordic-reserve-regimes/): the backtest, 1 May to 25 Nov 2026
-([rules](RULES.md)), and the falls.
+[The paper](https://jacobazu.github.io/nordic-reserve-regimes/)
 
 Work in progress.
 
