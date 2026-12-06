@@ -32,7 +32,7 @@ KATEX = "https://cdn.jsdelivr.net/npm/katex@0.16.22/dist"
 GITHUB = "https://github.com/jacobazu/nordic-reserve-regimes"
 RULES = f"{GITHUB}/blob/master/RULES.md"
 SERIF = "Georgia, Cambria, 'Times New Roman', serif"
-TITLE = "Nordic reserve capacity prices: day-ahead forecasts and price falls"
+TITLE = "When batteries kill their own market: Nordic reserve prices"
 AUTHOR = "Jacob Qazizada"
 NUM = {0: "none", 1: "one", 2: "two", 3: "three", 4: "four", 5: "five"}
 ICON = ('<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 '
@@ -400,27 +400,6 @@ def paths(c, W):
         keep = (x >= -26) & (x <= 52)
         out[s.series] = pd.Series(y[keep].to_numpy(), index=x[keep])
     return out
-
-
-def mini_falls(c, W):
-    """for the abstract: every clear fall and their median"""
-    rel = paths(c, W)
-    fig = go.Figure()
-    for s, r in rel.items():
-        fig.add_trace(go.Scatter(x=r.index, y=r * 100, mode="lines", line=dict(color=PALE, width=1), showlegend=False,
-                                 hovertemplate=f"{s}, week %{{x}}: %{{y:.0f}}%<extra></extra>"))
-    R = pd.DataFrame(rel).sort_index()
-    med = R.median(axis=1)[R.notna().sum(axis=1) >= len(rel) / 2]
-    fig.add_trace(go.Scatter(x=med.index, y=med * 100, mode="lines", line=dict(color=INK, width=2), showlegend=False,
-                             hovertemplate="median, week %{x}: %{y:.0f}%<extra></extra>"))
-    fig.add_annotation(x=med.index[-1], y=np.log10(med.iloc[-1] * 100), text="median", showarrow=False, xanchor="right",
-                       yanchor="bottom", yshift=4)
-    fig.add_vline(x=0, line=dict(color=INK, width=1))
-    fig.add_hline(y=100, line=dict(color=BEIGE, width=1))
-    fig.update_yaxes(type="log", tickvals=[10, 30, 100, 300], ticktext=["10%", "30%", "100%", "300%"],
-                     range=[np.log10(5), np.log10(400)])
-    fig.update_xaxes(tickvals=[-26, 0, 26, 52], range=[-26, 52])
-    return style(fig, 175, legend=False, mt=8)
 
 
 def fig_falls():
@@ -1576,63 +1555,88 @@ def article(built):
                                    "4.6; whether a fall can be predicted: section 5. Day ahead: pooled over the series, section 6.",
                      cls="wrap main")
 
-    # the abstract: four small charts, few words
-    yl, share, best_r = a["a / b"], bt["s"], min(r3, lr, *f2["other"])
-    p1 = bars([("yesterday's price", 100, BEIGE), ("LEAR", yl * 100, BLUE), ("best regime model", yl * best_r * 100, PALE),
-               ("best newer model", yl * n["best"]["a / b"] * 100, PALE), ("the average of three", yl * avg["a / b"] * 100, AMBER)],
-              "", 170, suffix="", mt=8)
-    p2 = bars([("day-ahead trading only", share["day-ahead only"] * 100, PALE),
-               ("reserves, yesterday's price", share["yesterday"] * 100, BEIGE), ("reserves, LEAR", bt["lear"] * 100, BLUE),
-               ("reserves, the average", share["combination"] * 100, AMBER)], "", 170, mt=8)
-    va = [("A day ahead", f"{nd} days in 2026", [
-              (holds(best_r > 1 and n["best"]["p holm"] >= .05,
-                     f"A simple model (LEAR) beats yesterday's price by {pct(1 - yl)}. Only an average of three does better."), p1,
-               "Error (CRPS), yesterday's price = 100."),
-              (holds(bt["dao"] < .5 < bt["lear"] and abs(bt["q6"]["a / b"] - 1) < .02,
-                     f"A battery earns most from selling reserves. A better forecast adds about {chg(bt['q6']['a / b'])}."), p2,
-               "Share of what perfect foresight earns, with the reserves planned on each forecast.")]),
-          ("Over the years", f"{W.index[0]:%Y} to {W.index[-1]:%Y}", [
-              (f"Prices fell by half or more in {n_half} of {n_s} series, most within weeks.", mini_falls(c, W),
-               "Each series' price against its level before the fall, by weeks from the fall."),
-              (holds(f9["low"] > .3 and f9["high"] < 1.5, "They fell once batteries could cover about what each market buys."),
-               cover_dots(C9, A9, 230, mt=24, size=8, legend=False, ticks=(.1, .3, 1, 3)),
-               "Batteries over MW bought at each count, Sweden and Finland (log scale). Filled: already fallen. Diamond: the fall.")])]
-    grid = "".join(f"<div class='vrow'>{t}<span>{sub}</span></div>"
-                   + "".join(f"<div class='vp'><div class='vh'>{h}</div>{ch}<div class='vc'>{cp}</div></div>"
-                             for h, ch, cp in panels) for t, sub, panels in va)
-    abstract = ("<p>Batteries in the Nordics earn most of their money selling reserve capacity in daily auctions.</p>"
-                f"<div class='va'>{grid}</div><p>For a battery, the falls matter more than the day-ahead forecast. The prices did "
-                "not show them coming. They came once the batteries in a market could supply about what it buys.</p>")
+    # the abstract and the introduction
+    yl = a["a / b"]
+    m4, m1 = sk["M4 batteries"], sk["M1 prices"]
+    below, above = MR[MR.share < .75].ratio.median(), MR[MR.share >= .75].ratio.median()
+    abstract = holds(len(near) > len(SF) / 2 and m1 > m4 > 0 and lor4 < 0 and abs(bt["q6"]["a / b"] - 1) < .02,
+                     "Batteries in the Nordics earn most of their money selling reserve capacity, and as more of them "
+                     "join, the prices they sell into fall. This paper asks whether such a fall can be seen coming. A small "
+                     "model of a uniform-price auction gives two results: the price drops when the batteries could cover "
+                     "all the capacity bought, and after that it tends to the cost of the cheapest battery. In hourly "
+                     "reserve prices from the Nordic, British, Baltic and German grid operators, prices halved and stayed "
+                     f"down {n_f} times in {n_w} waves, in {n_m} of {N_m} markets; {len(near)} of the {len(SF)} falls with a "
+                     "battery count came when the batteries covered 0.6 to 1.4 times what was bought. A hazard model scored "
+                     f"on regions and products it never saw gives chances {pct(m4, 1)} better than the base rate from the "
+                     f"battery share, but prices alone do better ({pct(m1, 1)}), and with a whole region left out the share "
+                     "does worse than the base rate. A day ahead, a better forecast is worth little to a battery. The battery share says where a market will fall; with "
+                     "yearly counts and few falls it cannot yet say when.")
+    keywords = ("<p class='kw'><b>Keywords:</b> battery storage; balancing reserves; capacity auctions; structural "
+                "breaks; discrete-time hazard; early warning; probabilistic forecasting. <b>JEL:</b> C25, C53, L94, Q41, "
+                "Q47.</p>")
+    gb_years = words(str(y) for y in sorted(set(yr)))
     intro = ["A battery in the Nordics earns most of its money by selling capacity to the grid operators as reserves: FCR, "
-             "aFRR and mFRR. The auctions for a day close the day before, so the owner needs a forecast of each hour's price. "
-             "Over the years the bigger question is whether these prices hold up as more batteries join. Published work "
-             "covers parts of this: FCR-N a week ahead (Hameed et al., 2022), Finnish FCR-N with neural networks (Giovanelli "
-             "et al., 2018) and German reserves with point forecasts (Kraft et al., 2020; Bezold et al., 2025), while battery "
-             "studies take the prices as known (Mirzaei Alavijeh et al., 2025).",
-             "The data are the hourly reserve capacity prices that Energinet, Svenska kraftnät and Fingrid publish: aFRR up "
-             "and down in the Nordic bidding zones, mFRR up in DK1 and DK2, and FCR in Sweden, Finland and DK1. The day-ahead "
-             f"part uses {len(SERIES)} series from 2022 to {long_day(t1)}. The part on the falls uses weekly means of {n_s} "
-             "series from 2023, with Svenska kraftnät's counts of the batteries approved for each product. To time the falls "
-             "they are set against battery counts and against what a battery gives up in the day-ahead market, with the "
-             "falls in Britain, the Baltic states and Germany beside them.",
-             "A day ahead, the benchmark is LEAR, a lasso per hour that is the usual benchmark for day-ahead power prices "
-             "(Lago et al., 2021). It is tested against yesterday's price and against regime-switching models, which are "
-             "built for prices that jump between calm and stressed spells (Huisman and Mahieu, 2003; Mount et al., 2006) but "
-             "have not clearly beaten simpler models on spot prices (Kosater and Mosler, 2006; Misiorek et al., 2006). "
-             "Averages, boosting, neural networks and pretrained models are tested too. For the falls, each weekly series is "
-             "split at the one break that fits it best (Bai and Perron, 1998), which dates its fall and measures how far and "
-             "how fast it went, and every drop of 40% or more is followed to see whether it lasted.",
-             "A day ahead, LEAR beats yesterday's price on every series and no other model beats it, except a plain average "
-             "of three models by a little. A better forecast changes what a battery earns very little. Over the years, prices "
-             "fell by half or more in most series, quickly and at different times: Swedish FCR in 2024, Finnish FCR and most "
-             f"of aFRR in 2025. When a drop starts, one that lasts looks like one that passes. The markets fell once the "
-             "batteries that can serve them could cover about what they buy. After a fall, the price came down to about what a "
-             "battery could earn in the day-ahead market instead, where day-ahead prices swing. "
-             f"{tsee(1)} has the numbers.",
-             "A day ahead, a simple model does about as well as any, and next to the falls a better day-ahead forecast is "
-             "worth little. The prices did not show the falls coming. The battery counts did. Each market fell once the "
-             "batteries that can serve it reached about the volume it buys. Where day-ahead prices swing a lot, as in "
-             "Germany, a market can fall without its price falling in euros."]
+             "aFRR and mFRR. In each auction the grid operator buys a set volume and pays every accepted MW the same "
+             "price. A battery can offer this capacity for little more than the day-ahead money it gives up, so every "
+             "battery that joins pushes down the price the next one is paid. For an owner deciding whether to build, the "
+             "question is less what the price will be tomorrow than whether it will still be there in two years.",
+             f"Many of these markets have already fallen. Prices fell clearly in {n_c} of {n_s} Nordic series, by half or "
+             f"more in {n_half}, and the median series got halfway down in {wk.median():g} weeks: Swedish FCR in "
+             f"{months(grp['FCR SE']['break'])}, Finnish FCR-N in {months(fin_n['break'])} and FCR-D in "
+             f"{months(fin_d['break'])}, and aFRR down zone by zone from {months(grp['aFRR down']['break'])}. Britain's "
+             f"dynamic services fell in {gb_years}. In Sweden and Finland every battery count under {f9['low']:.2f} of "
+             f"what a market buys came before its fall, and every count over {f9['high']:.2f} after it.",
+             "Two kinds of work bear on this. Forecasts of reserve prices look a day or a week ahead (Hameed et al., 2022; "
+             "Giovanelli et al., 2018; Kraft et al., 2020; Bezold et al., 2025), and battery studies take the prices as "
+             "given (Mirzaei Alavijeh et al., 2025). Work on early warnings looks for signs in a series itself, such as "
+             "rising variance and autocorrelation before a shift (Scheffer et al., 2009). Neither asks whether the entry "
+             "of batteries, which can be counted, tells when a market will fall.",
+             r"This paper does three things. It writes down a small model of a reserve auction with batteries in it. It "
+             r"dates every fall in the Nordic, British, Baltic and German reserve markets and sets each against the battery "
+             r"share \(s = B/Q\), the battery MW that can serve a market over the MW it buys, and against what a battery "
+             r"gives up in the day-ahead market. And it asks whether the share, the prices or both give the chance of a "
+             r"fall in the next six months, with a discrete-time hazard model (Shumway, 2001) scored only on regions and "
+             r"products it was not fitted on (Roberts et al., 2017).",
+             r"In the model the price is set by other units as long as the batteries cannot cover what is bought, and by a "
+             r"battery from the moment they can (Proposition 1). So the fall comes at \(s = 1\) and nowhere else, as a "
+             r"cliff rather than a slope. After it, every battery added pushes the price toward the cost of the cheapest "
+             r"battery (Proposition 2). In the data the price over what a battery gives up has a median of "
+             f"{below:.1f} where the share is under 0.75 and {above:.1f} above it, and {len(near)} of the {len(SF)} falls "
+             "with a battery count came at a share of 0.6 to 1.4.",
+             f"The battery share points the right way: with it the chances of a fall are {pct(m4, 1)} better than the base "
+             f"rate, the 90% interval stays above zero, and none of {plc.placebos:,} runs with the shares shuffled among "
+             f"markets in the same month did as well. But prices alone are {pct(m1, 1)} better, and with a whole region "
+             f"left out the battery share is {pct(-lor4)} worse than the base rate.",
+             "The last part is for readers who want the day-ahead side. LEAR, a lasso per hour that is the usual "
+             "benchmark for day-ahead power prices (Lago et al., 2021), is tested against yesterday's price, against "
+             "regime-switching models built for prices that jump between calm and stressed spells (Huisman and Mahieu, "
+             "2003; Mount et al., 2006) but that have not clearly beaten simpler models on spot prices (Kosater and "
+             "Mosler, 2006; Misiorek et al., 2006), and against averages, boosting, networks and pretrained models. "
+             f"LEAR beats yesterday's price by {pct(1 - yl)} on CRPS, and only an average of three does better. A better "
+             f"forecast changes what a battery earns by about {chg(bt['q6']['a / b'])}.",
+             "For an owner the falls matter far more than the forecast. The model and the data agree on where a market "
+             "goes: once its batteries can cover what it buys, its price comes down to about what a battery gives up in "
+             "the day-ahead market, at least where day-ahead prices swing. When it goes is harder. Battery counts come about once a "
+             "year and there are few falls, so the timing cannot be read from the counts yet.",
+             "The remainder of the paper is organised as follows. Section 2 sets out the markets, the data and the "
+             "notation. Section 3 has the model and its two results. Section 4 dates the falls and sets them against the "
+             "model. Section 5 asks whether a fall can be predicted. Section 6 has the day-ahead forecasts, what they are "
+             "worth to a battery and the live record so far. Section 7 discusses the results. The proofs are in Appendix "
+             f"A and every day-ahead question in Appendix B. {tsee(1)} has the main numbers."]
+    notation = (r"A market \(i\) is one product in one area, \(t\) is a month and \(w\) a week. \(p_{it}\) is the price in "
+                r"EUR per MW and hour, the volume-weighted mean over the month, and \(Q_{it}\) the MW bought, the mean "
+                r"over the 13 weeks to the end of \(t\). \(B_{it}\) is the battery MW in the last count public by the end "
+                r"of \(t\), and"
+                r"\[ s_{it} = B_{it} / Q_{it} \]"
+                r"is the battery share: at \(s_{it} = 1\) the batteries could cover all that is bought. What a battery "
+                r"gives up when it sells reserves is the day-ahead money of a 1 MW, 2 MWh battery that buys the two "
+                r"cheapest hours of each day and sells the two dearest at a 90% round trip, per MW and hour:"
+                r"\[ c_{zd} = \tfrac{1}{24}\max\Big(0,\ 0.9 \sum_{h \in \mathrm{top}_2(d)} \pi_{zh} - "
+                r"\sum_{h \in \mathrm{bottom}_2(d)} \pi_{zh}\Big), \]"
+                r"with \(\pi_{zh}\) the day-ahead price in zone \(z\) and hour \(h\) of day \(d\). \(c_{it}\) is its mean "
+                r"over the 13 weeks to the end of \(t\) in the zone of market \(i\). The headroom is "
+                r"\(H_{it} = \log(\bar p_{it} / c_{it})\), with \(\bar p_{it}\) the mean weekly price over the same weeks; "
+                r"\(H_{it} = 0\) means the reserve price pays exactly what a battery gives up.")
     markets = ["The Nordic grid operators buy reserve capacity in daily auctions for the next day. There has been a common Nordic "
                "aFRR market since December 2022, and DK1 has had its own daily aFRR market since October 2024. mFRR capacity has "
                "been bought in DK1 and DK2 since 2023 and in a common Nordic market since November 2024. FCR-N and FCR-D are "
@@ -1666,20 +1670,22 @@ def article(built):
               "of each reserve to offer in every hour from the forecast, then trades day-ahead with what is left. It is paid as "
               "cleared, always accepted and never activated, so the euros are an upper bound, and what counts is how the "
               "forecasts rank."]
-    discussion = ["A day ahead, the benchmark is the main result. A lasso per hour on asinh prices already captures what the "
-                  "regime models are meant to capture, and a regime layer on its errors changes almost nothing. Averaging three "
-                  "sound forecasts helps a little and gives better ranges, while averaging every model makes things worse. For a "
-                  "battery a better forecast is worth little here, since most of the money comes from being in the reserve "
-                  "markets at all.",
-                  "The falls matter more. Next to a price that loses half its level in a few weeks, a day-ahead forecast that is "
+    discussion = ["The falls are the main result. Next to a price that loses half its level in a few weeks, a day-ahead forecast that is "
                   "a few percent better is a detail. The falls cannot be read from the prices: when a drop starts, one that "
                   f"lasts looks like one that passes, and two months on the price still sorts them wrong "
                   f"{pct(1 - tl['8 weeks on'])} of the time. The volume offered barely moved either. The battery counts date "
                   "them better. In Sweden and Finland each market fell once the batteries approved for it reached about what it "
                   "buys, Swedish mFRR included, and in Britain and Germany the falls came after their batteries passed the "
                   "volume. After a fall the price came down to about what a battery could earn in the day-ahead market, so "
-                  "where day-ahead prices swing a lot a fallen market still pays well in euros. With counts more often than "
-                  "once a year, per product and market, this could be tested as a forecast.",
+                  "where day-ahead prices swing a lot a fallen market still pays well in euros. As a forecast the share "
+                  "does better than the base rate when other products of the same region were in the fit, and worse when a whole "
+                  "region is new. With counts more often than once a year, per product and market, the timing could be "
+                  "tested more sharply.",
+                  "A day ahead, the benchmark holds up. A lasso per hour on asinh prices already captures what the "
+                  "regime models are meant to capture, and a regime layer on its errors changes almost nothing. Averaging three "
+                  "sound forecasts helps a little and gives better ranges, while averaging every model makes things worse. For a "
+                  "battery a better forecast is worth little here, since most of the money comes from being in the reserve "
+                  "markets at all.",
                   f"There are limits. The day-ahead test is one window of {nd} days in summer and autumn. The first run used each "
                   "day's published demand, which for mFRR, FCR-N and FCR-D is only out after the auctions; the numbers here are "
                   "from a rerun with the day before's demand, and the table at the end has both. The newer models were added "
@@ -1699,9 +1705,12 @@ def article(built):
                         "published demand; the run without it is the one that counts.")
                 + f"<details><summary>Every question with its p-value</summary>{questions_table()}</details>")
     body = (f"<h1>{TITLE}</h1><div class='byline'>{AUTHOR}, {built:%B %Y}, <span class='wip'>WIP</span></div>"
-            f"<div class='abstract'><div class='label'>Abstract</div>{abstract}</div>"
+            f"<div class='abstract'><div class='label'>Abstract</div><p>{abstract}</p>{keywords}</div>"
             "<h2>1. Introduction</h2>" + paras(*intro) + main_table
-            + "<h2>2. Markets and data</h2>" + paras(*markets)
+            + "<h2>2. Setting and data</h2>"
+            + "<h3>2.1 Markets</h3>" + paras(markets[0])
+            + "<h3>2.2 Data</h3>" + paras(*markets[1:])
+            + "<h3>2.3 Notation</h3>" + paras(notation)
             + "<h2>3. Why the price falls: a small model</h2>"
             + "<h3>3.1 Setting</h3>" + paras(setting) + clear + paras(inverse)
             + "<h3>3.2 Results</h3>" + paras(prop1, prop1c, prop2, remark)
@@ -1755,12 +1764,8 @@ CSS = f"""
   .wip {{ color: #7a4a00; }}
   .abstract {{ margin: 28px 0 0; padding: 16px 0 4px; border-top: 1px solid {LINE}; border-bottom: 1px solid {LINE}; }}
   .label {{ font: 600 14px {FONT}; color: {INK}; margin-bottom: 6px; }}
-  .va {{ display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; margin: 0 0 8px; }}
-  .vrow {{ grid-column: 1 / -1; font: 600 14px {FONT}; margin: 12px 0 6px; padding-top: 10px; border-top: 1px solid {LINE}; }}
-  .vrow span {{ color: {GREY}; font-weight: 400; margin-left: 8px; }}
-  .vp {{ display: grid; grid-row: span 3; grid-template-rows: subgrid; min-width: 0; }}
-  .vh {{ font: 15px/1.4 {FONT}; }}
-  .vc {{ font: 12.5px/1.45 {FONT}; color: {GREY}; }}
+  .kw {{ font-size: 15px; }}
+  .katex-display {{ overflow-x: auto; overflow-y: hidden; padding: 2px 0; }}
   figure {{ margin: 22px 0 32px; scroll-margin-top: 12px; }}
   figcaption, caption {{ font: 13.5px/1.5 {FONT}; color: {GREY}; text-align: left; }}
   figcaption {{ margin-top: 4px; }}
@@ -1803,7 +1808,6 @@ CSS = f"""
   .refs a {{ white-space: nowrap; }}
   footer {{ font: 12px {FONT}; color: {GREY}; text-align: center; padding: 0 16px 24px; }}
   @media (max-width: 700px) {{ body {{ font-size: 16px; }} h1 {{ font-size: 27px; }} article {{ padding-top: 24px; }} .models td:first-child {{ width: auto; }} }}
-  @media (max-width: 620px) {{ .va {{ grid-template-columns: 1fr; row-gap: 4px; }} .vp + .vp {{ margin-top: 8px; }} }}
 """
 
 
