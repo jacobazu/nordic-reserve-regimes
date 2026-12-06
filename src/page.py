@@ -850,6 +850,82 @@ def fig_share():
                     "both over 13 weeks (log scales). Black line: batteries could cover all that is bought.")
 
 
+# day-ahead forecasts and the battery fleet (backtest days against the swedish counts)
+
+SE_FCR3 = {"FCR-N_SE3": "FCR-N SE", "FCR-D_up_SE3": "FCR-D up SE", "FCR-D_down_SE3": "FCR-D down SE"}
+AREA_COL = {"SE3": BLUE, "SE4": VIOLET, "DK1": AMBER, "DK2": RED, "NO2": GREY}
+
+
+def fleet_se(products=("FCR-D up", "mFRR up")):
+    """swedish batteries approved per product, from the day each count was first seen"""
+    v = pd.read_csv(ROOT / "sources" / "battery_vintages.csv", parse_dates=["first seen"])
+    v = v[(v.country == "SE") & v["product"].isin(products)]
+    return v.sort_values("first seen")
+
+
+def fig_money():
+    b = res("battery_days.csv.gz", parse_dates=["date"])
+    b = b[b.model.isin(["perfect foresight", "combination"])]
+    W = b.pivot_table(index="date", columns=["model", "area"], values="eur").resample("W-SUN").mean()
+    V = fleet_se()
+    t0, t1 = W.index[0] - pd.Timedelta(days=6), W.index[-1]
+    fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=.1, row_heights=[3, 2],
+                        subplot_titles=["EUR a day, perfect foresight",
+                                        "Swedish FCR-D up batteries, MW"])
+    for a, col in AREA_COL.items():
+        fig.add_trace(go.Scatter(x=W.index, y=W[("perfect foresight", a)], mode="lines", name=a, line=dict(color=col, width=2),
+                                 hovertemplate=f"{a}, week to %{{x|%d %b}}: %{{y:,.0f}} EUR<extra></extra>"), row=1, col=1)
+    for p, dash in (("FCR-D up", "solid"),):
+        x = V[V["product"] == p]
+        before = x[x["first seen"] <= t0].tail(1)
+        inside = x[(x["first seen"] > t0) & (x["first seen"] <= t1)]
+        pts = pd.concat([before.assign(**{"first seen": t0}), inside])
+        xs = list(pts["first seen"]) + [t1]
+        ys = list(pts.mw) + [pts.mw.iloc[-1]]
+        fig.add_trace(go.Scatter(x=xs, y=ys, mode="lines", line=dict(color=INK, width=1.6, shape="hv", dash=dash), name=p,
+                                 showlegend=False, hovertemplate=f"{p}: %{{y:,.0f}} MW<extra></extra>"), row=2, col=1)
+    fig.update_annotations(x=0, xanchor="left", selector=dict(text="EUR a day, perfect foresight"))
+    fig.update_annotations(x=0, xanchor="left", selector=dict(text="Swedish FCR-D up batteries, MW"))
+    fig.update_yaxes(rangemode="tozero")
+    return dict(chart=style(fig, 470, legend_y=-.12), W=W, V=V, t0=t0, t1=t1,
+                cap="Top: what a 1 MW, 2 MWh battery could have earned a day, selling reserves and trading day-ahead with "
+                    "perfect foresight, week by week over the backtest. Bottom: Svenska kraftnät's count of batteries "
+                    "approved for FCR-D up, from the day each count was first seen on its page.")
+
+
+def error_share():
+    """the average's error over yesterday's price's, per swedish fcr series and month, against the battery share"""
+    d = res("days.csv.gz", parse_dates=["date"])
+    d = d[d.series.isin(SE_FCR3)]
+    d = d.assign(month=d.date.dt.strftime("%Y-%m"), em=(d["mean"] - d.real).abs(), ey=(d.yesterday - d.real).abs())
+    g = d.groupby(["series", "month"])[["em", "ey"]].mean().reset_index()
+    g["ratio"] = g.em / g.ey
+    g["series"] = g.series.map(SE_FCR3)
+    r = hz("rows.csv")[["series", "month", "share"]]
+    r["month"] = (pd.PeriodIndex(r.month, freq="M") + 1).astype(str)   # the count public at the end of the month before
+    g = g.merge(r, on=["series", "month"]).dropna()
+    ly, lx = np.log(g.ratio), np.log(g.share)
+
+    def slope(k, both):
+        """least squares slope of log error ratio on log share, months (and products) taken out"""
+        y, x, m, s = ly.loc[k].to_numpy(), lx.loc[k].to_numpy(), g.month.loc[k].to_numpy(), g.series.loc[k].to_numpy()
+        for _ in range(50 if both else 1):
+            y, x = y - pd.Series(y).groupby(m).transform("mean").to_numpy(), x - pd.Series(x).groupby(m).transform("mean").to_numpy()
+            if both:
+                y, x = y - pd.Series(y).groupby(s).transform("mean").to_numpy(), x - pd.Series(x).groupby(s).transform("mean").to_numpy()
+        return (x * y).sum() / (x ** 2).sum()
+
+    rng, ms = np.random.default_rng(6122026), g.month.unique()
+    out = {}
+    for both in (False, True):
+        bs = []
+        for _ in range(2000):
+            pick = np.concatenate([g.index[g.month == m] for m in rng.choice(ms, len(ms))])
+            bs.append(slope(pick, both))
+        out[both] = (slope(g.index, both), *np.nanquantile(bs, [.05, .95]))
+    return dict(g=g, month=out[False], both=out[True])
+
+
 def holm_p(x):
     return next(x[c] for c in ("p holm (within question and loss)", "p holm", "p (a better)") if c in x)
 
@@ -1368,6 +1444,46 @@ def article(built):
                 f"({see(14)}). Prices alone point elsewhere, to {N13.sort_values('M1 prices').series.iloc[-1]} "
                 f"({pct(N13['M1 prices'].max())}).")
 
+    # day-ahead forecasts and the battery fleet
+    f15, ES = fig_money(), error_share()
+    PF = f15["W"]["perfect foresight"]
+    fv = f15["V"][f15["V"]["product"] == "FCR-D up"]
+    fv0 = fv[fv["first seen"] <= f15["t0"]].mw.iloc[-1]
+    fv1 = fv[fv["first seen"] <= f15["t1"]].mw.iloc[-1]
+    e0, e1 = PF.SE3.iloc[:4].mean(), PF.SE3.iloc[-4:].mean()
+    up = [a for a in ("DK2", "SE4") if PF[a].iloc[-4:].mean() > 1.2 * PF[a].iloc[:4].mean()]
+    G7 = ES["g"]
+    sh = G7.pivot(index="month", columns="series", values="share")
+    money_fleet = holds(fv1 > fv0 and e1 > .75 * e0 and len(up) == 2 and sh.min().min() > 2,
+                        f"Over the backtest, May to November 2026, Svenska kraftnät's count of batteries approved for "
+                        f"FCR-D up rose from {fv0:,.0f} to {fv1:,.0f} MW, already {sh.min().min():.1f} to {sh.max().max():.1f} "
+                        f"times what the Swedish FCR products buy. What a 1 MW, 2 MWh battery could earn in SE3 with "
+                        f"perfect foresight did not fall with it: {e0:,.0f} EUR a day in the first four weeks, {e1:,.0f} in "
+                        f"the last four ({see(15)}). In {words(up)} it rose in the autumn, to {PF.DK2.iloc[-4:].mean():,.0f} "
+                        f"and {PF.SE4.iloc[-4:].mean():,.0f}. These markets fell before the backtest began, and Proposition 2 "
+                        f"says little changes after that. Over seven months a fleet that only grows cannot be told apart "
+                        f"from anything else that changes with time, so this is a picture, not a test.")
+    bm, bb = ES["month"], ES["both"]
+    er7 = G7.pivot(index="month", columns="series", values="ratio")
+    n_hard = int((er7["FCR-N SE"] >= er7.max(axis=1)).sum())
+    err_share = holds(bm[0] < 0 and bb[1] < 0 < bb[2] and n_hard > len(er7) / 2 and sh.mean().idxmin() == "FCR-N SE",
+                      f"The forecasts can be set against the share as well. For the three Swedish FCR products, {tsee(7)} "
+                      f"has the average of three's mean absolute error over yesterday's price's, month by month, next to the "
+                      f"battery share public at the start of the month. Across the products in the same month, the error is "
+                      f"lower where the share is higher: a slope of {bm[0]:.2f} in logs (90% interval {bm[1]:.2f} to "
+                      f"{bm[2]:.2f}, months resampled). But FCR-N has the lowest share, and it is also where the average gains "
+                      f"least over yesterday's price, in {n_hard} of the {len(er7)} months. Compared with itself over time as well, the slope is {bb[0]:.2f} ({bb[1]:.2f} to {bb[2]:.2f}). "
+                      f"The three shares moved together, so three series over seven months cannot say whether more "
+                      f"batteries make the price easier or harder to forecast.")
+    T7 = pd.DataFrame({"Month": [f"{pd.Timestamp(m):%b %Y}" for m in sh.index]})
+    er = G7.pivot(index="month", columns="series", values="ratio")
+    for col in ["FCR-N SE", "FCR-D up SE", "FCR-D down SE"]:
+        T7[f"{col[:-3]} share"] = [f"{v:.2f}" for v in sh[col]]
+        T7[f"{col[:-3]} error"] = [f"{v:.2f}" for v in er[col]]
+    table7 = numbered(7, T7, "Swedish FCR, month by month: batteries approved over what is bought (the count public at the "
+                             "start of the month), and the average of three's mean absolute error over yesterday's price's "
+                             "(under 1: the forecast is better).", list(T7.columns[1:]))
+
     # what goes up front
     lo_r, hi_r = min(r3, lr, *f2["other"]) - 1, max(r3, lr, *f2["other"]) - 1
     cb, ca = cov["cover before"], cov["cover after"]
@@ -1560,7 +1676,10 @@ def article(built):
             + "<h3>7.3 What it found</h3>" + paras(points) + figure(13, f12) + paras(signs, thin) + table_hazard(6)
             + paras(warn)
             + "<h3>7.4 Where the markets stand now</h3>" + paras(now) + figure(14, f13)
-            + "<h2>8. Discussion</h2>" + paras(*discussion)
+            + "<h2>8. Day-ahead forecasts and the battery fleet</h2>"
+            + "<h3>8.1 What a battery could earn</h3>" + paras(money_fleet) + figure(15, f15)
+            + "<h3>8.2 Forecast error and the battery share</h3>" + paras(err_share) + table7
+            + "<h2>9. Discussion</h2>" + paras(*discussion)
             + appendix)
     return cite(body) + references()
 
