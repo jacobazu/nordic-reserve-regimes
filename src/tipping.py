@@ -547,6 +547,8 @@ def main():
     D.round(3).to_csv(OUT / "germany.csv", index=False)
     de_fleet.round(1).to_csv(OUT / "germany_batteries.csv", index_label="month", header=["mw"])
     gb_fleet.resample("MS").last().ffill().round(1).to_csv(OUT / "britain_batteries.csv", index_label="month", header=["mw"])
+    P.round(4).to_csv(OUT / "weekly.csv", index_label="week")   # for src/hazard.py
+    V.round(3).to_csv(OUT / "bought.csv", index_label="week")
 
     pd.set_option("display.width", 220)
     print(C.round(2).to_string(index=False))
