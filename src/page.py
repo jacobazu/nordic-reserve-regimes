@@ -737,8 +737,9 @@ def fig_skill():
     parts = [(BAT, ["M4 batteries", "M5 batteries and headroom", "M1 prices", "M3 headroom", "M4 placebo: a line in time"]),
              (ALL, ["M1 prices", "M2 early warning", "M3 headroom"])]
     fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=.14, row_heights=[5, 3],
-                        subplot_titles=[f"{s.capitalize()} ({row(S, sample=s, model='M0 base rate').rows:,} months)"
-                                        for s, _ in parts])
+                        subplot_titles=[f"{t}, {row(S, sample=s, model='M0 base rate').rows:,} months"
+                                        for (s, _), t in zip(parts, ["Battery markets", "All markets"])])
+    fig.update_annotations(x=1, xanchor="right")
     for k, (s, ms) in enumerate(parts):
         base = row(S, sample=s, model="M0 base rate")["log score"]
         sk = [row(S, sample=s, model=m).skill * 100 for m in ms]
@@ -755,7 +756,7 @@ def fig_skill():
                       row=k + 1, col=1)
         fig.update_yaxes(categoryorder="array", categoryarray=names[::-1], showgrid=False, row=k + 1, col=1)
     fig.add_vline(x=0, line=dict(color=INK, width=1))
-    fig.update_xaxes(ticksuffix="%", title_text="better than the base rate (log score)", row=2, col=1)
+    fig.update_xaxes(ticksuffix="%", title_text="better than the base rate", row=2, col=1)
     return dict(chart=style(fig, 380, legend=False),
                 cap="How much better each model's chances are than the share of months with a fall ahead, on the log score. "
                     "Each region and product family is left out of the fit in turn and scored. Lines: 90% intervals from "
@@ -775,7 +776,7 @@ def fig_now():
                                                                    "of what is bought<extra></extra>"))
     edge(fig, rate * 100, "base rate")
     fig.update_yaxes(categoryorder="array", categoryarray=list(N.series), showgrid=False)
-    fig.update_xaxes(ticksuffix="%", range=[0, 40], title="chance of a fall in the next six months")
+    fig.update_xaxes(ticksuffix="%", range=[-1, 32], title="chance of a fall in the next six months")
     return dict(chart=style(fig, 520, legend_y=-.12), N=N, rate=rate, month=pd.Timestamp(N.month.iloc[0]),
                 cap=f"Markets with a battery count, at the end of {pd.Timestamp(N.month.iloc[0]):%B %Y}: the chance of a fall "
                     "within six months from prices alone and from the battery share alone, each fitted on every month "
