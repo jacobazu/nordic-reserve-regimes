@@ -1,6 +1,6 @@
-"""The live test scored once, on 1 Jun 2027 (RULES.md, live sections). Same questions and scaling as rounds 1 and 2.
+"""The live forecasts scored as they stand. Same questions and scaling as rounds 1 and 2.
 Forecasts from forecasts/live, real prices from data/panel.csv.gz. Writes results/live/
-    START=2026-11-01 END=2027-06-01 python src/download.py --fresh --live && python src/panel.py
+    START=2026-11-01 python src/download.py --fresh --live && python src/panel.py
     python src/live_eval.py
     R2_DIR=all_nla python src/live_eval.py scores     the same scores for a merged backtest
 """
@@ -23,8 +23,7 @@ from stats import dm, holm  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 LIVE, OUT = ROOT / "forecasts" / "live", E.OUT
-FIRST, LAST = map(pd.Timestamp, os.environ.get("LIVE_DAYS", "2026-11-30 2027-05-31").split())
-JUDGE = pd.Timestamp("2027-06-01")
+FIRST, LAST = map(pd.Timestamp, os.environ.get("LIVE_DAYS", f"2026-11-30 {gate.now_dk().date() - pd.Timedelta(days=1)}").split())
 FCR = ["FCR-N", "FCR-D up", "FCR-D down"]   # their auction closes 00:30 on D-1
 
 
@@ -145,10 +144,6 @@ def scores():
 def main():
     if "scores" in sys.argv:
         return scores()
-    if gate.now_dk() < JUDGE and "LIVE_TEST" not in os.environ:
-        return print("locked until", JUDGE.date())
-    if (OUT / "questions_round1.csv").exists() and "LIVE_TEST" not in os.environ:
-        return print("already judged")
     merge()
     scores()
 

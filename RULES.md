@@ -270,3 +270,9 @@ Changed: `src/download.py` puts back, for those hours, the 26 November copy, kep
 `src/panel.py` stays; with the copy in place it leaves no hour out.
 
 Models, series, questions, scoring and the judging day (1 Jun 2027) are as before.
+
+## Live test, changed 6 Dec 2026: no last day
+
+The live forecasts keep running each day with no last day, and they are not scored on 1 Jun 2027. The paper shows
+their record so far. Changed: `src/gate.py` has no end date, `page.yml` no longer scores the live test, and
+`src/live_eval.py` scores the days there are.

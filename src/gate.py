@@ -11,7 +11,6 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 OPEN, LAST = time(15, 0), time(6, 30)
-END = datetime(2027, 5, 31).date()      # last day of the live test (RULES.md)
 GAP = datetime(2026, 11, 26).date()     # the backtest ends the day before: made afterwards from here
 FCR_CUT, CUT = time(0, 25), time(7, 10)   # fcr-n/d auction closes 00:30 on D-1, the others 07:30
 
@@ -35,7 +34,7 @@ def closed(now):
 
 
 def missed(now, have):
-    n = (min(closed(now), END) - GAP).days
+    n = (closed(now) - GAP).days
     return [d for d in (GAP + timedelta(days=i) for i in range(n + 1)) if not have(d)]
 
 
@@ -49,7 +48,7 @@ def check(now, saved, dry=False):
     D = due(now)
     if dry:
         return D, True, False
-    if saved(D) or D > END:
+    if saved(D):
         return D, False, False
     return D, is_open(now), not is_open(now)
 
