@@ -1,4 +1,4 @@
-"""Can a fall be predicted? The market-month table: each market's first fall (monthly rule), its wave and flags, and
+"""Can a fall be predicted? The market-month table: each market's falls (monthly), their waves and flags, and
 what was known at the end of each month (prices, early-warning signs, price over what a battery gives up, battery
 share of MW bought). Reads results/cliffs, results/tipping and sources, writes results/hazard. Runs after tipping.py.
     python src/hazard.py
@@ -24,7 +24,7 @@ LAST = END.to_period("M") - int(END != END + pd.offsets.MonthEnd(0))   # last fu
 HALF, STAY, AHEAD = .5, .6, 6     # a fall: price at most half the reference, the next 6 months at most 0.6 of it
 REF_MIN, REF_MAX = 4, 12          # months in the reference
 WAVE = 3                          # falls within 3 months, same region and family: one wave
-NEW, RULE = 6, 2                  # flags: first 6 months of a market, 2 months around a rule change
+NEW, RULE = 6, 2                  # flags: first 6 months of a market, 2 months around a market change
 LAG = 3                           # registers (britain, germany) taken as public 3 months on
 NORDIC = {"Sweden", "Finland", "Norway", "Denmark"}
 DROP = {"mFRR up SE", "mFRR down SE"}   # sums of the four zones
@@ -178,7 +178,7 @@ def main():
         Ts = [T for T, _, _ in found]
         for j, (T, ref, pt) in enumerate(found, 1):
             falls.append({"series": s, "region": reg, "family": fam, "first month": str(first), "fall": j, "fell": str(T),
-                          "reference": ref, "price then": pt, "new market": (T - first).n < NEW, "rule change": ruled(s, T, R),
+                          "reference": ref, "price then": pt, "new market": (T - first).n < NEW, "market change": ruled(s, T, R),
                           "break": str(b["break"].to_period("M")) if b is not None else "",
                           "is the break": b is not None and abs((T - b["break"].to_period("M")).n) <= 2})
         if not found:
@@ -248,12 +248,12 @@ def main():
     pd.set_option("display.width", 220)
     fell = F[F.fell != ""]
     lab = X[X.y6.notna()]
-    print(f"{F.series.nunique()} markets, {len(fell)} falls by the rule in {fell.wave.nunique()} waves "
+    print(f"{F.series.nunique()} markets, {len(fell)} falls in {fell.wave.nunique()} waves "
           f"({fell.series.nunique()} markets fell at least once); {len(X)} months at risk, {len(lab)} labelled for 6 months")
     bp = F[F["break"] != ""].drop_duplicates("series")
     hit = F[F["is the break"].astype(bool)].series.nunique()
     print(f"Bai-Perron clear falls matched by a fall within 2 months: {hit} of {len(bp)}")
-    print(f"flagged: new market {int(fell['new market'].sum())}, rule change {int(fell['rule change'].sum())}")
+    print(f"flagged: new market {int(fell['new market'].sum())}, market change {int(fell['market change'].sum())}")
     print(fell.groupby(["region", "family"]).agg(falls=("series", "size"), waves=("wave", "nunique")).to_string())
     w = lab[lab.share.notna()]
     ev = w[w.y6 == 1]

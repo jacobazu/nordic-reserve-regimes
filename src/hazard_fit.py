@@ -1,6 +1,6 @@
 """Can a fall be predicted? Discrete-time hazard models on the market-month table from hazard.py: the chance a fall
 starts in the next 6 months, fitted with Firth's penalty and scored only on markets (or months) left out of the fit.
-Scores, wave bootstrap, placebos, lead times, false alarms, reliability, and each market's chance now.
+Also a bootstrap over groups of markets, placebos, lead times, false alarms, reliability and each market's chance now.
 Reads and writes results/hazard. Runs after hazard.py.
     python src/hazard_fit.py
 """
@@ -141,7 +141,7 @@ def main():
     X["log variance"] = np.log(X.variance.clip(lower=1e-6))
     t0 = pd.Period("2019-01", "M")
     X["time"] = X.month.map(lambda m: (pd.Period(m, "M") - t0).n)
-    flagged = set(F[(F["new market"] == True) | (F["rule change"] == True)].wave)  # noqa: E712
+    flagged = set(F[(F["new market"] == True) | (F["market change"] == True)].wave)  # noqa: E712
     lab = X[X[Y].notna()].copy()
     lab["wave"] = lab.wave.fillna("")
     need = PRICES + WARN + ["headroom"]
