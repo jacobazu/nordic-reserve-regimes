@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RAW, OUT, SRC, CL = ROOT / "data" / "raw" / "tipping", ROOT / "results" / "tipping", ROOT / "sources", ROOT / "results" / "cliffs"
 END = pd.Timestamp(os.environ.get("CLIFFS_END", "2026-11-22"))   # last sunday used, as in cliffs.py
 warnings.filterwarnings("ignore", message="Workbook contains no default style")
-UA = {"User-Agent": "nordic-reserve-regimes (github.com/jacobazu/nordic-reserve-regimes)"}
+UA = {"User-Agent": "nordic-reserve-regimes (codeberg.org/jacobazu/nordic-reserve-regimes)"}
 
 SVK_XLSX = ("https://www.svk.se/48e5c2/siteassets/aktorsportalen/bidra-med-reserver/behov-av-reserver-idag/"
             "utbud-pa-marknaderna-for-reserver/historisk-data-forkvalificerade-volymer.xlsx")

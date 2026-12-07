@@ -5,7 +5,7 @@ coming? A small auction model, every fall in the Nordic, British, Baltic and Ger
 against the battery share, and a hazard model for the chance of a fall in the next six months. At the end: day-ahead
 forecasts of 30 Nordic reserve prices, what they are worth to a battery.
 
-[The paper](https://jacobazu.github.io/nordic-reserve-regimes/)
+[The paper](https://jacobq.dk/nordic-reserve-regimes/)
 
 Work in progress.
 
