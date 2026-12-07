@@ -14,7 +14,6 @@ import pandas as pd
 os.environ.setdefault("R2_DIR", "live")   # round2_eval works in this folder of results/
 sys.path.insert(0, str(Path(__file__).parent))
 import battery  # noqa: E402
-import gate  # noqa: E402
 import round2_eval as E  # noqa: E402
 from evaluate import GROUPS  # noqa: E402
 from explore import SERIES  # noqa: E402
@@ -23,7 +22,7 @@ from stats import dm, holm  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 LIVE, OUT = ROOT / "forecasts" / "live", E.OUT
-FIRST, LAST = map(pd.Timestamp, os.environ.get("LIVE_DAYS", f"2026-11-30 {gate.now_dk().date() - pd.Timedelta(days=1)}").split())
+FIRST, LAST = map(pd.Timestamp, os.environ.get("LIVE_DAYS", f"2026-11-30 {pd.Timestamp.now(tz="Europe/Copenhagen").date() - pd.Timedelta(days=1)}").split())
 FCR = ["FCR-N", "FCR-D up", "FCR-D down"]   # their auction closes 00:30 on D-1
 
 
