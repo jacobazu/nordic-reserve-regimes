@@ -1393,33 +1393,25 @@ def article(built):
     lor4, fwd4 = hskill(BAT, LOR, "M4 batteries"), hskill(BAT, FWD, "M4 batteries")
     flag = S[(S["sample"].str.endswith("flagged falls out")) & (S.scheme == LOFO) & (S.model != "M0 base rate")]
     bw = fl[fl.series.isin(hz("now.csv").dropna(subset=["M4 batteries"]).series)]
-    monthly = (f"Section 4 found one break per series. To ask whether a fall could have been seen coming, each fall is "
-               f"dated to a month here, and a market can fall more than once. Let p<sub>t</sub> be a market's price in month "
-               f"t, the volume-weighted mean of its weeks, and R<sub>t</sub> the median of up to 12 months before t (at least "
-               f"4), counted from the start of the data or from the month after the market's last fall. A fall starts in "
-               f"month t if p<sub>t</sub> &le; R<sub>t</sub>/2 and the mean of p<sub>t+1</sub>, ..., p<sub>t+6</sub> is at "
-               f"most 0.6 R<sub>t</sub>: the price halves and stays down. Falls in the same region and product family that "
-               f"start at most three months apart are one wave, since they are one event seen in several markets. This gives "
-               f"{n_f} falls in {n_w} waves, in {n_m} of the {N_m} markets. {n_hit} of the {n_bp} breaks of section 4 are "
-               f"within two months of one of them; most of the rest are in markets that fell more than once.")
+    monthly = (f"Section 4 found one break per series. To ask whether a fall could have been seen coming, a fall is "
+               f"dated to a month here by Definition 4, and a market can fall more than once. Falls of one wave "
+               f"(Definition 5) are one event seen in several markets. This gives {n_f} falls in {n_w} waves, in {n_m} of "
+               f"the {N_m} markets. {n_hit} of the {n_bp} breaks of section 4 are within two months of one of them; most "
+               f"of the rest are in markets that fell more than once.")
     flags = (f"{n_new} falls came in a market's first six months and {n_chg} within two months of a change in how a Nordic "
              f"market is run, such as Sweden's move from pay-as-bid to one price for FCR in February 2024. They stay in; "
              f"the last column of {tsee(6)} has the results without them.")
-    model = ("For a market in month t, the outcome is whether a fall starts in months t+1 to t+6, about the time it takes "
-             "to decide on a battery and have it running. Months inside a fall's six months are not counted. The chance is "
-             "h<sub>t</sub> = &Lambda;(&alpha; + &beta;'x<sub>t</sub>), a logit on market-months (Shumway, 2001), fitted with "
-             "Firth's penalty because some groups have few falls (Firth, 1993). The inputs x<sub>t</sub> are only what was "
-             "public at the end of month t. Prices: the change over 3 months, the fall from the 12-month high and the "
-             "variance of the weekly log price over 26 weeks. Early-warning signs: the trend in that variance and in the "
-             "lag-1 autocorrelation over 26 weeks (Scheffer et al., 2009). Headroom: the log of the price over what a "
-             "battery gives up in the day-ahead market, both over 13 weeks. Battery share: the log of the last battery "
-             "count public by then over the MW bought in the last 13 weeks.")
-    scoring = (f"Battery counts exist for {len(N13)} markets, in Sweden, Finland, Britain and Germany. Each Swedish count is "
-               "used from the day the Wayback Machine first saw it on Svenska kraftnät's page, and Finland's from April 2025, "
-               "when they were published. Britain's and Germany's registers are taken as public three months after a battery "
-               "started; that is an assumption. Each model is fitted with one region and product family left out and scored "
+    model = (r"For a market at risk in month \(t\), the outcome \(Y_{it}\) of Definition 12 is whether a fall starts in "
+             r"the next six months, about the time it takes to decide on a battery and have it running. The chance is the "
+             r"hazard \(h_{it}\) of Definition 13, a logit on market-months (Shumway, 2001) fitted with Firth's penalty "
+             r"because some groups have few falls (Firth, 1993). The inputs \(x_{it}\) are only what was public at the end "
+             r"of month \(t\). Prices: \(\log(p_{it}/p_{i,t-3})\), \(\log(p_{it}/\max_{t-11 \le s \le t} p_{is})\) and "
+             r"\(\log \sigma^2_{iw}\). Early-warning signs: \(\tau^\sigma_{iw}\) and \(\tau^\rho_{iw}\) (Definition 11; "
+             r"Scheffer et al., 2009). Headroom: \(H_{it}\). Battery share: \(\log s_{it}\).")
+    scoring = (f"Battery counts exist for {len(N13)} markets, in Sweden, Finland, Britain and Germany, dated as in "
+               "Definition 6. Each model is fitted with one region and product family left out and scored "
                "on it, in turn (Roberts et al., 2017), so a wave is never scored by a model that saw it. The score is the log "
-               f"score against the base rate, the share of months with a fall ahead: {pct(a0['falls ahead'] / a0.rows)} over "
+               f"score of Definition 14 against the base rate, the share of months with a fall ahead: {pct(a0['falls ahead'] / a0.rows)} over "
                f"all {a0.rows:,} market-months, {pct(b0['falls ahead'] / b0.rows)} over the {b0.rows:,} where batteries are "
                "counted.")
     points = holds(sk["M4 batteries"] > sk["M4 placebo: a line in time"] > 0 and v0["95%"] < 0 and v1["5%"] > 0
@@ -1617,25 +1609,72 @@ def article(built):
              "goes: once its batteries can cover what it buys, its price comes down to about what a battery gives up in "
              "the day-ahead market, at least where day-ahead prices swing. When it goes is harder. Battery counts come about once a "
              "year and there are few falls, so the timing cannot be read from the counts yet.",
-             "The remainder of the paper is organised as follows. Section 2 sets out the markets, the data and the "
-             "notation. Section 3 has the model and its two results. Section 4 dates the falls and sets them against the "
+             "The remainder of the paper is organised as follows. Section 2 sets out the markets, the data, the "
+             "notation and the definitions. Section 3 has the model and its two results. Section 4 dates the falls and sets them against the "
              "model. Section 5 asks whether a fall can be predicted. Section 6 has the day-ahead forecasts, what they are "
-             "worth to a battery and the live record so far. Section 7 discusses the results. The proofs are in Appendix "
-             f"A and every day-ahead question in Appendix B. {tsee(1)} has the main numbers."]
-    notation = (r"A market \(i\) is one product in one area, \(t\) is a month and \(w\) a week. \(p_{it}\) is the price in "
-                r"EUR per MW and hour, the volume-weighted mean over the month, and \(Q_{it}\) the MW bought, the mean "
-                r"over the 13 weeks to the end of \(t\). \(B_{it}\) is the battery MW in the last count public by the end "
-                r"of \(t\), and"
-                r"\[ s_{it} = B_{it} / Q_{it} \]"
-                r"is the battery share: at \(s_{it} = 1\) the batteries could cover all that is bought. What a battery "
-                r"gives up when it sells reserves is the day-ahead money of a 1 MW, 2 MWh battery that buys the two "
-                r"cheapest hours of each day and sells the two dearest at a 90% round trip, per MW and hour:"
-                r"\[ c_{zd} = \tfrac{1}{24}\max\Big(0,\ 0.9 \sum_{h \in \mathrm{top}_2(d)} \pi_{zh} - "
-                r"\sum_{h \in \mathrm{bottom}_2(d)} \pi_{zh}\Big), \]"
-                r"with \(\pi_{zh}\) the day-ahead price in zone \(z\) and hour \(h\) of day \(d\). \(c_{it}\) is its mean "
-                r"over the 13 weeks to the end of \(t\) in the zone of market \(i\). The headroom is "
-                r"\(H_{it} = \log(\bar p_{it} / c_{it})\), with \(\bar p_{it}\) the mean weekly price over the same weeks; "
-                r"\(H_{it} = 0\) means the reserve price pays exactly what a battery gives up.")
+             "worth to a battery and the live record so far. Section 7 concludes. Appendix A has the proofs, Appendix B "
+             f"the limits of the data and methods, and Appendix C every day-ahead question. {tsee(1)} has the main numbers."]
+    last0 = pd.Timestamp(hz("rows.csv").query("y6 == 0").month.max())
+    notation = (r"A market is indexed by \(i\), a month by \(t\) and a week by \(w\); \(\mathcal F_t\) is what was "
+                r"public at the end of month \(t\). Prices are in EUR per MW and hour.")
+    definitions = [
+        f"<b>Definition 1</b> (market). A market is one product, such as FCR-N or aFRR up, in one area, or one of "
+        f"Britain's six dynamic services. Sweden's mFRR totals are left out, as they are the sums of its four zones. "
+        f"There are {N_m} markets.",
+        r"<b>Definition 2</b> (price). \(p_{iw}\) is the mean price in week \(w\) and \(q_{iw}\) the mean MW bought. "
+        r"The monthly price is the volume-weighted mean over the weeks that end in month \(t\),"
+        r"\[ p_{it} = \max\Big(0.1,\ \frac{\sum_{w \in t} p_{iw} q_{iw}}{\sum_{w \in t} q_{iw}}\Big), \]"
+        r"with equal weights where no volume is published.",
+        r"<b>Definition 3</b> (reference level). Let \(t_0\) be the first month of data, or the month after the "
+        r"market's last fall. For \(t \ge t_0 + 4\),"
+        r"\[ R_{it} = \operatorname{median}\{p_{is} : \max(t_0, t - 12) \le s < t\}. \]",
+        r"<b>Definition 4</b> (fall). Market \(i\) falls in month \(t\) if"
+        r"\[ p_{it} \le \tfrac12 R_{it} \quad \text{and} \quad \tfrac16 \sum_{k=1}^{6} p_{i,t+k} \le 0.6\, R_{it}: \]"
+        r"the price halves and stays down for six months. After a fall in month \(T\), \(t_0 = T + 1\), so the market "
+        r"has a reference level again from \(T + 5\).",
+        "<b>Definition 5</b> (wave). Falls in the same region and product family (FCR, aFRR, mFRR, Britain's dynamic "
+        "services) belong to one wave if each starts at most three months after the one before it.",
+        r"<b>Definition 6</b> (battery MW). \(B_{it}\) is the MW in the last battery count public by the end of month "
+        r"\(t\). In Sweden and Finland a count is the batteries approved for the product: Swedish counts are public "
+        r"from the day the Wayback Machine first saw them on Svenska kraftnät's page, Finnish ones from April 2025. In "
+        r"Britain and Germany it is the whole fleet in the registers, taken as public three months after a battery "
+        f"started; that is an assumption. A second version dates each count by the day it refers to ({tsee(6)}).",
+        r"<b>Definition 7</b> (MW bought). \(Q_{it}\) is the mean of \(q_{iw}\) over the 13 weeks to the end of month "
+        r"\(t\). For Britain it is summed over the six dynamic services, and for the Swedish mFRR zones it is Sweden's "
+        r"total.",
+        r"<b>Definition 8</b> (battery share). \( s_{it} = B_{it} / Q_{it}. \) At \(s_{it} = 1\) the batteries could "
+        r"cover all that is bought.",
+        r"<b>Definition 9</b> (what a battery gives up). A battery of 1 MW and 2 MWh that buys the two cheapest hours of "
+        r"day \(d\) and sells the two dearest at a 90% round trip earns, per MW and hour,"
+        r"\[ \begin{aligned} c_{zd} &= \tfrac{1}{24}\max(0, g_{zd}), \\ g_{zd} &= 0.9 \sum_{h \in \mathrm{top}_2(d)} "
+        r"\pi_{zh} - \sum_{h \in \mathrm{bottom}_2(d)} \pi_{zh}, \end{aligned} \]"
+        r"with \(\pi_{zh}\) the day-ahead price in zone \(z\). A battery that sells reserve capacity gives this up. "
+        r"\(c_{it}\) is its mean over the 13 weeks to the end of month \(t\) in the zone of market \(i\).",
+        r"<b>Definition 10</b> (headroom). \( H_{it} = \log\big(\max(0.1, \bar p_{it}) / c_{it}\big), \) with "
+        r"\(\bar p_{it}\) the mean of \(p_{iw}\) over the same 13 weeks. \(H_{it} = 0\) means the reserve price pays "
+        r"exactly what a battery gives up.",
+        r"<b>Definition 11</b> (early-warning signs). From \(\ell_{iw} = \log \max(0.1, p_{iw})\), \(\sigma^2_{iw}\) is "
+        r"the variance and \(\rho_{iw}\) the lag-1 autocorrelation over the 26 weeks to \(w\). Their trends "
+        r"\(\tau^\sigma_{iw}\) and \(\tau^\rho_{iw}\) are Kendall's tau of their last 26 values against time.",
+        r"<b>Definition 12</b> (at risk, outcome). Market \(i\) is at risk in month \(t\) if \(R_{it}\) is defined and "
+        r"it does not fall in \(t\). With \(T_{ij}\) the month of its \(j\)-th fall, its outcome is"
+        r"\[ Y_{it} = \max_j \mathbf 1\{t < T_{ij} \le t + 6\}. \]"
+        r"\(Y_{it} = 1\) is known as soon as the fall is. \(Y_{it} = 0\) is known once each of the six months can "
+        r"itself be checked, which takes six more months of prices, so the last month with \(Y_{it} = 0\) is "
+        f"{last0:%B %Y}.",
+        r"<b>Definition 13</b> (hazard). The chance of a fall in the next six months is"
+        r"\[ h_{it} = \Pr(Y_{it} = 1 \mid \text{at risk}, \mathcal F_t) = \Lambda(\alpha + \beta^\top x_{it}), \]"
+        r"with \(\Lambda(u) = 1/(1 + e^{-u})\), "
+        r"\(x_{it}\) built from Definitions 2 to 11 at the end of month \(t\) and scaled by the mean and standard "
+        r"deviation of the rows it is fitted on. \(\theta = (\alpha, \beta)\) maximises the log-likelihood with Firth's "
+        r"penalty,"
+        r"\[ \ell(\theta) + \tfrac12 \log \det I(\theta), \]"
+        r"with \(I\) the Fisher information. The base rate \(M_0\) is \((\sum Y + \tfrac12)/(n + 1)\) over the "
+        r"\(n\) rows it is fitted on.",
+        r"<b>Definition 14</b> (scores). For chances \(\hat h\) and outcomes \(Y\) over \(n\) rows left out of the fit,"
+        r"\[ \begin{aligned} \mathrm{LS} &= -\frac1n \sum \big[Y \log \hat h + (1 - Y) \log(1 - \hat h)\big], \\ "
+        r"\mathrm{BS} &= \frac1n \sum (\hat h - Y)^2, \end{aligned} \]"
+        r"and the skill over the base rate is \(1 - \mathrm{LS} / \mathrm{LS}_{M_0}\)."]
     markets = ["The Nordic grid operators buy reserve capacity in daily auctions for the next day. There has been a common Nordic "
                "aFRR market since December 2022, and DK1 has had its own daily aFRR market since October 2024. mFRR capacity has "
                "been bought in DK1 and DK2 since 2023 and in a common Nordic market since November 2024. FCR-N and FCR-D are "
@@ -1669,25 +1708,23 @@ def article(built):
               "of each reserve to offer in every hour from the forecast, then trades day-ahead with what is left. It is paid as "
               "cleared, always accepted and never activated, so the euros are an upper bound, and what counts is how the "
               "forecasts rank."]
-    discussion = ["The falls are the main result. Next to a price that loses half its level in a few weeks, a day-ahead forecast that is "
-                  "a few percent better is a detail. The falls cannot be read from the prices: when a drop starts, one that "
-                  f"lasts looks like one that passes, and two months on the price still sorts them wrong "
-                  f"{pct(1 - tl['8 weeks on'])} of the time. The volume offered barely moved either. The battery counts date "
-                  "them better. In Sweden and Finland each market fell once the batteries approved for it reached about what it "
-                  "buys, Swedish mFRR included, and in Britain and Germany the falls came after their batteries passed the "
-                  "volume. After a fall the price came down to about what a battery could earn in the day-ahead market, so "
-                  "where day-ahead prices swing a lot a fallen market still pays well in euros. As a forecast the share "
-                  "does better than the base rate when other products of the same region were in the fit, and worse when a whole "
-                  "region is new. With counts more often than once a year, per product and market, the timing could be "
-                  "tested more sharply.",
-                  "A day ahead, the benchmark holds up. A lasso per hour on asinh prices already captures what the "
-                  "regime models are meant to capture, and a regime layer on its errors changes almost nothing. Averaging three "
-                  "sound forecasts helps a little and gives better ranges, while averaging every model makes things worse. For a "
-                  "battery a better forecast is worth little here, since most of the money comes from being in the reserve "
-                  "markets at all.",
-                  f"There are limits. The day-ahead test is one window of {nd} days in summer and autumn. The first run used each "
+    conclusion = ["Batteries kill their own market in a simple way. As long as the batteries that can serve a reserve "
+                  "market cannot cover what it buys, the price is set by the units behind them. Once they can, a battery sets "
+                  "it, and the price drops toward what a battery gives up in the day-ahead market. The model says the drop is "
+                  "a cliff at a battery share of one, and most of the falls with a battery count came near that point.",
+                  "Whether a fall can be seen coming is harder, and the answer here is: not well yet. The battery share points "
+                  "the right way and beats both a line in time and shuffled shares, but prices alone do better, and a model "
+                  "that has not seen a region does worse than the base rate. The weak part is the counts: once a year in "
+                  "Sweden, a few year ends in Finland, and whole fleets in Britain and Germany. Counts per product and market "
+                  "each month would let the timing be tested properly.",
+                  "For a battery owner the lesson is where to look more than when. The markets most likely to fall next are "
+                  "those whose batteries already cover much of what they buy and whose price still pays well above what a "
+                  "battery gives up; section 5.4 shows where they stand. Next to that, a better day-ahead forecast is worth "
+                  "little. The live forecasts keep running, so their record will grow."]
+    limits = [
+                  f"The day-ahead test is one window of {nd} days in summer and autumn. The first run used each "
                   "day's published demand, which for mFRR, FCR-N and FCR-D is only out after the auctions; the numbers here are "
-                  "from a rerun with the day before's demand, and the table at the end has both. The newer models were added "
+                  "from a rerun with the day before's demand, and Appendix C has both. The newer models were added "
                   "after the first results were in, on the same days. The battery is paid as cleared, always accepted and never "
                   f"activated. {steps} The {n_afrr} aFRR series trade in one Nordic market, so their falls are not independent, "
                   "and the battery counts are yearly in Sweden, year ends up to 2024 in Finland and only totals in Britain and "
@@ -1699,7 +1736,8 @@ def article(built):
                         f"{pct(mcs)} of the models across the product groups, which I think comes from the very heavy tails of "
                         "some losses. And with many models against one benchmark, Holm's correction may be weaker than a test of "
                         "superior predictive ability.")]
-    appendix = (proofs + "<h2>Appendix B: every day-ahead question</h2>"
+    appendix = (proofs + "<h2>Appendix B: limits</h2>" + paras(*limits)
+                + "<h2>Appendix C: every day-ahead question</h2>"
                 + paras("The first run used each day's "
                         "published demand; the run without it is the one that counts.")
                 + f"<details><summary>Every question with its p-value</summary>{questions_table()}</details>")
@@ -1709,7 +1747,7 @@ def article(built):
             + "<h2>2. Setting and data</h2>"
             + "<h3>2.1 Markets</h3>" + paras(markets[0])
             + "<h3>2.2 Data</h3>" + paras(*markets[1:])
-            + "<h3>2.3 Notation</h3>" + paras(notation)
+            + "<h3>2.3 Notation and definitions</h3>" + paras(notation, *definitions)
             + "<h2>3. Why the price falls: a small model</h2>"
             + "<h3>3.1 Setting</h3>" + paras(setting) + clear + paras(inverse)
             + "<h3>3.2 Results</h3>" + paras(prop1, prop1c, prop2, remark)
@@ -1740,7 +1778,7 @@ def article(built):
             + "<h3>6.8 What a battery could earn as the fleet grows</h3>" + paras(money_fleet) + figure(15, f15)
             + "<h3>6.9 Forecast error and the battery share</h3>" + paras(err_share) + table7
             + "<h3>6.10 The live forecasts so far</h3>" + paras(live_rec) + figure(16, f16)
-            + "<h2>7. Discussion</h2>" + paras(*discussion)
+            + "<h2>7. Conclusion</h2>" + paras(*conclusion)
             + appendix)
     return renumber(cite(body)) + references()
 
