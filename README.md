@@ -3,7 +3,7 @@
 Batteries sell reserve capacity (FCR, aFRR, mFRR), and as more of them join, the prices fall. Can a fall be seen
 coming? A small auction model, every fall in the Nordic, British, Baltic and German reserve markets dated and set
 against the battery share, and a hazard model for the chance of a fall in the next six months. At the end: day-ahead
-forecasts of 30 Nordic reserve prices, what they are worth to a battery, and the live record so far.
+forecasts of 30 Nordic reserve prices, what they are worth to a battery.
 
 [The paper](https://jacobazu.github.io/nordic-reserve-regimes/)
 

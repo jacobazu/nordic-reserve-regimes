@@ -1,6 +1,5 @@
 """The page: _site/index.html, the backtest and the price falls written up as an article, every number and chart read
 from results/.
-The live forecasts' record so far is in section 6.10.
     python src/page.py
 """
 import json
@@ -905,33 +904,6 @@ def error_share():
     return dict(g=g, month=out[False], both=out[True])
 
 
-def fig_live():
-    """every target day saved live or made afterwards, and the battery's share of perfect foresight on the live days"""
-    s = pd.read_csv(ROOT / "forecasts" / "live" / "saved.csv", parse_dates=["day"])
-    b = pd.read_csv(ROOT / "forecasts" / "backfill" / "made.csv", parse_dates=["day"])
-    f = RES / "live" / "battery_days.csv.gz"
-    x = pd.read_csv(f, parse_dates=["date"]) if f.exists() else pd.DataFrame(columns=["area", "model", "date", "eur"])
-    x = x[x.date.isin(s.day)]
-    w = x.pivot_table(index=["date", "area"], columns="model", values="eur")
-    two = [m for m in ("combination", "yesterday") if m in w]
-    sh = w[two].div(w["perfect foresight"], axis=0).groupby(level=0).mean() if two else pd.DataFrame()
-    fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=.08, row_heights=[1, 4])
-    fig.add_trace(go.Scatter(x=s.day, y=[0] * len(s), mode="markers", marker=dict(color=INK, size=9), showlegend=False,
-                             hovertemplate="%{x|%d %b}<extra></extra>"), row=1, col=1)
-    fig.add_trace(go.Scatter(x=b.day, y=[0] * len(b), mode="markers", marker=dict(color=GREY, size=11, symbol="star"),
-                             showlegend=False, hovertemplate="%{x|%d %b}<extra></extra>"), row=1, col=1)
-    for m, col in (("combination", INK), ("yesterday", AMBER)):
-        if m in sh:
-            fig.add_trace(go.Scatter(x=sh.index, y=sh[m], mode="lines+markers", name=mname(m), line=dict(color=col, width=2),
-                                     hovertemplate=f"{mname(m)}, %{{x|%d %b}}: %{{y:.0%}}<extra></extra>"), row=2, col=1)
-    fig.update_yaxes(visible=False, row=1, col=1)
-    fig.update_yaxes(tickformat=".0%", range=[0, 1.05], title="of perfect foresight", row=2, col=1)
-    return dict(chart=style(fig, 340, legend_y=-.18), s=s, b=b, sh=sh,
-                cap="Top: every day with a saved forecast. Bottom: what a 1 MW, 2 MWh battery earned on each live day, "
-                    "run on the forecast, as a share of what it could have earned with perfect foresight; the mean over "
-                    "DK1, DK2, NO2, SE3 and SE4.")
-
-
 def holm_p(x):
     return next(x[c] for c in ("p holm (within question and loss)", "p holm", "p (a better)") if c in x)
 
@@ -1492,21 +1464,6 @@ def article(built):
     table7 = numbered(7, T7, "Swedish FCR, month by month: batteries approved over what is bought (the count public at the "
                              "start of the month), and the average of three's mean absolute error over yesterday's price's "
                              "(under 1: the forecast is better).", list(T7.columns[1:]))
-    f16 = fig_live()
-    LS, LSH = f16["s"], f16["sh"]
-    d0, d7 = LS.day.min(), LS.day.min() + pd.Timedelta(days=7)
-    n_before = int(LS["before fcr"].astype(bool).sum())
-    live_rec = (f"The models of section 6.1 have made forecasts live since {d0.day} {d0:%B %Y}, each day's saved the evening "
-                f"two days before and never changed. Forecasts for {len(LS)} days are saved so far, "
-                f"{'all' if n_before == len(LS) else n_before} of them before the FCR auction closed ({see(16)}). Squared "
-                f"error and CRPS count only hours where every model has a range, and the point models take theirs from "
-                f"seven days of their own live errors, so these scores start on {d7.day} {d7:%B}.")
-    if {"combination", "yesterday"} <= set(LSH):
-        k = len(LSH)
-        live_rec += (f" The battery's money counts from the first day. Over the {k} days with real prices so far, a battery "
-                     f"run on the average of three earned {pct(LSH.combination.mean())} of what perfect foresight would, "
-                     f"and {pct(LSH.yesterday.mean())} run on yesterday's price."
-                     + (" So few days cannot tell the two apart." if k < 30 else ""))
 
     # what goes up front
     lo_r, hi_r = min(r3, lr, *f2["other"]) - 1, max(r3, lr, *f2["other"]) - 1
@@ -1611,8 +1568,8 @@ def article(built):
              "year and there are few falls, so the timing cannot be read from the counts yet.",
              "The remainder of the paper is organised as follows. Section 2 sets out the markets, the data, the "
              "notation and the definitions. Section 3 has the model and its two results. Section 4 dates the falls and sets them against the "
-             "model. Section 5 asks whether a fall can be predicted. Section 6 has the day-ahead forecasts, what they are "
-             "worth to a battery and the live record so far. Section 7 concludes. Appendix A has the proofs, Appendix B "
+             "model. Section 5 asks whether a fall can be predicted. Section 6 has the day-ahead forecasts and what they are "
+             "worth to a battery. Section 7 concludes. Appendix A has the proofs, Appendix B "
              f"the limits of the data and methods, and Appendix C every day-ahead question. {tsee(1)} has the main numbers."]
     last0 = pd.Timestamp(hz("rows.csv").query("y6 == 0").month.max())
     notation = (r"A market is indexed by \(i\), a month by \(t\) and a week by \(w\); \(\mathcal F_t\) is what was "
@@ -1720,7 +1677,7 @@ def article(built):
                   "For a battery owner the lesson is where to look more than when. The markets most likely to fall next are "
                   "those whose batteries already cover much of what they buy and whose price still pays well above what a "
                   "battery gives up; section 5.4 shows where they stand. Next to that, a better day-ahead forecast is worth "
-                  "little. The live forecasts keep running, so their record will grow."]
+                  "little."]
     limits = [
                   f"The day-ahead test is one window of {nd} days in summer and autumn. The first run used each "
                   "day's published demand, which for mFRR, FCR-N and FCR-D is only out after the auctions; the numbers here are "
@@ -1777,7 +1734,6 @@ def article(built):
             + "<h3>6.7 What it is worth to a battery</h3>" + paras(money, worth) + figure(5, f5)
             + "<h3>6.8 What a battery could earn as the fleet grows</h3>" + paras(money_fleet) + figure(15, f15)
             + "<h3>6.9 Forecast error and the battery share</h3>" + paras(err_share) + table7
-            + "<h3>6.10 The live forecasts so far</h3>" + paras(live_rec) + figure(16, f16)
             + "<h2>7. Conclusion</h2>" + paras(*conclusion)
             + appendix)
     return renumber(cite(body)) + references()

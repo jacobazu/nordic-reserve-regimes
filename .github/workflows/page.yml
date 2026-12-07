@@ -1,11 +1,10 @@
-# the pages (the backtest and the falls; the live forecasts are saved, not shown), rebuilt when the code or results
-# change and after every live, backtest or falls run.
+# the pages (the backtest and the falls), rebuilt when the code or results change and after every backtest or falls run.
 
 name: Page
 
 on:
   workflow_run:
-    workflows: ["Live forecast", "Backtest", "Falls"]
+    workflows: ["Backtest", "Falls"]
     types: [completed]
   push:
     branches: [master]

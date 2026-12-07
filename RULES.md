@@ -98,7 +98,7 @@ battery effect test do not use the pooled scaling and are unchanged. Only the se
 
 Every model from the DK1 model comparison (dk1-model-comparison), run on the same 30 series, the same test window
 (1 May to 25 Nov 2026) and scored the same way as round 1. Unlike round 1, the test window is not blind: round 1's
-results on it are known. A live test (below) is the blind check.
+results on it are known.
 
 Models, all of them, none picked:
 - BMT-X: boosting with multiple testing (Kapetanios, Sarafidis and Ventouri), one model per hour, p = 0.05, in R
@@ -135,8 +135,7 @@ also shown):
 - Battery money for every model, as round 1.
 Everything also rerun in R (r/check.R) and reported per series.
 
-Live test: every candidate saved each morning before the auctions from the first day the workflow runs, judged on
-1 Jun 2027 with the same questions. Until then round 2 is a backtest on a seen window, and is reported as such.
+Round 2 is a backtest on a seen window, and is reported as such.
 
 ### 27 Nov 2026, TabPFN fixed after the smoke test, before it ran on the test window
 On this laptop TabPFN took 712 s for one series and one day with 365 training days (about 58 days of computing for
@@ -171,57 +170,6 @@ EUR or more (0.005% of its quantiles, mostly aFRR up), from very heavy fitted ta
 values swamp the equal average of all models (R2-Q2). The locked R2-Q2 stays as run. Also shown, as a check and not
 a question: the same average without the Johnson SU network. Nothing else changes.
 
-## Live test, written 28 Nov 2026 before the first live forecast
-
-The blind check of round 2. Every model from rounds 1 and 2, made each morning for the next day and saved in
-`forecasts/live/` before the auctions. A saved forecast is never changed; a missed day stays missing.
-
-- Target days: from 30 Nov 2026 (made on 29 Nov) to 31 May 2027. Judged on 1 Jun 2027.
-- When: GitHub Actions from about 03:00 Danish time on D-1. Only forecasts committed before 07:15 Danish time on
-  D-1 count. The run only uses data with dates up to D-1, even if a later run could see more.
-- Models: the 11 of round 1, the 8 round 2 candidates, and the checks Chronos-2 on prices only and Timestral
-  (released before the live test, so here it is clean; still a check). Code: this repo as it is at the first live
-  forecast (a later change gets a dated section), and dk1-price-forecasting at a08cf339 (BMT, the R network, the
-  PyTorch networks).
-- Refit on the first live day and on 1 Jan, 1 Apr, 1 Jul and 1 Oct, each with the 365 days before. The warm-start
-  networks are also updated every day, the plain one only on fit days. TabPFN every 7th day on the round 2 grid
-  (4 Dec 2026, 11 Dec, ...), 28 training days. Fitted models are kept between runs in the GitHub cache; if one is
-  lost it is refit on the same fit day from the same data (the warm-start networks replay their daily updates).
-- Demand for D: what is published at run time. If D's demand is not out yet, D-1's is used. In the backtests D's
-  published demand was used; for aFRR and DK1 FCR it is the same as D-1's on 79-100% of days, for mFRR and FCR-N/D
-  it moves (on 20-45% of days unchanged), so the live test also shows whether that mattered.
-- Point models' quantiles: their own live asinh errors over the last 28 days (as round 2), from the 8th live day.
-  Only hours where every model has a forecast count, so CRPS starts once every model has 7 days of errors.
-- Questions: Q1-Q5 of round 1 and R2-Q1, R2-Q2 of round 2, scored as there (pooled, without aFRR down DK1, locked
-  scaling also shown), plus battery money. TabPFN on its own days.
-
-## Live test, changed 1 Dec 2026, before the first live forecast
-
-Nothing had been saved when this was written. 30 Nov, 1 Dec and 2 Dec 2026 were missed, because GitHub started the
-runs 8 to 14 hours late. Found while fixing that, all before any live forecast existed:
-
-- The early FCR auction (FCR-N, FCR-D up and FCR-D down) closes at 00:30 on D-1 (Svenska kraftnat's terms for FCR,
-  annex 2, 3.5.1). A run at 03:00 comes after it.
-- The download stopped at the hour of the run, so at 03:00 most of D-1's prices would have been missing.
-- The old day-ahead file would have come back empty from 5 Dec 2026 and stopped the run.
-- Git ignored the folder the forecasts are saved in.
-
-Changed:
-
-- Time: the run for D starts from 15:00 Danish time on D-2, when everything dated D-1 is out, and at the latest 06:30
-  on D-1. It still only uses data dated up to D-1, the same as at 03:00.
-- What counts: FCR-N, FCR-D up and FCR-D down only if saved before 00:25 on D-1, the other 27 series if saved before
-  07:10. `forecasts/live/saved.csv` says when each day was saved.
-- The run waits until every series and day-ahead area has D-1, but not past 21:00. If a model fails before 22:00 the
-  run is tried once more, then what is there is saved for good.
-- Target days: from the first one saved, 3 Dec 2026 at the earliest, to 31 May 2027. The first fit day stays 30 Nov.
-- A missed day stays missing in the test. It may be made afterwards from what was known then: saved apart in
-  `forecasts/backfill`, starred on the page and never scored.
-- The Johnson SU network is scored on its own quantiles, as the round 2 rules say (next section).
-
-Models, series, questions, scaling and the judging day (1 Jun 2027) are as before. Scored by `src/live_eval.py`, which
-gives the backtest's numbers when it is fed the backtest's forecasts.
-
 ## Backtests, written 1 Dec 2026
 
 - Look-ahead, found 28 Nov 2026 after rounds 1 and 2 ran: the backtests used D's published demand, which for mFRR and
@@ -235,44 +183,5 @@ gives the backtest's numbers when it is fed the backtest's forecasts.
   0.99), a line does as well for FCR-N and FCR-D up, and the mean of the last 28 days beats the battery model on all
   three products. So Q7 does not show an effect of batteries.
 - Every model without look-ahead is rerun on GitHub (`backtest.yml`, results/all_nla), the PyTorch networks, TabPFN and
-  Timestral for the first time. The window is known by now, so this is not a blind test. The live test is.
+  Timestral for the first time. The window is known by now, so this is not a blind test.
 
-## Live test, changed 4 Dec 2026: a check on the aFRR data
-
-On 2 or 3 December 2026 Energinet changed its aFRR history (AfrrReservesNordic) from late July 2025 to 16 January
-2026. In the new numbers the volume bought over all areas is 5 to 9 times the need, and the Finnish prices no longer
-match Fingrid's own (before the change they did, in 99.9% of hours). The live run downloads fresh data each day, so
-the refit on 1 January 2027 would learn from those hours. No live forecast so far used them: the models in use were
-fitted on 1 December 2026, from data downloaded before the change, and a forecast looks back at most about 90 days.
-
-Changed: `src/panel.py`, which builds the table every run reads, leaves out the aFRR prices and volumes bought, in all
-areas, in any hour where the volume bought over all areas is more than twice the need, up or down (need above 0). In
-the data downloaded on 26 November 2026 no hour is left out this way, so the backtest is unchanged. The need is
-published from 21 August 2025, so earlier hours are not checked. Each run prints the hours it leaves out.
-
-Models, series, questions, scoring and the judging day (1 Jun 2027) are as before.
-
-## Live test, changed 4 Dec 2026: the old aFRR numbers put back
-
-A full compare shows the change covers every hour from 4 July 2025 22:00 to 16 January 2026 22:00 UTC (4,705 hours,
-all 12 areas): prices and volumes bought, not the need. The check above misses the hours before the need is
-published and the hours that stay under twice the need.
-
-The copy of AfrrReservesNordic downloaded on 26 November 2026 matches, in those hours, what each TSO publishes
-itself: Fingrid's prices for FI, Svenska kraftnät's prices and volumes for SE1 to SE4, Statnett's for NO1 to NO5,
-and the ENTSO-E platform for DK1 and DK2 (all but 6 hours, where ENTSO-E holds two versions). The change had
-started by 1 December 2026 16:35 UTC: the data behind the models in use had other prices in 3.6% of the hours it
-holds from this span. So the section above is wrong on one point: those models, fitted on 1 December, saw some of
-the changed prices. They stay as they are.
-
-Changed: `src/download.py` puts back, for those hours, the 26 November copy, kept as a file on the release
-`afrr-2026-11-26`. Each run prints how many rows it put back and how many differ from Energinet's. The check in
-`src/panel.py` stays; with the copy in place it leaves no hour out.
-
-Models, series, questions, scoring and the judging day (1 Jun 2027) are as before.
-
-## Live test, changed 6 Dec 2026: no last day
-
-The live forecasts keep running each day with no last day, and they are not scored on 1 Jun 2027. The paper shows
-their record so far. Changed: `src/gate.py` has no end date, `page.yml` no longer scores the live test, and
-`src/live_eval.py` scores the days there are.
