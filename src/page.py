@@ -157,9 +157,11 @@ def holds(ok, text):
     return text
 
 
-def edge(fig, x, text):
+def edge(fig, x, text, log=False):
     fig.add_vline(x=x, line=dict(color=INK, width=1))
-    fig.add_annotation(x=x, y=1, yref="paper", yanchor="bottom", xanchor="right", xshift=-4, text=text, showarrow=False)
+    # a log axis places labels by log10(x)
+    fig.add_annotation(x=np.log10(x) if log else x, y=1, yref="paper", yanchor="bottom", xanchor="right", xshift=-4,
+                       text=text, showarrow=False)
 
 
 def bars(items, title, height, top=100, suffix="%", mt=34, mark=None):
@@ -527,7 +529,7 @@ def cover_dots(C, A, height, mt=34, size=11, legend=True, ticks=(.05, .1, .2, .5
     fig.add_trace(go.Scatter(x=a.cover, y=[pretty(m) for m in a.market], mode="markers", name="when it fell",
                              marker=dict(size=size, color=AMBER, symbol="diamond", line=dict(color="#ffffff", width=1.5)),
                              customdata=a.fell, hovertemplate="%{y}, fell %{customdata}: %{x:.2f}<extra></extra>"))
-    edge(fig, 1, "batteries = MW bought")
+    edge(fig, 1, "batteries = MW bought", log=True)
     fig.update_xaxes(type="log", tickvals=list(ticks), ticktext=[f"{t:g}" for t in ticks], range=[np.log10(.015), np.log10(6)])
     fig.update_yaxes(categoryorder="array", categoryarray=names[::-1], showgrid=False)
     return style(fig, height, legend=legend, legend_y=-0.22, mt=mt)
@@ -561,7 +563,7 @@ def fig_give_up():
                                  hovertemplate="%{customdata}: %{x:.2f}<extra></extra>"))
         fig.add_trace(go.Scatter(x=[v[ok].median()] * 2, y=[k - .34, k + .34], mode="lines", line=dict(color=INK, width=2),
                                  hoverinfo="skip"))
-    edge(fig, 1, "what a battery gives up")
+    edge(fig, 1, "what a battery gives up", log=True)
     fig.update_yaxes(tickvals=list(range(len(rows))), ticktext=[r[0] for r in rows], range=[len(rows) - .4, -.6], showgrid=False)
     fig.update_xaxes(type="log", tickvals=[.1, .3, 1, 3, 10, 30], ticktext=["0.1", "0.3", "1", "3", "10", "30"],
                      range=[np.log10(.08), np.log10(40)])
