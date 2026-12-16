@@ -28,21 +28,19 @@ INK, GREY, LINE, GRID, BEIGE, PALE = "#1c1917", "#78716c", "#ebe7e3", "#f0ece8",
 FONT = "system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif"
 PLOTLY_JS = "https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.1.1/plotly.min.js"
 KATEX = "https://cdn.jsdelivr.net/npm/katex@0.16.22/dist"
-CODE = "https://codeberg.org/jacobazu/nordic-reserve-regimes"
+CODE = "https://github.com/jacobazu/nordic-reserve-regimes"
 SERIF = "Georgia, Cambria, 'Times New Roman', serif"
 TITLE = "When batteries kill their own market: Nordic reserve prices"
 AUTHOR = "Jacob Qazizada"
 NUM = {0: "none", 1: "one", 2: "two", 3: "three", 4: "four", 5: "five"}
-ICON = ('<svg width="18" height="18" viewBox="0 0 4.2333 4.2333" fill="currentColor" aria-hidden="true">'
-        '<g transform="matrix(0.06551432,0,0,0.06551432,-2.232417,-1.431776)">'
-        '<path opacity=".5" transform="matrix(0.37058478,0,0,0.37058478,-15690.065,2662.0533)" d="m '
-        '42519.285,-7078.7891 a 0.76086879,0.56791688 0 0 0 -0.738,0.6739 l 33.586,125.8886 a '
-        '87.182358,87.182358 0 0 0 39.381,-33.7636 l -71.565,-92.5196 a 0.76086879,0.56791688 0 0 0 '
-        '-0.664,-0.2793 z"/><path transform="matrix(1.4006354,0,0,1.4006354,-15690.065,2662.0533)" d="m '
-        '11249.461,-1883.6961 c -12.74,0 -23.067,10.3275 -23.067,23.0671 0,4.3335 1.22,8.5795 3.522,12.2514 '
-        'l 19.232,-24.8636 c 0.138,-0.1796 0.486,-0.1796 0.624,0 l 19.233,24.8646 c 2.302,-3.6721 '
-        '3.523,-7.9185 3.523,-12.2524 0,-12.7396 -10.327,-23.0671 -23.067,-23.0671 z"/>'
-        '</g></svg>')
+ICON = ('<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="'
+        'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 '
+        '0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 '
+        '1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 '
+        '0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 '
+        '2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 '
+        '2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 '
+        '.21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>')
 
 MODEL_NAME = {"yesterday": "yesterday's price", "last week": "last week's price", "regime": "regime, 2 states",
               "regime tvtp": "regime, moving chances", "regime 3": "regime, 3 states",
@@ -1825,7 +1823,7 @@ def render(body, built):
 <style>{CSS}</style>
 </head>
 <body>
-<header><a href="https://jacobq.dk/">jacobq.dk</a><a href="{CODE}" aria-label="Codeberg">{ICON}</a></header>
+<header><a href="https://jacobq.dk/">jacobq.dk</a><a href="{CODE}" aria-label="GitHub">{ICON}</a></header>
 <article>{body}</article>
 <footer>Updated {pd.Timestamp(built).tz_convert('Europe/Copenhagen'):%d %b %Y %H:%M} (Danish time). Data: Energi Data Service (Energinet), Svenska kraftnät, Fingrid (CC BY 4.0), NESO, DESNZ, the Baltic TSOs, regelleistung.net, Bundesnetzagentur, ENTSO-E, Elexon.</footer>
 </body>
